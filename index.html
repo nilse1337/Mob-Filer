@@ -173,8 +173,9 @@ svg text{font-family:var(--mono)}
 .formula{font:12px var(--mono);color:var(--muted);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;line-height:1.6}
 .drop{display:block;border:2px dashed var(--line2);border-radius:12px;padding:26px;text-align:center;cursor:pointer;color:var(--muted)}
 .drop.over,.drop:hover{border-color:var(--accent);color:var(--text)}
-.imp{display:grid;grid-template-columns:300px 1fr;gap:16px;margin-top:14px}
-.imp canvas{width:100%;border-radius:8px;border:1px solid var(--line);image-rendering:pixelated}
+.imp{display:grid;grid-template-columns:380px 1fr;gap:16px;margin-top:14px}
+.imp canvas{width:100%;border-radius:8px;border:1px solid var(--line);image-rendering:auto;cursor:zoom-in}
+.zoomov{position:fixed;inset:0;z-index:300;background:rgba(5,8,14,.82);display:grid;place-items:center;cursor:zoom-out}.zoomov img{max-width:96vw;max-height:92vh;image-rendering:pixelated;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .impgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .impgrid label{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .impgrid .txt{height:34px}.impgrid .txt.miss{border-color:var(--bad)}
@@ -725,7 +726,7 @@ html.touring,html.touring body{overflow:hidden}
       <div>
         <div class="impgrid" id="impGrid"></div>
         <div class="note" style="margin-top:10px">Check the values (red = not found). If ACC buffs were active in the screenshot, they're already inside ACCURACY.</div>
-        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" data-close="impModal">Cancel</button><button class="btn primary" id="impApply">Apply</button><button class="btn primary" id="impNext" style="display:none">Looks good — next: equipment ▸</button></div>
+        <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="impRetry" title="Not right? Read the CHARACTER STAT window again">↻ Read again</button><button class="btn" data-close="impModal" style="margin-left:auto">Cancel</button><button class="btn primary" id="impApply">Apply</button><button class="btn primary" id="impNext" style="display:none">Looks good — next: equipment ▸</button></div>
       </div>
     </div>
     <div id="impGear"></div>
@@ -914,6 +915,72 @@ const StatOCR = (function(){
     return {line1:blk.filter(g => g.h >= bH*0.5).length, sub:redG};
   }
 
+
+  /* ---- the character name (letters and digits, black pixel font) ---- */
+  // MapleStory's small black pixel font (cap height 9, x-height 7, 2 below the line); glyph: [first row, rows]
+  const NAME_FONT = {"A": [0, "..#..|.#.#.|.#.#.|#...#|#...#|#####|#...#|#...#|#...#"], "B": [0, "####.|#...#|#...#|#...#|####.|#...#|#...#|#...#|####."], "C": [0, ".###.|#...#|#....|#....|#....|#....|#....|#...#|.###."], "D": [0, "####.|#...#|#...#|#...#|#...#|#...#|#...#|#...#|####."], "E": [0, "#####|#....|#....|#....|####.|#....|#....|#....|#####"], "F": [0, "#####|#....|#....|#....|####.|#....|#....|#....|#...."], "G": [0, ".###.|#...#|#....|#....|#.###|#...#|#...#|#..##|.##.#"], "H": [0, "#...#|#...#|#...#|#...#|#####|#...#|#...#|#...#|#...#"], "I": [0, "#|#|#|#|#|#|#|#|#"], "J": [0, "....#|....#|....#|....#|....#|....#|#...#|#...#|.###."], "K": [0, "#...#|#..#.|#.#..|##...|##...|#.#..|#..#.|#...#|#...#"], "L": [0, "#....|#....|#....|#....|#....|#....|#....|#....|#####"], "M": [0, "#.....#|##...##|##...##|#.#.#.#|#.#.#.#|#..#..#|#..#..#|#.....#|#.....#"], "N": [0, "#...#|##..#|##..#|#.#.#|#.#.#|#..##|#..##|#...#|#...#"], "O": [0, ".###.|#...#|#...#|#...#|#...#|#...#|#...#|#...#|.###."], "P": [0, "####.|#...#|#...#|#...#|####.|#....|#....|#....|#...."], "Q": [0, ".###.|#...#|#...#|#...#|#...#|#...#|#...#|#..#.|.##.#"], "R": [0, "####.|#...#|#...#|#...#|####.|#.#..|#..#.|#...#|#...#"], "S": [0, ".###.|#...#|#....|#....|.###.|....#|....#|#...#|.###."], "T": [0, "#######|...#...|...#...|...#...|...#...|...#...|...#...|...#...|...#..."], "U": [0, "#...#|#...#|#...#|#...#|#...#|#...#|#...#|#...#|.###."], "V": [0, "#...#|#...#|#...#|.#.#.|.#.#.|.#.#.|..#..|..#..|..#.."], "W": [0, "#.....#|#.....#|#.....#|#..#..#|#..#..#|#..#..#|.#.#.#.|.#.#.#.|.#...#."], "X": [0, "#...#|#...#|.#.#.|.#.#.|..#..|.#.#.|.#.#.|#...#|#...#"], "Y": [0, "#...#|#...#|.#.#.|.#.#.|..#..|..#..|..#..|..#..|..#.."], "Z": [0, "#####|....#|...#.|...#.|..#..|.#...|.#...|#....|#####"], "a": [2, ".###.|....#|.####|#...#|#...#|#..##|.##.#"], "b": [0, "#....|#....|#.##.|##..#|#...#|#...#|#...#|##..#|#.##."], "c": [2, ".###.|#...#|#....|#....|#....|#...#|.###."], "d": [0, "....#|....#|.##.#|#..##|#...#|#...#|#...#|#..##|.##.#"], "e": [2, ".###.|#...#|#...#|#####|#....|#...#|.###."], "f": [0, "..##|.#..|####|.#..|.#..|.#..|.#..|.#..|.#.."], "g": [2, ".##.#|#..##|#...#|#...#|#...#|#..##|.##.#|....#|.###."], "h": [0, "#....|#....|#.##.|##..#|#...#|#...#|#...#|#...#|#...#"], "i": [0, "#|.|#|#|#|#|#|#|#"], "j": [0, "..#|...|..#|..#|..#|..#|..#|..#|..#|..#|##."], "k": [0, "#...|#...|#..#|#.#.|##..|##..|#.#.|#..#|#..#"], "l": [0, "#|#|#|#|#|#|#|#|#"], "m": [2, "###.##.|#..#..#|#..#..#|#..#..#|#..#..#|#..#..#|#..#..#"], "n": [2, "#.##.|##..#|#...#|#...#|#...#|#...#|#...#"], "o": [2, ".###.|#...#|#...#|#...#|#...#|#...#|.###."], "p": [2, "#.##.|##..#|#...#|#...#|#...#|##..#|#.##.|#....|#...."], "q": [2, ".##.#|#..##|#...#|#...#|#...#|#..##|.##.#|....#|....#"], "r": [2, "#.##|##..|#...|#...|#...|#...|#..."], "s": [2, ".###.|#...#|#....|.###.|....#|#...#|.###."], "t": [0, ".#..|.#..|####|.#..|.#..|.#..|.#..|.#..|..##"], "u": [2, "#...#|#...#|#...#|#...#|#...#|#..##|.##.#"], "v": [2, "#...#|#...#|.#.#.|.#.#.|.#.#.|..#..|..#.."], "w": [2, "#.....#|#..#..#|#..#..#|.#.#.#.|.#.#.#.|.#.#.#.|..#.#.."], "x": [2, "#...#|.#.#.|.#.#.|..#..|.#.#.|.#.#.|#...#"], "y": [2, "#...#|#...#|#...#|.#.#.|.#.#.|..#..|..#..|.#...|#...."], "z": [2, "#####|....#|...#.|..#..|.#...|#....|#####"], "0": [0, ".###.|#...#|#...#|#...#|#...#|#...#|#...#|#...#|.###."], "1": [0, "..#|.##|#.#|..#|..#|..#|..#|..#|..#"], "2": [0, ".###.|#...#|....#|....#|...#.|..#..|.#...|#....|#####"], "3": [0, ".###.|#...#|....#|....#|..##.|....#|....#|#...#|.###."], "4": [0, "...#.|..##.|..##.|.#.#.|.#.#.|#..#.|#####|...#.|...#."], "5": [0, "#####|#....|#....|####.|....#|....#|....#|#...#|.###."], "6": [0, ".###.|#...#|#....|#.##.|##..#|#...#|#...#|#...#|.###."], "7": [0, "#####|....#|...#.|...#.|..#..|..#..|.#...|.#...|.#..."], "8": [0, ".###.|#...#|#...#|#...#|.###.|#...#|#...#|#...#|.###."], "9": [0, ".###.|#...#|#...#|#...#|#..##|.##.#|....#|#...#|.###."]};
+  let NAME_T = null;
+  function nameTemplates(){
+    if (NAME_T) return NAME_T;
+    NAME_T = Object.entries(NAME_FONT).map(([ch, [r0, rows]]) => { const R = rows.split("|"), h = R.length, w = Math.max(...R.map(r => r.length));
+      let x0 = 99, x1 = -1, y0 = 99, y1 = -1; R.forEach((r, y) => [...r].forEach((c, x) => { if (c === "#"){ if (x<x0)x0=x; if (x>x1)x1=x; if (y<y0)y0=y; if (y>y1)y1=y; } }));
+      const bw = x1-x0+1, bh = y1-y0+1, g = new Float32Array(GW*GH);
+      for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++){ let s2 = 0, n = 0;
+        for (let yy = Math.floor(y0 + j*bh/GH); yy < Math.max(Math.floor(y0 + j*bh/GH)+1, Math.ceil(y0 + (j+1)*bh/GH)); yy++) for (let xx = Math.floor(x0 + i*bw/GW); xx < Math.max(Math.floor(x0 + i*bw/GW)+1, Math.ceil(x0 + (i+1)*bw/GW)); xx++){ s2 += (R[yy] || "")[xx] === "#" ? 1 : 0; n++; }
+        g[j*GW+i] = n ? s2/n : 0; }
+      return {ch, g, ar:bw/bh, hr:bh/9, tr:(r0+y0)/9, br:(r0+y1-8)/9, w:bw}; });
+    return NAME_T;
+  }
+  function readName(px, W, H, box){
+    const ys = [box.y0 + Math.round(box.h*0.08)];
+    const cellAt = xx => ys.some(yy => isCell(px,(yy*W+xx)*4));
+    let x = box.x1 + 1; const lim = Math.min(W-1, box.x1 + box.w*4);
+    while (x < lim && !cellAt(x)) x++;
+    const cx0 = x; let miss = 0, last = x;
+    while (x < lim && miss <= Math.max(2, box.w*0.08)){ if (cellAt(x)){ miss = 0; last = x; } else miss++; x++; }
+    const cx1 = last;
+    const isBlack = (xx, yy) => { const o = (yy*W+xx)*4; return lum(px,o) < 120 && Math.abs(px[o]-px[o+1]) < 40 && Math.abs(px[o+1]-px[o+2]) < 40; };
+    const yA = box.y0, yB = box.y1;
+    const cols = []; for (let xx = cx0; xx <= cx1; xx++){ let d = 0; for (let yy = yA; yy <= yB; yy++) if (isBlack(xx, yy)) d++; cols.push(d); }
+    const segs = []; let st = -1;
+    cols.forEach((d, i) => { if (d && st < 0) st = i; if (!d && st >= 0){ segs.push([st, i-1]); st = -1; } }); if (st >= 0) segs.push([st, cols.length-1]);
+    const gl = segs.map(([a, b]) => { let y0 = 1e9, y1 = -1; for (let xx = cx0+a; xx <= cx0+b; xx++) for (let yy = yA; yy <= yB; yy++) if (isBlack(xx, yy)){ if (yy<y0)y0=yy; if (yy>y1)y1=yy; }
+      return {x0:cx0+a, x1:cx0+b, y0, y1, w:b-a+1, h:y1-y0+1}; }).filter(g => g.y1 >= 0);
+    if (!gl.length) return "";
+    const bases = gl.map(g => g.y1).sort((a, b) => a-b), base = bases[bases.length >> 1];   // most letters sit on the line
+    const onLine = gl.filter(g => Math.abs(g.y1 - base) <= 1), top = Math.min(...onLine.map(g => g.y0)), capH = Math.max(3, base - top + 1);
+    const T = nameTemplates(); let out = "";
+    const cls = (xa, xb) => {   // best letter for the ink between columns xa..xb
+      let y0 = 1e9, y1 = -1; for (let xx = xa; xx <= xb; xx++) for (let yy = yA; yy <= yB; yy++) if (isBlack(xx, yy)){ if (yy<y0)y0=yy; if (yy>y1)y1=yy; }
+      if (y1 < 0) return null; const w = xb-xa+1, h = y1-y0+1, grid = new Float32Array(GW*GH);
+      for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++){ let s2 = 0, n = 0;
+        for (let yy = Math.floor(y0 + j*h/GH); yy < Math.max(Math.floor(y0 + j*h/GH)+1, Math.ceil(y0 + (j+1)*h/GH)); yy++) for (let xx = Math.floor(xa + i*w/GW); xx < Math.max(Math.floor(xa + i*w/GW)+1, Math.ceil(xa + (i+1)*w/GW)); xx++){ s2 += isBlack(xx, yy) ? 1 : 0; n++; }
+        grid[j*GW+i] = n ? s2/n : 0; }
+      const ar = w/h, hr = h/capH, tr = (y0-top)/capH, br = (y1-base)/capH;
+      let bch = "?", bd = 1e9;
+      for (const t of T){ let d = 0; for (let k = 0; k < grid.length; k++){ const e = t.g[k]-grid[k]; d += e*e; }
+        d = d/grid.length + Math.abs(Math.log(t.ar/ar))*0.4 + Math.abs(t.hr-hr)*1.2 + Math.abs(t.tr-tr)*1.2 + Math.abs(t.br-br)*1.2;
+        if (d < bd){ bd = d; bch = t.ch; } }
+      return {ch:bch, d:bd, w, h};
+    };
+    const px1 = capH/9;   // one font pixel
+    if (typeof self !== "undefined" && self.__ndbg) self.__ndbg.push({cx0, cx1, capH, base, top, gl:gl.map(g => [g.x0, g.x1, g.y0, g.y1])});
+    for (const g of gl){
+      if ((g.x1 >= cx1 - 3*px1 && g.w <= 2*px1) || g.h > capH*1.4) continue;   // the cell's own edge
+      if (g.h < capH*0.2 && g.w < capH*0.3) continue;   // specks
+      let r = cls(g.x0, g.x1); if (!r) continue;
+      let txt = r.ch;
+      if (g.w >= 6*px1 && r.d > 0.05){   // two letters touching (like "rt"): try every split
+        let bs = null;
+        for (let k = g.x0 + Math.round(2*px1); k <= g.x1 - Math.round(2*px1); k++){ const L = cls(g.x0, k - 1), R = cls(k, g.x1); if (!L || !R) continue;
+          const d = (L.d + R.d) / 2 + 0.01; if (!bs || d < bs.d) bs = {d, t: L.ch + R.ch}; }
+        if (bs && bs.d < r.d) txt = bs.t;
+      }
+      for (let ch of txt){ if ((ch === "I" || ch === "l") && g.w <= Math.max(1, px1*1.6)) ch = out.length ? "l" : "I"; out += ch; }   // a plain bar: capital I only at the start
+    }
+    return out;
+  }
+
   function nums(s){ return (s.match(/\d+/g) || []).map(Number); }
 
   function read(imageData){
@@ -924,7 +991,9 @@ const StatOCR = (function(){
       found[color] = boxes.filter(Boolean).length; lab[color] = boxes.filter(Boolean);
       boxes.forEach((b,i) => {
         const key = FIELDS[color][i]; if (!b) return;
-        if (key === "job"){ try { jobInfo = readJob(px, W, H, b); } catch(e){} } if (!key || key === "name" || key === "job") return;
+        if (key === "job"){ try { jobInfo = readJob(px, W, H, b); } catch(e){} }
+        if (key === "name"){ try { raw.__name = readName(px, W, H, b); } catch(e){} }
+        if (!key || key === "name" || key === "job") return;
         raw[key] = readCell(px, W, H, b);
       });
     }
@@ -941,7 +1010,8 @@ const StatOCR = (function(){
     let box = null; const all = [].concat(lab.pink||[], lab.green||[], lab.blue||[]);
     if (all.length >= 6){ const hs = all.map(b => b.h).sort((a,b) => a-b);
       box = {x0:Math.min(...all.map(b => b.x0)), y0:Math.min(...all.map(b => b.y0)), x1:Math.max(...all.map(b => b.x1)), y1:Math.max(...all.map(b => b.y1)), lh:hs[hs.length>>1], bw:(lab.blue&&lab.blue[0]) ? lab.blue[0].w : 0}; }
-    return {values:v, job:jobInfo, box, raw:Object.fromEntries(Object.entries(raw).map(([k,r]) => [k, r.text])), found, _glyphs:raw};
+    const name = raw.__name || ""; delete raw.__name;
+    return {values:v, name, job:jobInfo, box, raw:Object.fromEntries(Object.entries(raw).map(([k,r]) => [k, r.text])), found, _glyphs:raw};
   }
 
   return { read, setTemplates: t => { TEMPLATES = t; }, GW, GH };
@@ -1676,7 +1746,11 @@ function detectJob(info, v){
     const cost = edit(got, [...s].map(want)) / s.length + lc / Math.max(s.length, sub.length) * 0.5 + (j.third ? (lv >= 70 ? -0.01 : 0.02) : 0);
     if (!best || cost < best.cost) best = {job:k, cost};
   }
-  return best ? {job:best.job, conf: Math.max(0, 1 - best.cost*3)} : {job:cls, conf:0.5};
+  const conf = best ? Math.max(0, 1 - best.cost*3) : 0;
+  // the red job name was unreadable (small or blurry window): keep the job you already had, if it fits the class and level
+  const cur = typeof S !== "undefined" && S.char && S.char.job, cj = cur && JOBS[cur];
+  if (conf < 0.35 && cj && cj.cls === cls && cj.sub && ok(cj)) return {job:cur, conf:0.3};
+  return best ? {job:best.job, conf} : {job:cls, conf:0.5};
 }
 
 /* best map per monster (MeowDB map data: spawns of that monster / all spawns on the map, respawn rate) */
@@ -4400,7 +4474,7 @@ function statRead(src, W, H){
     if (!res){ try { res = StatOCR.read(c.getContext("2d", {willReadFrequently:true}).getImageData(0, 0, c.width, c.height)); } catch(err){ res = {values:{}, found:{pink:0,green:0,blue:0}}; } }
     return {res, c, sc};
 }
-window.__mfStat = {get statRead(){ return statRead; }, get statCrop(){ return statCrop; }};
+window.__mfStat = {get statRead(){ return statRead; }, get statCrop(){ return statCrop; }, get detectJob(){ return detectJob; }};
 function statFromImage(src, W, H){ const r = statRead(src, W, H); return statShow(r.res, r.c, r.sc); }
 function statShow(res, pic, sc, djIn){
     const c = $("impCanvas"); c.width = pic.width; c.height = pic.height; c.getContext("2d").drawImage(pic, 0, 0);
@@ -4408,7 +4482,7 @@ function statShow(res, pic, sc, djIn){
     impLast = v;
     const dj = djIn || detectJob(res.job, v);
     $("impStatus").innerHTML = n ? `<span class="ok">Read ${n} of ${IMP_FIELDS.length} values.</span>${sc && sc < 0.93 ? ' <span class="near">Your stat window looks smaller than normal size, so some numbers may be off — please check.</span>' : ''}` : `<span class="bad">Couldn't find the stat window.</span> Use an uncropped screenshot with the CHARACTER STAT window and DETAIL panel fully visible.`;
-    $("impGrid").innerHTML = `<div style="grid-column:span 2"><label>Character name <span class="note">(optional)</span></label><input class="txt" id="impName" value="${esc(S.charName || "")}" placeholder="e.g. Rokusho" maxlength="16" autocomplete="off"></div><div style="grid-column:span 2"><label>Job ${dj.conf < 0.6 ? '<span class="near">(please check)</span>' : '<span class="ok">✓ read</span>'}</label><select class="txt" id="impCls">${jobOptions(dj.job)}</select></div>` +
+    $("impGrid").innerHTML = `<div style="grid-column:span 2"><label>Character name ${res.name ? '<span class="ok">✓ read — please check</span>' : '<span class="note">(optional)</span>'}</label><input class="txt" id="impName" value="${esc(res.name || S.charName || "")}" placeholder="e.g. Rokusho" maxlength="16" autocomplete="off"></div><div style="grid-column:span 2"><label>Job ${dj.conf < 0.6 ? '<span class="near">(please check)</span>' : '<span class="ok">✓ read</span>'}</label><select class="txt" id="impCls">${jobOptions(dj.job)}</select></div>` +
       IMP_FIELDS.map(([k,l]) => { const ph = k === "level" && v.level === undefined ? (levelFromStats(v) ? "≈" + levelFromStats(v) + " (from stats)" : "") : k === "accuracy" && v.accuracy === undefined ? "auto from stats" : "";
         return `<div><label>${l}</label><input class="txt mono ${v[k]===undefined && !ph?'miss':''}" data-imp="${k}" value="${v[k] ?? ''}" placeholder="${ph}" inputmode="numeric"></div>`; }).join("");
     $("impResult").style.display = "";
@@ -4487,6 +4561,15 @@ $("impApply").onclick = () => {
   $("impModal").classList.remove("open"); renderAll();
   toast(`✓ Character saved: ${jobOf().label}, Lv ${S.level}. It stays saved for next time.`);
   tourAfterImport();
+};
+
+$("impRetry").onclick = () => {   // read the stat window again
+  if (LIVE.stream){ IMPW.step = "stat"; LIVE.mode = "stat"; LIVE.sreads = []; LIVE.statOk = false; $("impResult").style.display = "none"; renderLive(); }
+  else { $("impResult").style.display = "none"; $("impFile").value = ""; $("drop").style.display = ""; $("impFile").click(); }
+};
+$("impCanvas").onclick = () => {   // the cut-out, full size
+  const o = document.createElement("div"); o.className = "zoomov"; const im = new Image(); im.src = $("impCanvas").toDataURL();
+  im.style.width = Math.min(innerWidth*0.96, $("impCanvas").width * 1.5) + "px"; o.appendChild(im); o.onclick = () => o.remove(); document.body.appendChild(o);
 };
 $("impNext").onclick = () => { applyImpFields(); if (IMPW.only === "stat"){ IMPW.step = "done"; LIVE.mode = "idle"; renderAll(); renderLive(); return; } impNextGear(); };
 function toast(html){ const t = $("toast"); t.innerHTML = html; t.classList.add("on"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("on"), 4000); }
