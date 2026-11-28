@@ -464,6 +464,32 @@ html.touring,html.touring body{overflow:hidden}
 .chopt:hover{border-color:var(--accent)}.chopt img{width:34px;height:34px;object-fit:contain}.chopt span{display:flex;flex-direction:column}.chopt small{color:var(--muted);font-size:11.5px}
 .chopt.none{justify-content:center;color:var(--muted);font-size:12.5px}
 .editshot{margin:0 0 10px;text-align:center}.editshot img{max-width:100%;max-height:260px;border-radius:8px;border:1px solid var(--line2);cursor:zoom-in}
+
+/* ---- section colours: character = blue, at a glance = violet, monsters = neutral ---- */
+:root{--c-char:#3b82f6;--c-glance:#a78bfa;--c-mobs:#94a3b8}
+.sechead[data-c] b{display:inline-flex;align-items:center;gap:8px}.sechead[data-c] b::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--sc)}
+.sechead[data-c="char"]{--sc:var(--c-char)}.sechead[data-c="glance"]{--sc:var(--c-glance)}.sechead[data-c="mobs"]{--sc:var(--c-mobs)}
+.charbar{background:linear-gradient(180deg,color-mix(in srgb,var(--c-char) 9%,var(--panel)),color-mix(in srgb,var(--c-char) 4%,var(--panel)));border-color:color-mix(in srgb,var(--c-char) 38%,var(--line))}
+.summary .tile:not(.fire):not(.ice){background:color-mix(in srgb,var(--c-glance) 7%,var(--panel));border-color:color-mix(in srgb,var(--c-glance) 30%,var(--line))}
+.summary .tile.fire{background:color-mix(in srgb,#f97316 7%,var(--panel))}.summary .tile.ice{background:color-mix(in srgb,#38bdf8 7%,var(--panel))}
+.tile .tmore{color:var(--text)!important;background:color-mix(in srgb,var(--c-glance) 18%,var(--panel2))!important;border:1px solid color-mix(in srgb,var(--c-glance) 55%,var(--line2))!important;padding:6px 10px!important;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.tile:has(.tmore) > :not(.tmore):not(.lbl){padding-right:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .tmore::before{content:"☰ ";opacity:.8}
+.tile .tmore:hover,.tile.open .tmore{background:color-mix(in srgb,var(--c-glance) 32%,var(--panel2))!important;border-color:var(--c-glance)!important}
+.tile.fire .tmore{background:color-mix(in srgb,#f97316 16%,var(--panel2))!important;border-color:color-mix(in srgb,#f97316 55%,var(--line2))!important}
+.tile.ice .tmore{background:color-mix(in srgb,#38bdf8 16%,var(--panel2))!important;border-color:color-mix(in srgb,#38bdf8 55%,var(--line2))!important}
+/* character head: picture + name */
+.cb-head{display:flex;align-items:center;gap:12px;margin:-2px 0 12px;padding-bottom:12px;border-bottom:1px solid color-mix(in srgb,var(--c-char) 22%,var(--line))}
+.cb-ava{width:52px;height:52px;border-radius:12px;flex:none;display:grid;place-items:center;font-size:26px;background:color-mix(in srgb,var(--c-char) 16%,var(--panel2));border:1px solid color-mix(in srgb,var(--c-char) 40%,var(--line2));overflow:hidden}
+.cb-ava img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.cb-who{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cb-name{font-family:inherit;font-size:19px;font-weight:700;line-height:1.2;color:var(--text);background:transparent;border:1px dashed transparent;border-radius:7px;padding:2px 6px;margin-left:-7px;width:min(260px,60vw)}
+.cb-name:hover{border-color:var(--line2)}.cb-name:focus{outline:none;border-color:var(--c-char);background:var(--panel2)}.cb-name::placeholder{color:var(--muted);font-weight:600}
+.updbtn{border-color:color-mix(in srgb,var(--c-char) 45%,var(--line2))}.updbtn:hover{border-color:var(--c-char)}
+/* reminders */
+.remind-slot{margin-left:auto}.remind-slot:empty{display:none}.remind-slot.wide{margin:0 0 10px}
+.remind{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--warn) 55%,var(--line));background:color-mix(in srgb,var(--warn) 10%,var(--panel));font-size:13px}
+.remind b{color:var(--text)}.remind .note{font-size:12px}.remind .x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:15px;padding:2px 4px}
 </style>
 </head>
 <body>
@@ -482,12 +508,17 @@ html.touring,html.touring body{overflow:hidden}
 <main class="page" id="pageCalc">
   <div id="previewBar" class="previewbar" style="display:none"></div>
   <!-- 1. CHARACTER -->
-  <div class="sechead"><b>Your character</b><span class="sh-sub">level, accuracy, job &amp; skill — everything below is calculated from this</span></div>
+  <div class="sechead" data-c="char"><b>Your character</b><span class="sh-sub">level, accuracy, job &amp; skill — everything below is calculated from this</span></div>
   <section class="panel charbar" id="charbar">
     <div class="cempty">
       <div class="ce-txt"><b>No character yet</b><span class="note">Import your stats from MapleStory, or try the site with a random example character.</span></div>
       <button class="btn primary" data-openimport="1">📷 Import stats</button>
       <button class="btn" data-randomchar="1">🎲 Use random template</button>
+    </div>
+    <div class="cb-head">
+      <div class="cb-ava" id="cbAva"></div>
+      <div class="cb-who"><input id="inName" class="cb-name" placeholder="Your character name" maxlength="16" autocomplete="off" spellcheck="false" title="Your character's name in MapleStory"><span class="note" id="cbSub"></span></div>
+      <div id="remindCalc" class="remind-slot"></div>
     </div>
     <div class="cb-row">
       <div><label class="lbl">Level <span id="lvlSrc" class="srctag"></span></label>
@@ -503,7 +534,9 @@ html.touring,html.touring body{overflow:hidden}
     </div>
     <div class="cb-foot">
       <span class="note" id="accNote"></span>
-      <button class="btn small morebtn" id="btnMore" style="margin-left:auto">⚙ More stats &amp; buffs ▾</button>
+      <button class="btn small updbtn" data-update="stat" style="margin-left:auto" title="Read your CHARACTER STAT window again (after a level-up, new AP or new buffs)">📷 Update stat window</button>
+      <button class="btn small updbtn" data-update="gear" title="Scan your equipment again from MapleStory">🛡 Update gear</button>
+      <button class="btn small morebtn" id="btnMore">⚙ More stats &amp; buffs ▾</button>
     </div>
     <div class="more" id="more">
       <div class="more-grid">
@@ -536,12 +569,12 @@ html.touring,html.touring body{overflow:hidden}
   </section>
 
   <!-- 2. SUMMARY -->
-  <div class="sechead"><b>At a glance</b></div>
+  <div class="sechead" data-c="glance"><b>At a glance</b></div>
   <section class="summary" id="summary"></section>
   <section class="panel toptrain" id="topTrain"></section>
 
   <!-- 3. MONSTERS + INSPECTOR -->
-  <div class="sechead"><b>Monsters</b><span class="sh-sub">pick one in the list to see its details on the right</span></div>
+  <div class="sechead" data-c="mobs"><b>Monsters</b><span class="sh-sub">pick one in the list to see its details on the right</span></div>
   <section class="layout" id="layoutMain">
     <div class="panel list">
       <div class="toolbar">
@@ -572,7 +605,8 @@ html.touring,html.touring body{overflow:hidden}
 <main class="page" id="pageGear">
   <div class="sechead" id="buildHead"><b>Your build</b><span class="sh-sub">detected from your base stats — pick another one if it's wrong</span></div>
   <section class="panel gpanel" id="charCard"></section>
-  <div class="sechead"><b>Equipment &amp; upgrades</b><span class="sh-sub">what you wear, the best set for your level and build, and the upgrades that add the most</span></div>
+  <div class="sechead"><b>Equipment &amp; upgrades</b><span class="sh-sub">what you wear, the best set for your level and build, and the upgrades that add the most</span><button class="btn small updbtn" data-update="gear" style="margin-left:auto;align-self:center">🛡 Update gear</button></div>
+  <div id="remindGear" class="remind-slot wide"></div>
   <section class="sets3">
     <div class="panel col"><div id="colCurHead"></div>
       <div class="gslots one" id="gearSlots"></div>
@@ -680,7 +714,7 @@ html.touring,html.touring body{overflow:hidden}
 </div>
 <div class="modal" id="impModal">
   <div class="panel wide">
-    <div class="mhead"><h3>📷 Import your character stats</h3><button class="btn small" data-close="impModal" style="margin-left:auto">✕</button></div>
+    <div class="mhead"><h3 id="impTitle">📷 Import your character stats</h3><button class="btn small" data-close="impModal" style="margin-left:auto">✕</button></div>
     <div class="impsteps" id="impSteps"></div>
     <p class="note" id="impIntro" style="margin:0 0 12px">Screenshot your in-game <b>CHARACTER STAT</b> window with the DETAIL panel open, then drop it here, choose a file, or paste with Ctrl+V. It's read in your browser — nothing is uploaded.</p>
     <div class="implive" id="impLive"></div>
@@ -1820,6 +1854,7 @@ const statLine = st => GSTATS.filter(([k]) => st[k]).map(([k,l]) => `${l} ${st[k
 if (!S.gear) S.gear = {};
 // the most any (scrolled) item gives of a stat — more than this was misread from a tooltip
 const GEAR_MAX = {critDamage:40, critRate:30, acc:80, str:60, dex:60, int:60, luk:60, watk:250, matk:300};
+if (!S.gearAt && Object.keys(S.gear).length){ S.gearAt = Date.now(); S.gearLv = S.level; }
 Object.values(S.gear).forEach(g => { if (g && g.st) for (const k in g.st) if (g.st[k] > (GEAR_MAX[k] || 999)) delete g.st[k]; });   // clean misreads saved earlier
 /* screenshots are kept in their own storage key so they survive a refresh */
 const IMG_KEY = "msacc-gear-img-v1";
@@ -2129,7 +2164,7 @@ function placeGear(g, forceSlot){
   // guess the item name from MeowDB: same subtype, base stats ≤ read stats, closest total
   const cands = ITEMS.filter(it => it.sub === g.sub && usable(it, S.char.cls) && GSTATS.every(([k]) => (it.st[k] || 0) <= (g.st[k] || 0) + 0.1));
   const score = it => GSTATS.reduce((s,[k]) => s + ((g.st[k] || 0) - (it.st[k] || 0)), 0) + Math.abs(it.lv - S.level)*0.01;
-  S.gear[slot] = g; S.gearSel = slot;
+  S.gear[slot] = g; S.gearSel = slot; S.gearAt = Date.now(); S.gearLv = S.level;   // for the 'update your gear' reminder
   return slot;
 }
 /* read a tooltip at its own size and also enlarged ×1.5 / ×2 (small or blurry screenshots read better enlarged); keep the best result */
@@ -2464,6 +2499,13 @@ function renderLive(){
   }
   renderImp();
 }
+/* update only the stats or only the gear, with the same import window */
+function openUpdate(what){
+  IMPW.only = what; IMPW.slots = {}; IMPW.edit = null; IMPW.choose = null;
+  if (what === "gear"){ IMPW.live = true; IMPW.step = "gear"; if (LIVE.stream){ impNextGear(); } }
+  else { IMPW.step = "stat"; if (LIVE.stream){ liveStart("stat"); } else IMPW.live = false; }
+  $("impModal").classList.add("open"); try { renderLive(); } catch(e){}
+}
 /* ---------- import wizard: 1 stats → 2 equipment → all set ---------- */
 const IMPW = {live:false, step:"stat", slots:{}};
 function impNextGear(){ IMPW.step = "gear"; LIVE.mode = "gear"; LIVE.last = ""; LIVE.msg = ""; renderAll(); renderLive(); }
@@ -2472,6 +2514,15 @@ function renderImp(){
   const show = (id, on) => { const e = $(id); if (e) e.style.display = on ? "" : "none"; };
   const set = (id, h) => { const e = $(id); if (e && e.innerHTML !== h) e.innerHTML = h; };
   const live = IMPW.live && !!LIVE.stream;
+  set("impTitle", IMPW.only === "gear" ? "🛡 Update your gear" : IMPW.only === "stat" ? "📷 Update your stat window" : "📷 Import your character stats");
+  { const nx = $("impNext"); if (nx) nx.textContent = IMPW.only === "stat" ? "Looks good ▸" : "Looks good — next: equipment ▸"; }
+  if (!live && IMPW.only === "gear"){   // update gear: share the screen first
+    im.className = "implive"; im.style.display = "";
+    im.innerHTML = `<span class="scico">🖥</span><span class="sctxt"><b>Update your gear: share your Maple screen</b><small>Then open your EQUIPMENT inventory and hover your items — they're read one by one.</small></span><button class="btn small go" data-liveupdgear="1">Share Maple screen</button>`;
+    ["impIntro","drop","impResult"].forEach(i => show(i, false)); show("impApply", false); show("impNext", false);
+    ["impSteps","impSumStat","impSumGear","impGear","impBuild","impSumBuild","impDone"].forEach(i => set(i, ""));
+    return;
+  }
   if (!live){   // plain screenshot import (with the option to share the screen)
     im.className = "implive"; im.style.display = "";
     im.innerHTML = `<span class="scico">🖥</span><span class="sctxt"><b>Easiest: share your Maple screen</b><small>Stats and equipment are read straight from MapleStory — step by step.</small></span><button class="btn small go" data-livestat="1">Share Maple screen</button>`;
@@ -2481,7 +2532,8 @@ function renderImp(){
   }
   const st = IMPW.step, order = ["stat","check","gear","build","done"], at = order.indexOf(st);
   const chip = (t, from, to) => `<span class="${at > to ? 'ok' : at >= from ? 'cur' : ''}">${at > to ? '✓ ' : ''}${t}</span>`;
-  set("impSteps", chip("1 · Stats", 0, 1) + chip("2 · Equipment", 2, 2) + chip("3 · Build", 3, 3) + chip("4 · All set", 4, 4));
+  set("impSteps", IMPW.only === "gear" ? chip("1 · Equipment", 2, 2) + chip("2 · All set", 4, 4) : IMPW.only === "stat" ? chip("1 · Stats", 0, 1) + chip("2 · All set", 4, 4)
+    : chip("1 · Stats", 0, 1) + chip("2 · Equipment", 2, 2) + chip("3 · Build", 3, 3) + chip("4 · All set", 4, 4));
   ["impIntro","drop"].forEach(i => show(i, false)); show("impApply", false); show("impNext", st === "check");
   show("impResult", st === "check");
   im.className = ""; im.style.display = st === "stat" || st === "check" ? "" : "none";
@@ -2491,7 +2543,7 @@ function renderImp(){
       <div class="swmock" aria-hidden="true"><div class="swt">CHARACTER STAT</div><div class="swb"><div class="swc"><div class="r"></div><div class="r"></div><div class="r"></div><div class="r w"></div><div class="r g"></div><div class="r g"></div><div class="r g"></div><div class="r g"></div></div><div class="swc"><div class="r b"></div><div class="r b"></div><div class="r b"></div><div class="r b"></div><div class="r b"></div><div class="r b"></div><div class="r b"></div></div></div><div class="swf"><span>ABILITY POINT</span><span class="swdet">DETAIL ▸</span></div></div></div>`);
   if (st === "check") set("impLive", `<div class="impcheck"><span style="font-size:24px">🔎</span><div><b>Stats read — please check</b><div class="note">Compare them with your game. Fix anything that's off, then press <b>Looks good</b>.</div></div></div>`);
   const c = S.char;
-  set("impSumStat", at >= 2 ? `<span>✓</span><span><b>Stats</b> · ${esc(jobOf().label)} · Lv ${S.level} · STR ${c.str} · DEX ${c.dex} · INT ${c.int} · LUK ${c.luk} · ACC ${S.baseAcc}</span><button class="btn small" data-impgo="check">Change</button>` : "");
+  set("impSumStat", at >= 2 && IMPW.only !== "gear" ? `<span>✓</span><span><b>Stats</b> · ${esc(jobOf().label)} · Lv ${S.level} · STR ${c.str} · DEX ${c.dex} · INT ${c.int} · LUK ${c.luk} · ACC ${S.baseAcc}</span><button class="btn small" data-impgo="check">Change</button>` : "");
   const got = Object.keys(IMPW.slots || {}).filter(k => k === "stars" || S.gear[k]);
   if (st === "gear"){
     const itemRow = k => { const g = S.gear[k];
@@ -2521,7 +2573,7 @@ function renderImp(){
         if (usesStars() && got.includes("stars")) tot.watk = (tot.watk || 0) + curStar()[1];
         const parts = GSTATS.filter(([k]) => tot[k]).map(([k, l]) => `<b>${l} ${tot[k] > 0 ? '+' : ''}${Math.round(tot[k]*10)/10}</b>`).concat(EXSTATS.filter(([k]) => ex[k]).map(([k, l]) => `${l} +${ex[k]}`));
         return parts.length ? `<div class="imptotal"><span>Total from your equipment</span><div>${parts.join(' · ')}</div></div>` : ''; })() : ''}${usesStars() ? `<div class="impammo"><div class="note"><b>Your ${ammoName().toLowerCase()}</b> — hover them in game, or pick them here:</div><div class="ammorow">${AMMO().map(x => `<button data-star="${esc(x[0])}" class="${x[0] === curStar()[0] && S[ammoKey()] ? 'on' : ''}" title="${esc(x[0])} · W.ATK +${x[1]}"><img src="https://cdn.meowdb.com/icons/${x[2]}.png" referrerpolicy="no-referrer" alt="" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'"><b>+${x[1]}</b></button>`).join("")}</div></div>` : ''}
-      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" data-impgo="build">Skip equipment</button>${got.length ? '<button class="btn primary" data-impgo="build">Looks good — next: build ▸</button>' : ''}</div></div></div>`);
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">${IMPW.only === "gear" ? `<button class="btn" data-close="impModal">Cancel</button>${got.length ? '<button class="btn primary" data-impgo="done">Looks good ▸</button>' : ''}` : `<button class="btn" data-impgo="build">Skip equipment</button>${got.length ? '<button class="btn primary" data-impgo="build">Looks good — next: build ▸</button>' : ''}`}</div></div></div>`);
   } else set("impGear", "");
   // step 3: the build, from your base stats (stat window minus the gear you just scanned)
   const gk = buildGroup(), G = gk ? BUILDS[gk] : null, auto = gk ? detectBuild() : null, bcur = gk ? ((S.builds && S.builds[gk]) || auto) : null;
@@ -2533,8 +2585,8 @@ function renderImp(){
   } else set("impBuild", "");
   const bl = G ? (G.list.find(x => x.k === bcur) || G.list[0]) : null;
   set("impSumBuild", st === "done" && G ? `<span>✓</span><span><b>Build</b> · ${esc(bl.l)}</span><span class="sbico">${bico(bl.k)}</span><button class="btn small" data-impgo="build">Change</button>` : "");
-  set("impSumGear", st === "build" || st === "done" ? `<span>✓</span><span><b>Equipment</b> · ${got.length ? got.length + ' item' + (got.length > 1 ? 's' : '') + ' read' : 'skipped'}</span><button class="btn small" data-impgo="gear">Change</button>` : "");
-  set("impDone", st === "done" ? `<div class="impdone"><h4>🎉 All set!</h4><div class="note">Your stats${got.length ? ', equipment' : ''}${buildGroup() ? ' and build' : ''} are ready. Press Apply to use them everywhere on the site.</div><button class="btn primary" id="impFinish">Apply</button></div>` : "");
+  set("impSumGear", (st === "build" || st === "done") && IMPW.only !== "stat" ? `<span>✓</span><span><b>Equipment</b> · ${got.length ? got.length + ' item' + (got.length > 1 ? 's' : '') + ' read' : 'skipped'}</span><button class="btn small" data-impgo="gear">Change</button>` : "");
+  set("impDone", st === "done" ? `<div class="impdone"><h4>🎉 All set!</h4><div class="note">${IMPW.only === "gear" ? 'Your equipment is updated.' : IMPW.only === "stat" ? 'Your stats are updated.' : `Your stats${got.length ? ', equipment' : ''}${buildGroup() ? ' and build' : ''} are ready.`} Press Apply to use them everywhere on the site.</div><button class="btn primary" id="impFinish">Apply</button></div>` : "");
 }
 function gearNotice(){
   let n = $("setNotice"); if (n) n.remove();
@@ -2565,7 +2617,9 @@ document.addEventListener("click", ev => {
     if (st === "gear"){ impNextGear(); return; }
     if (st === "done" || st === "build") LIVE.mode = "idle";
     renderLive(); return; }
-  if (ev.target.closest("#impFinish")){ IMPW.live = false; liveStop(); $("impModal").classList.remove("open"); renderAll(); if (!(typeof tourAfterImport === "function" && tourAfterImport())) gearNotice(); return; }
+  if (ev.target.closest("[data-liveupdgear]")){ IMPW.live = true; IMPW.step = "gear"; LIVE.mode = "gear"; liveStart("gear"); return; }
+  if (ev.target.closest("#impFinish")){ const upd = IMPW.only; IMPW.only = null; IMPW.live = false; liveStop();
+    if (upd){ $("impModal").classList.remove("open"); save(); renderAll(); toast(upd === "gear" ? "✓ Gear updated" : `✓ Stats updated: ${jobOf().label}, Lv ${S.level}`); return; } $("impModal").classList.remove("open"); renderAll(); if (!(typeof tourAfterImport === "function" && tourAfterImport())) gearNotice(); return; }
   if (ev.target.closest("[data-opengear]")){ location.hash = "#gear"; const n = $("setNotice"); if (n) n.remove(); return; }
   if (ev.target.closest("[data-closenote]")){ const n = $("setNotice"); if (n) n.remove(); return; }
 });
@@ -4061,6 +4115,7 @@ function renderSettings(){
     ? "L = max(0, MobLv − Lv)<br>Hit = ACC / ((1.84 + 0.07·L) × EVA) − 1"
     : "A = ACC × 100 / (10 × max(0, MobLv − Lv) + 255)<br>f = 0.15 + 0.20 / (1 + e^((A − EVA)/12))<br>Hit = (1 + f − EVA/A) / (2f)";
   $("charbar").classList.toggle("noch", !S.charImported && !S.charTemplate);
+  renderCharHead(); renderRemind();
   $("estBox").style.display = S.charImported ? "none" : "";
   $("classChips").innerHTML = Object.entries(CLASSES).map(([k,c]) => `<span class="chip ${S.bClass===k?'on':''}" data-class="${k}">${c.label}</span>`).join("");
   const c = CLASSES[S.bClass]; $("lblPrimary").textContent = c.stat;
@@ -4271,7 +4326,7 @@ function guessClass(v){
   const best = Object.entries(st).sort((a,b) => b[1]-a[1])[0];
   return (v.level||0) < 10 && best[1] < 40 ? "beginner" : best[0];
 }
-$("btnImport").onclick = () => { if (S.charImported){ $("resetModal").classList.add("open"); return; } if (!LIVE.stream) IMPW.live = false; $("impModal").classList.add("open"); try { renderLive(); } catch(e){} };
+$("btnImport").onclick = () => { IMPW.only = null; if (S.charImported){ $("resetModal").classList.add("open"); return; } if (!LIVE.stream) IMPW.live = false; $("impModal").classList.add("open"); try { renderLive(); } catch(e){} };
 $("impFile").addEventListener("change", e => { const f = e.target.files[0]; if (f) loadImage(f); e.target.value = ""; });
 const drop = $("drop");
 ["dragenter","dragover"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
@@ -4353,7 +4408,7 @@ function statShow(res, pic, sc, djIn){
     impLast = v;
     const dj = djIn || detectJob(res.job, v);
     $("impStatus").innerHTML = n ? `<span class="ok">Read ${n} of ${IMP_FIELDS.length} values.</span>${sc && sc < 0.93 ? ' <span class="near">Your stat window looks smaller than normal size, so some numbers may be off — please check.</span>' : ''}` : `<span class="bad">Couldn't find the stat window.</span> Use an uncropped screenshot with the CHARACTER STAT window and DETAIL panel fully visible.`;
-    $("impGrid").innerHTML = `<div style="grid-column:span 2"><label>Job ${dj.conf < 0.6 ? '<span class="near">(please check)</span>' : '<span class="ok">✓ read</span>'}</label><select class="txt" id="impCls">${jobOptions(dj.job)}</select></div>` +
+    $("impGrid").innerHTML = `<div style="grid-column:span 2"><label>Character name <span class="note">(optional)</span></label><input class="txt" id="impName" value="${esc(S.charName || "")}" placeholder="e.g. Rokusho" maxlength="16" autocomplete="off"></div><div style="grid-column:span 2"><label>Job ${dj.conf < 0.6 ? '<span class="near">(please check)</span>' : '<span class="ok">✓ read</span>'}</label><select class="txt" id="impCls">${jobOptions(dj.job)}</select></div>` +
       IMP_FIELDS.map(([k,l]) => { const ph = k === "level" && v.level === undefined ? (levelFromStats(v) ? "≈" + levelFromStats(v) + " (from stats)" : "") : k === "accuracy" && v.accuracy === undefined ? "auto from stats" : "";
         return `<div><label>${l}</label><input class="txt mono ${v[k]===undefined && !ph?'miss':''}" data-imp="${k}" value="${v[k] ?? ''}" placeholder="${ph}" inputmode="numeric"></div>`; }).join("");
     $("impResult").style.display = "";
@@ -4394,14 +4449,46 @@ function applyImpFields(){
   document.querySelectorAll("[data-imp]").forEach(el => { const n = parseInt(el.value, 10); if (Number.isFinite(n)) v[el.dataset.imp] = n; });
   ["str","dex","int","luk"].forEach(k => { if (v[k] !== impLast[k]) delete v[k+"Base"]; });
   applyStatValues(v, $("impCls").value);
+  const nm = $("impName"); if (nm){ const n = nm.value.trim(); if (n !== (S.charName || "")){ S.charName = n; S.charLook = null; } }
 }
+
+/* ---------- character head (name + picture) and reminders to update ---------- */
+const JOB_EMO = {beginner:"🌱", warrior:"⚔️", magician:"🔮", bowman:"🏹", thief:"🗡️"};
+function renderCharHead(){
+  const n = $("inName"); if (n && document.activeElement !== n && n.value !== (S.charName || "")) n.value = S.charName || "";
+  const j = jobOf(), sub = $("cbSub");
+  if (sub) sub.textContent = `Lv ${S.level} · ${j.label}${S.charTemplate && !S.charImported ? " · example character" : ""}`;
+  const a = $("cbAva"); if (!a) return;
+  const L = S.charLook, want = L && L.img ? `<img src="${esc(L.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : (JOB_EMO[j.cls] || "🍁");
+  if (a.dataset.v !== want){ a.dataset.v = want; a.innerHTML = want; }
+}
+function gearReminder(){
+  if (!S.charImported) return null;
+  const n = Object.values(S.gear || {}).filter(Boolean).length;
+  if (!n) return {k:"none", t:"No equipment scanned yet", x:"Scan your gear so damage, hits to kill and upgrades use your real items."};
+  if (S.gearLv && S.level > S.gearLv) return {k:"lv" + S.level, t:`You levelled up since your last gear scan (Lv ${S.gearLv} → ${S.level})`, x:"New items or scrolls? Update your gear so everything stays right."};
+  const d = S.gearAt ? Math.floor((Date.now() - S.gearAt) / 86400000) : 0;
+  if (d >= 7) return {k:"d" + Math.floor(d / 7), t:`Your gear was scanned ${d} days ago`, x:"Changed anything since? Update it in a minute."};
+  return null;
+}
+function renderRemind(){
+  const r = gearReminder(), show = r && S.remindHide !== r.k;
+  const h = show ? `<div class="remind"><span style="font-size:17px">⏰</span><div><b>${esc(r.t)}</b><div class="note">${esc(r.x)}</div></div><button class="btn small primary" data-update="gear">🛡 Update gear</button><button class="x" data-remindhide="${r.k}" title="Hide this reminder">✕</button></div>` : "";
+  ["remindCalc","remindGear"].forEach(id => { const e = $(id); if (e && e.innerHTML !== h) e.innerHTML = h; });
+}
+document.addEventListener("click", ev => {
+  const rh = ev.target.closest("[data-remindhide]"); if (rh){ S.remindHide = rh.dataset.remindhide; save(); renderRemind(); return; }
+  const up = ev.target.closest("[data-update]"); if (up){ openUpdate(up.dataset.update); return; }
+});
+$("inName").addEventListener("change", e => { const n = e.target.value.trim(); if (n !== (S.charName || "")){ S.charName = n; S.charLook = null; save(); renderAll(); } });
+$("inName").addEventListener("keydown", e => { if (e.key === "Enter") e.target.blur(); });
 $("impApply").onclick = () => {
   applyImpFields();
   $("impModal").classList.remove("open"); renderAll();
   toast(`✓ Character saved: ${jobOf().label}, Lv ${S.level}. It stays saved for next time.`);
   tourAfterImport();
 };
-$("impNext").onclick = () => { applyImpFields(); impNextGear(); };
+$("impNext").onclick = () => { applyImpFields(); if (IMPW.only === "stat"){ IMPW.step = "done"; LIVE.mode = "idle"; renderAll(); renderLive(); return; } impNextGear(); };
 function toast(html){ const t = $("toast"); t.innerHTML = html; t.classList.add("on"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("on"), 4000); }
 
 renderAll();
