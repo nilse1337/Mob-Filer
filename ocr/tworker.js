@@ -8,7 +8,9 @@ function start(){
     const core = simd ? "tesseract-core-simd-lstm" : "tesseract-core-lstm";
     importScripts(core + ".js");
     M = await TesseractCore({locateFile: f => f.endsWith(".wasm") ? core + ".wasm" : f});
-    const buf = await (await fetch("eng.traineddata")).arrayBuffer();
+    let r = null; try { r = await fetch("eng.traineddata"); if (!r.ok) r = null; } catch(e){}
+    if (!r) r = await fetch("https://nilse1337.github.io/Mob-Filer/ocr/eng.traineddata");   // copies of the site without the language file
+    const buf = await r.arrayBuffer();
     M.FS.writeFile("eng.traineddata", new Uint8Array(buf));
     api = new M.TessBaseAPI();
     if (api.Init(null, "eng") !== 0) throw new Error("init failed");
