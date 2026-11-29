@@ -3756,6 +3756,7 @@ function histSave(){ try { localStorage.setItem(HIST_KEY, JSON.stringify(HIST));
   try { localStorage.setItem(HIST_KEY, JSON.stringify(HIST)); } catch(e2){} } }
 const picKey = d => { let h = 0; for (let i = 0; i < d.length; i += 7) h = (h * 31 + d.charCodeAt(i)) | 0; return "p" + (h >>> 0).toString(36) + d.length.toString(36); };
 const charKey = n => (n || "").trim().toLowerCase() || "?";
+const curKey = () => S.curSlot || charKey(S.charName);
 function histSnapshot(why){
   if (!S.charImported) return null;
   const c = S.char, gear = {};
@@ -3766,8 +3767,8 @@ function histSnapshot(why){
   // nothing changed since the last snapshot of this character: just move its time
   const prev = [...HIST.snaps].reverse().find(s => charKey(s.name) === charKey(snap.name));
   const sig = s => JSON.stringify([s.lv, s.job, s.fame, s.st, s.gear, s.pic]);
-  if (prev && sig(prev) === sig(snap)){ prev.t = snap.t; histSave(); return prev; }
-  HIST.snaps.push(snap); if (HIST.snaps.length > 200) HIST.snaps.shift(); histSave(); return snap;
+  if (prev && sig(prev) === sig(snap)){ prev.t = snap.t; histSave(); S.curSlot = charKey(snap.name); return prev; }
+  HIST.snaps.push(snap); if (HIST.snaps.length > 200) HIST.snaps.shift(); histSave(); S.curSlot = charKey(snap.name); return snap;
 }
 /* make a saved character (snapshot) the one every page uses */
 function histUse(id){
@@ -3783,8 +3784,9 @@ function histUse(id){
   if (sn.builds) S.builds = JSON.parse(JSON.stringify(sn.builds));
   if (sn.skill) S.skill = sn.skill; if (sn.skillLv) S.skillLv = sn.skillLv;
   S.charImported = S.charImported || Date.now(); S.importDone = true; S.gearAt = sn.t; S.gearLv = sn.lv; S.histChar = charKey(sn.name);
+  S.histChar = S.curSlot = charKey(sn.name); S.histOpen = null;
   save(); renderAll(); renderHistory();
-  S.histChar = charKey(sn.name); try { toast(`✓ Switched to ${sn.name || "this character"} · Lv ${sn.lv} on every page`); } catch(e){}
+  try { toast(`✓ Switched to ${sn.name || "this character"} · Lv ${sn.lv} on every page`); } catch(e){}
 }
 function histForget(name){ const k = charKey(name); HIST.snaps = HIST.snaps.filter(s => charKey(s.name) !== k); const used = new Set(HIST.snaps.map(s => s.pic)); for (const p in HIST.pics) if (!used.has(p)) delete HIST.pics[p]; histSave(); }
 function histClear(){ HIST = {snaps:[], pics:{}}; histSave(); }
@@ -3793,11 +3795,11 @@ function renderHistory(){
   const box = $("histBody"); if (!box) return;
   const names = [...new Set(HIST.snaps.map(s => charKey(s.name)))];
   if (!HIST.snaps.length){ box.innerHTML = `<div class="hempty"><div style="font-size:34px">📜</div><b>No history yet</b><div class="note">Every time you import or update your stats or gear, a snapshot is saved here — with the date, your stats, your gear and a picture of your character.</div><button class="btn primary" data-update="stat" style="margin-top:12px">📷 Update stat window</button></div>`; return; }
-  if (!S.histChar || !names.includes(S.histChar)) S.histChar = names.includes(charKey(S.charName)) ? charKey(S.charName) : names[names.length - 1];
+  if (!S.histChar || !names.includes(S.histChar)) S.histChar = names.includes(curKey()) ? curKey() : names[names.length - 1];
   const list = HIST.snaps.filter(s => charKey(s.name) === S.histChar).sort((a, b) => b.t - a.t);
   const latestOf = n => HIST.snaps.filter(s => charKey(s.name) === n).sort((a, b) => b.t - a.t)[0];
   // one slot per saved character: the current one is marked, the others can be switched to
-  const tabs = `<div class="htabs">${names.map(n => { const l = latestOf(n), p = l.pic && HIST.pics[l.pic], isCur = n === charKey(S.charName);
+  const tabs = `<div class="htabs">${names.map(n => { const l = latestOf(n), p = l.pic && HIST.pics[l.pic], isCur = n === curKey();
     return `<div class="htab ${n === S.histChar ? 'on' : ''} ${isCur ? 'cur' : ''}" data-histchar="${esc(n)}" role="button" tabindex="0">${p ? `<img src="${p}" alt="">` : '<span class="hnopic">🧍</span>'}<span class="htxt"><b>${esc(l.name || "Unnamed")}</b><small>Lv ${l.lv} · ${esc((JOBS[l.job] || {}).label || l.job)}</small>${isCur ? '<span class="hslot cur">● Current slot</span>' : `<button class="hslot sw" data-histuse="${l.id}" title="Use ${esc(l.name || 'this character')} on every page">⇄ Switch to this slot</button>`}</span></div>`; }).join("")}</div>`;
   const fmtD = t => new Date(t).toLocaleString("en-GB", {day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit"});
   const rows = list.map((s, i) => {
@@ -3820,8 +3822,8 @@ function renderHistory(){
       </div>
       ${open ? `<div class="hdetail">${gearList}<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn small" data-histdel="${s.id}">✕ Delete this snapshot</button><button class="btn small primary" data-histuse="${s.id}">↺ Load this snapshot</button></div></div>` : ''}
     </div>`; }).join("");
-  const cur = charKey(S.charName) === S.histChar, latest = list[0];
-  const bar = `<div class="hbar">${cur ? `<span class="hcur">● This is your current slot</span>` : `<span class="note">You're looking at another slot. The other pages still use ${esc(S.charName || 'your current character')}.</span>${latest ? `<button class="btn small primary" data-histuse="${latest.id}">⇄ Switch to this slot</button>` : ''}`}</div>`;
+  const cur = curKey() === S.histChar, saved = names.includes(curKey()), latest = list[0];
+  const bar = !saved && S.charImported ? `<div class="hbar"><span class="note">Your current character${S.charName ? ` (${esc(S.charName)})` : ''} isn't in a saved slot yet.</span><button class="btn small primary" data-histsave="1">💾 Save it as a slot</button></div>` : `<div class="hbar">${cur ? `<span class="hcur">● This is your current slot</span>` : `<span class="note">You're looking at another slot. The other pages still use ${esc(S.charName || 'your current character')}.</span>${latest ? `<button class="btn small primary" data-histuse="${latest.id}">⇄ Switch to this slot</button>` : ''}`}</div>`;
   box.innerHTML = tabs + bar + `<div class="hlist">${rows}</div>`;
 }
 document.addEventListener("click", ev => {
@@ -3829,6 +3831,7 @@ document.addEventListener("click", ev => {
   const hc = ev.target.closest("[data-histchar]"); if (hc){ S.histChar = hc.dataset.histchar; S.histOpen = null; save(); renderHistory(); return; }
   const ho = ev.target.closest("[data-histopen]"); if (ho){ S.histOpen = S.histOpen === ho.dataset.histopen ? null : ho.dataset.histopen; save(); renderHistory(); return; }
   const hu = ev.target.closest("[data-histuse]"); if (hu){ histUse(hu.dataset.histuse); return; }
+  const hs = ev.target.closest("[data-histsave]"); if (hs){ const sn = histSnapshot("Saved by hand"); if (sn) S.histChar = charKey(sn.name); save(); renderHistory(); return; }
   const hd = ev.target.closest("[data-histdel]"); if (hd){ HIST.snaps = HIST.snaps.filter(s => s.id !== hd.dataset.histdel); histSave(); renderHistory(); return; }
 });
 
