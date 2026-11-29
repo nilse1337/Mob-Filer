@@ -5628,22 +5628,30 @@ function applyStatValues(v, job){
    The stat window is read first, the gear after (or later): when the items differ from what the stat window
    counted, the totals are moved so that  total = base + your items, and M.ATK / ACC follow. */
 var MAINST = ["str","dex","int","luk"];
-function gearSums(){ const o = {str:0, dex:0, int:0, luk:0, matk:0, acc:0}; for (const g of Object.values(S.gear || {})) if (g && g.st) for (const k in o) o[k] += +g.st[k] || 0; return o; }
+function gearSums(){ const o = {str:0, dex:0, int:0, luk:0, matk:0, acc:0, watk:0, critRate:0, critDamage:0}; for (const g of Object.values(S.gear || {})) if (g && g.st) for (const k in o) o[k] += +g.st[k] || 0; return o; }
 function syncStatsToGear(){
   const Rf = S.statRef, c = S.char; if (!Rf || !S.charImported || !Object.keys(S.gear || {}).length) return;
   const G = gearSums();
   if (!Rf.gear){ if (!(S.gearAt > Rf.t)) return; Rf.gear = Object.assign({}, G, {matk: G.matk, acc: G.acc}); Rf.first = true; }
   const d = {}; let any = false; for (const k in G){ d[k] = G[k] - (Rf.gear[k] || 0); if (d[k]) any = true; }
-  const before = {str:c.str, dex:c.dex, int:c.int, luk:c.luk, magic:c.magic, acc:S.baseAcc}, first = Rf.first; Rf.first = false;
+  const before = {str:c.str, dex:c.dex, int:c.int, luk:c.luk, magic:c.magic, acc:S.baseAcc, atkMin:c.atkMin, atkMax:c.atkMax, critRate:c.critRate, critDmg:c.critDmg}, first = Rf.first; Rf.first = false;
+  const statTerm = () => c.cls === 'warrior' ? 4 * (c.str||0) + (c.dex||0) : c.cls === 'bowman' ? 3.4 * (c.dex||0) + (c.str||0) : c.cls === 'thief' ? 3.6 * (c.luk||0) + (c.str||0) + (c.dex||0) : c.cls === 'pirate' ? 4 * (c.str||0) + (c.dex||0) : 0, termOld = statTerm();
   const prim = () => c.cls === "magician" ? c.int : c.dex, accOld = CLASSES[c.cls] ? classAcc(c.cls, S.level, prim() || 0, c.luk || 0) : 0;
   if (!any && !first) return;   // nothing new on the gear side: leave hand-made changes alone
   MAINST.forEach(k => { if (Rf.base[k] != null){ const want = Rf.base[k] + G[k]; if (Number.isFinite(want) && want !== c[k]) c[k] = want; } else if (d[k]) c[k] = (c[k] || 0) + d[k]; });
   if (d.matk) c.magic = Math.max(0, (c.magic || 0) + d.matk);
+  if (d.critRate) c.critRate = Math.max(0, (c.critRate || 0) + d.critRate);
+  if (d.critDamage) c.critDmg = Math.max(0, (c.critDmg || 0) + d.critDamage);
+  // the ATTACK range on the stat window grows with your main stats and your W.ATK
+  { const termNew = statTerm(), wOld = Rf.gear.watk || 0, wNew = G.watk || 0;
+    const f = (termOld > 0 && termNew > 0 ? termNew / termOld : 1) * (wOld > 0 && wNew > 0 ? wNew / wOld : 1);
+    if (f !== 1 && c.atkMax > 0){ c.atkMax = Math.round(c.atkMax * f); if (c.atkMin > 0) c.atkMin = Math.round(c.atkMin * f); } }
   const accNew = CLASSES[c.cls] ? classAcc(c.cls, S.level, prim() || 0, c.luk || 0) : 0;
   S.baseAcc = Math.max(0, (S.baseAcc || 0) + d.acc + (accNew - accOld));
   Rf.gear = G;
-  const ch = [["str","STR"],["dex","DEX"],["int","INT"],["luk","LUK"],["magic","M.ATK"]].filter(([k]) => before[k] !== c[k]).map(([k, l]) => `${l} ${before[k]} → ${c[k]}`);
+  const ch = [["str","STR"],["dex","DEX"],["int","INT"],["luk","LUK"],["magic","M.ATK"],["critRate","Crit %"],["critDmg","Crit dmg"]].filter(([k]) => before[k] !== c[k]).map(([k, l]) => `${l} ${before[k]} → ${c[k]}`);
   if (before.acc !== S.baseAcc) ch.push(`ACC ${before.acc} → ${S.baseAcc}`);
+  if (before.atkMax !== c.atkMax) ch.push(`Attack ${before.atkMin}~${before.atkMax} → ${c.atkMin}~${c.atkMax}`);
   if (ch.length){ save(); try { toast(`${first ? "Stats checked against your items" : "Your gear changed"}: ${ch.join(" · ")}`); } catch(e){} }
 }
 function applyStat(res){ applyStatValues(res.values, detectJob(res.job, res.values).job); }
