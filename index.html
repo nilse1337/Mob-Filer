@@ -994,7 +994,7 @@ const StatOCR = (function(){
       found[color] = boxes.filter(Boolean).length; lab[color] = boxes.filter(Boolean);
       boxes.forEach((b,i) => {
         const key = FIELDS[color][i]; if (!b) return;
-        if (key === "job"){ try { jobInfo = readJob(px, W, H, b); } catch(e){} }
+        if (key === "job"){ try { jobInfo = readJob(px, W, H, b); } catch(e){} try { raw.__jobRect = readCell(px, W, H, b).rect; } catch(e){} }
         if (key === "name"){ try { raw.__name = readName(px, W, H, b); raw.__nameD = readName.d; } catch(e){} try { raw.__nameRect = readCell(px, W, H, b).rect; } catch(e){} }
         if (!key || key === "name" || key === "job") return;
         raw[key] = readCell(px, W, H, b);
@@ -1013,7 +1013,7 @@ const StatOCR = (function(){
     let box = null; const all = [].concat(lab.pink||[], lab.green||[], lab.blue||[]);
     if (all.length >= 6){ const hs = all.map(b => b.h).sort((a,b) => a-b);
       box = {x0:Math.min(...all.map(b => b.x0)), y0:Math.min(...all.map(b => b.y0)), x1:Math.max(...all.map(b => b.x1)), y1:Math.max(...all.map(b => b.y1)), lh:hs[hs.length>>1], bw:(lab.blue&&lab.blue[0]) ? lab.blue[0].w : 0}; }
-    const name = raw.__name || "", nameD = raw.__nameD, cells = {}; if (raw.__nameRect) cells.name = raw.__nameRect; delete raw.__name; delete raw.__nameRect; delete raw.__nameD;
+    const name = raw.__name || "", nameD = raw.__nameD, cells = {}; if (raw.__nameRect) cells.name = raw.__nameRect; if (raw.__jobRect) cells.job = raw.__jobRect; delete raw.__name; delete raw.__nameRect; delete raw.__nameD; delete raw.__jobRect;
     for (const [k, r] of Object.entries(raw)) if (r && r.rect) cells[k] = r.rect;
     return {values:v, name, nameD, cells, job:jobInfo, box, raw:Object.fromEntries(Object.entries(raw).map(([k,r]) => [k, r.text])), found, _glyphs:raw};
   }
@@ -1982,25 +1982,57 @@ async function tessTip(c, pitch){
   return r;
 }
 /* the CHARACTER STAT window: every value cell read on its own (dark text on light) */
+const STAT_NUMS = ["level","fame","wdef","magic","mdef","accuracy","evasion","critRate","critDamage","speed","jump"];
+function statCellVals(k, t, out){
+  t = (t || "").replace(/\s+/g, ""); const nums = (t.match(/\d+/g) || []).map(Number);
+  if (STAT_NUMS.includes(k)){ if (nums[0] !== undefined) out[k] = nums[0]; return; }
+  if (["str","dex","int","luk"].includes(k)){ const m = t.match(/^(\d+)(?:\((\d+)[+\-](\d+)\)?)?/); if (m){ out[k] = +m[1]; if (m[2] !== undefined){ out[k+"Base"] = +m[2]; out[k+"Bonus"] = +m[3]; } } return; }
+  if (k === "hp" && nums.length >= 2){ out.hp = nums[0]; out.maxHp = nums[1]; }
+  if (k === "mp" && nums.length >= 2){ out.mp = nums[0]; out.maxMp = nums[1]; }
+  if (k === "attack" && nums.length >= 2){ out.attackMin = nums[0]; out.attackMax = nums[1]; }
+  if (k === "exp" && nums.length){ out.exp = nums[0]; if (nums.length > 1) out.expPct = nums[1]; }
+}
+const CELL_KEYS = {hp:["hp","maxHp"], mp:["mp","maxMp"], attack:["attackMin","attackMax"], exp:["exp"], str:["str"], dex:["dex"], int:["int"], luk:["luk"]};
+function jobFromText(t){   // "MAGICIAN / WIZARD-FIRE/POISON" → fpwizard
+  const lines = (t || "").toUpperCase().split(/\n+/).map(x => x.replace(/[^A-Z\/\- ]/g, "").trim()).filter(Boolean);
+  if (!lines.length) return null;
+  const all = lines.join(" "), norm = x => x.replace(/[^A-Z]/g, "");
+  let best = null;
+  for (const [k, j] of Object.entries(JOBS)){
+    if (!j.sub) continue;
+    for (const ln of lines){ const s = simil(norm(ln), norm(j.sub)); if (s >= 0.7 && (!best || s > best.s)) best = {k, s}; }
+  }
+  if (best) return best.k;
+  // only the class line (1st job / beginner)
+  const cl = {BEGINNER:"beginner", WARRIOR:"warrior", MAGICIAN:"magician", BOWMAN:"bowman", THIEF:"thief"};
+  if (lines.length === 1) for (const [w, k] of Object.entries(cl)) if (simil(norm(lines[0]), w) >= 0.75) return k;
+  return null;
+}
 async function tessStat(c, res){
   if (TESS.state !== "ready" || !res || !res.cells) return null;
   const out = {}, txt = {};
   const cut = r => { const pad = 1, w = r.x1 - r.x0 + 1 + pad*2, h = r.y1 - r.y0 + 1; const o = document.createElement("canvas"); o.width = w + 8; o.height = h + 8;
     const x = o.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, o.width, o.height); x.drawImage(c, r.x0 - pad, r.y0, w, h, 4, 4, w, h); return o; };
-  const lh = Object.values(res.cells).map(r => r.y1 - r.y0 + 1).sort((a, b) => a - b), mh = lh[lh.length >> 1] || 14;
+  const lh = Object.entries(res.cells).filter(([k]) => k !== "job").map(([, r]) => r.y1 - r.y0 + 1).sort((a, b) => a - b), mh = lh[lh.length >> 1] || 14;
   const sc = Math.max(1.5, Math.min(6, 40 / mh));   // ~40 px tall lines read best
+  const NUMWL = "0123456789()+-/%";
   for (const [k, r] of Object.entries(res.cells)){
-    const wl = k === "name" ? "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789" : "0123456789()+-/%";
-    try { txt[k] = ((await tessText(cut(r), {scale:sc, invert:false, psm:7, wl})) || "").trim(); } catch(e){}
+    try {
+      if (k === "job") txt.job = ((await tessText(cut(r), {scale:sc, invert:false, psm:6, wl:"ABCDEFGHIJKLMNOPQRSTUVWXYZ/- "})) || "").trim();
+      else txt[k] = ((await tessText(cut(r), {scale:sc, invert:false, psm:7, wl: k === "name" ? "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789" : NUMWL})) || "").trim();
+    } catch(e){}
   }
-  const nums = s => ((s || "").match(/\d+/g) || []).map(Number), T = k => (txt[k] || "").replace(/\s+/g, "");
-  ["level","fame","wdef","magic","mdef","accuracy","evasion","critRate","critDamage","speed","jump"].forEach(k => { const n = nums(T(k))[0]; if (n !== undefined) out[k] = n; });
-  ["str","dex","int","luk"].forEach(k => { const m = T(k).match(/^(\d+)(?:\((\d+)[+\-](\d+)\)?)?/); if (m){ out[k] = +m[1]; if (m[2] !== undefined){ out[k+"Base"] = +m[2]; out[k+"Bonus"] = +m[3]; } } });
-  const hp = nums(T("hp")); if (hp.length >= 2){ out.hp = hp[0]; out.maxHp = hp[1]; }
-  const mp = nums(T("mp")); if (mp.length >= 2){ out.mp = mp[0]; out.maxMp = mp[1]; }
-  const at = nums(T("attack")); if (at.length >= 2){ out.attackMin = at[0]; out.attackMax = at[1]; }
-  const ex = nums(T("exp")); if (ex.length){ out.exp = ex[0]; if (ex.length > 1) out.expPct = ex[1]; }
-  return {values:out, name:(txt.name || "").replace(/[^A-Za-z0-9]/g, ""), txt};
+  for (const [k, t] of Object.entries(txt)) if (k !== "name" && k !== "job") statCellVals(k, t, out);
+  // where the two readers disagree, read that cell once more at another size: the majority wins
+  const third = {}, pv = res.values || {};
+  for (const [k, r] of Object.entries(res.cells)){
+    if (k === "name" || k === "job") continue;
+    const keys = CELL_KEYS[k] || [k];
+    if (keys.every(q => pv[q] === out[q])) continue;
+    if (keys.every(q => pv[q] !== undefined) && k !== "int" && k !== "str" && k !== "dex" && k !== "luk") continue;   // only when the pixel read is missing a value
+    try { statCellVals(k, (await tessText(cut(r), {scale:sc * 1.35, invert:false, psm:7, wl:NUMWL})) || "", third); } catch(e){}
+  }
+  return {values:out, third, name:(txt.name || "").replace(/[^A-Za-z0-9]/g, ""), job:jobFromText(txt.job), txt};
 }
 /* pixel reader + Tesseract → one answer per field. The pixel reader is exact on clean windows; Tesseract wins on blurry ones. */
 function mergeStat(res, tv){
@@ -2013,15 +2045,19 @@ function mergeStat(res, tv){
     if (k === "attackMin" && src.attackMax !== undefined && x > src.attackMax) return false;
     return true; };
   const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  const c3 = tv.third || {};
   for (const k of keys){
     if (/Base$|Bonus$/.test(k)) continue;
-    const okA = ok(k, a[k], a), okB = ok(k, b[k], b);
-    if (okA) continue;                                   // pixel read passes the checks: keep it
-    if (okB){ v[k] = b[k]; if (b[k+"Base"] !== undefined){ v[k+"Base"] = b[k+"Base"]; v[k+"Bonus"] = b[k+"Bonus"]; } }
+    const okA = ok(k, a[k], a), okB = ok(k, b[k], b), okC = ok(k, c3[k], c3);
+    const take = src => { v[k] = src[k]; if (src[k+"Base"] !== undefined){ v[k+"Base"] = src[k+"Base"]; v[k+"Bonus"] = src[k+"Bonus"]; } };
+    if (okA && okB && a[k] === b[k]) continue;
+    if (okA) continue;                                   // otherwise the pixel read, if it passes the checks
+    if (["str","dex","int","luk"].includes(k) && a[k] !== undefined && b[k+"Base"] === undefined && c3[k+"Base"] === undefined) continue;   // no (base+bonus) to back Tesseract up
+    if (okB) take(b); else if (okC) take(c3);
   }
   if (v.attackMin !== undefined && v.attackMax !== undefined && v.attackMin > v.attackMax){ if (ok("attackMin", b.attackMin, b) && ok("attackMax", b.attackMax, b)){ v.attackMin = b.attackMin; v.attackMax = b.attackMax; } }
   const name = (res.nameD === undefined || res.nameD > 0.25) && tv.name && tv.name.length >= 2 ? tv.name : (res.name || tv.name || "");
-  return Object.assign({}, res, {values:v, name, tess:true});
+  return Object.assign({}, res, {values:v, name, tess:true, tessJob:tv.job || null});
 }
 
 /* ================= GEAR PAGE & UPGRADE ADVISOR ================= */
@@ -4635,7 +4671,10 @@ function statDoubleCheck(got, dj){
     if (!tv || !$("impModal").classList.contains("open")) return;
     const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest("#impGrid");
     if (typing) return;   // you're already fixing values yourself
-    const m = mergeStat(got.res, tv); statShow(m, got.c, got.sc, dj || undefined);
+    const m = mergeStat(got.res, tv);
+    let dj2 = dj || undefined;   // the job as Tesseract read it, if it fits your level
+    if (tv.job && JOBS[tv.job]){ const J = JOBS[tv.job], lv = m.values.level || S.level; if (!(J.third && lv < 70) && !(J.sub && !J.third && lv < 30)) dj2 = {job:tv.job, conf:0.95}; }
+    statShow(m, got.c, got.sc, dj2);
     const s2 = $("impStatus"); if (s2) s2.insertAdjacentHTML("beforeend", ' <span class="ok">· double-checked ✓</span>');
   }).catch(() => { const d = $("impDbl"); if (d) d.remove(); });
 }
