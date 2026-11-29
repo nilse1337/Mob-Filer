@@ -4907,7 +4907,7 @@ function renderChar(){
 
 /* ---------- render: summary ---------- */
 function renderSummary(){
-  const all = EVAL;
+  const all = EVAL.filter(e => !/\(alt\d*\)/i.test(e.name));   // "(alt)" copies of a monster (job tests, PQs) never show up in these tiles or their top 5s
   const hit100 = all.filter(e => e.raw >= 1);
   const target = all.filter(e => e.raw < 1).sort((a,b) => a.missing - b.missing || b.level - a.level)[0];
   const sk = RR.sk;
