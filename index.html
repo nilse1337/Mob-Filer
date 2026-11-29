@@ -100,11 +100,11 @@ select,.txt{width:100%;height:40px;background:var(--panel2);border:1px solid var
 /* list + inspector */
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:14px;align-items:start}
 .list{padding:14px}
-.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px}
 .toolbar > *{flex:none}
-.toolbar #inSearch{flex:1 1 200px;min-width:160px}
-.toolbar select{flex:1 1 140px;min-width:130px;max-width:200px}
-.toolbar select,.toolbar .txt,.toolbar .btn{height:38px;box-sizing:border-box}
+.toolbar #inSearch{flex:1 1 170px;min-width:140px}
+.toolbar select{flex:1 1 112px;min-width:104px;max-width:180px;font-size:13px;padding-left:8px}
+.toolbar select,.toolbar .txt,.toolbar .btn{height:34px;box-sizing:border-box}
 .toolbar .exbtn{display:inline-flex;align-items:center;gap:6px;padding:0 12px;font-size:13px;border-radius:10px;white-space:nowrap}
 .toolbar .btn:not(.exbtn){padding:0 14px;border-radius:10px;white-space:nowrap}
 .listfoot{display:flex;align-items:center;gap:10px;margin:0 2px 8px}
@@ -544,6 +544,38 @@ html.touring,html.touring body{overflow:hidden}
 .hbar{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:0 0 10px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.hcur{color:var(--good);font-weight:700;font-size:13px}.hcurdot{color:var(--good);font-size:10px}
 .hpic img,.htab img,.cipic img{image-rendering:pixelated}
 .meowlink{margin-left:8px;font-size:11px;font-weight:700;color:var(--muted);text-decoration:none;border:1px solid var(--line2);border-radius:6px;padding:2px 6px;white-space:nowrap;vertical-align:middle}.meowlink:hover{color:var(--text);border-color:var(--accent)}
+
+/* ---- Monsters: compact list + inspector with a key-number grid ---- */
+#tbody td{padding:5px 8px}
+#tbody td.mcell{min-width:210px}#tbody .mc{display:flex;align-items:center;gap:6px}#tbody td{white-space:nowrap}#tbody td.mcell{white-space:normal}
+#tbody .mobpic{display:inline-flex;align-items:center;justify-content:center;width:34px;min-height:30px;height:30px;flex:none}#tbody .mobpic img{max-height:30px;max-width:34px;height:auto}#tbody .mobpic.none{visibility:hidden}
+#tbody .mtxt{min-width:0}#tbody .mline{display:flex;align-items:center;gap:5px;flex-wrap:nowrap}#tbody .mline .tag{font-size:9px;padding:1px 5px}
+#tbody .msub{font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:230px}
+#tbody td.num.dim,#tbody .dim{color:var(--muted)}
+#tbody .hit{gap:6px;flex-wrap:nowrap}#tbody .hit .mono{min-width:40px;font-size:12px}#tbody .hit .bar{width:40px;flex:none}@media (max-width:1400px){#tbody .hit .bar{display:none}#tbody td,th{padding-left:6px!important;padding-right:6px!important}#tbody td.mcell{min-width:170px}#tbody .msub{max-width:175px}#tbody .mobpic{width:26px}#tbody .emul{display:block;margin:0}}
+#tbody .badge{font-size:11px;padding:2px 6px}
+#tbody .ko{font-weight:800}.emul{font-size:10px;margin-left:3px;color:var(--muted)}.emul.up{color:var(--good)}.emul.bad{color:var(--bad)}
+#tbody .eph{color:var(--text);font-weight:700}
+th{padding:8px 8px!important}
+.ihead2{display:flex;gap:12px;align-items:center;margin:0 0 12px}
+.ipic{width:64px;height:64px;flex:none;border-radius:12px;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--accent) 12%,var(--panel2)),var(--panel2));display:grid;place-items:center;overflow:hidden}
+.ipic .mobpic{display:inline-flex;align-items:center;justify-content:center;width:60px;min-height:60px;height:60px}.ipic .mobpic img{max-height:56px;max-width:60px;height:auto}
+.iwho{flex:1;min-width:0}.iwho h2{margin:0;font-size:19px}.itags{margin:3px 0}.iact{display:flex;gap:6px;align-self:flex-start}
+.kgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 10px}
+.kst{border:1px solid var(--line);border-radius:10px;padding:7px 9px;background:var(--panel2);min-width:0}
+.kst span{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.kst b{display:block;font:800 17px/1.2 var(--mono,ui-monospace,monospace);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kst b i{color:var(--muted);font-style:normal;margin:0 2px}
+.kst small{display:block;font-size:10.5px;line-height:1.25;color:var(--muted);overflow-wrap:anywhere}
+.kst.ok b{color:var(--good)}.kst.near b{color:var(--warn)}.kst.bad b{color:var(--bad)}
+.elchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.elchip{font-size:12px;padding:4px 9px;border-radius:999px;border:1px solid var(--line2);background:var(--panel2)}.elchip b{margin-left:3px}
+.elchip.weak{border-color:color-mix(in srgb,var(--good) 55%,var(--line2))}.elchip.weak b{color:var(--good)}
+.elchip.resist{border-color:color-mix(in srgb,var(--warn) 50%,var(--line2))}.elchip.resist b{color:var(--warn)}
+.elchip.immune{border-color:color-mix(in srgb,var(--bad) 55%,var(--line2))}.elchip.immune b{color:var(--bad)}
+.elchip.undead{border-color:color-mix(in srgb,#a78bfa 55%,var(--line2))}.elchip.undead b{color:#c4b5fd}
+.imaps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.imap{font-size:12px;padding:4px 9px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);text-decoration:none}.imap b{color:var(--muted);margin-left:4px}.imap:hover{border-color:var(--accent)}
+@media (max-width:560px){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -4273,7 +4305,7 @@ const EXCLUDES = [["boss","👑 Bosses", e => e.isBoss],["undead","💀 Undead",
   ["fh","🌲 Forgotten Hollow", e => e.region === "Forgotten Hollow"],["fw","🔥 Weak to fire", e => e.fire === 1],["iw","❄ Weak to ice", e => e.ice === 1],["hw","✨ Weak to holy", e => e.el && e.el.holy === 1],
   ["fs","🔥 Resists fire", e => e.fire === -1],["is","❄ Resists ice", e => e.ice === -1],["miss","❌ Can't hit 100%", e => e.raw < 1],["hit","✅ Can hit 100%", e => e.raw >= 1],["hidden","✕ Hidden by you", e => (S.blacklist || []).includes(e.id)]];
 const ELEMENT_FILTERS = [["all","All elements"],["mine","✔ Weak to my skill"],["fw","🔥 Weak to fire"],["iw","❄ Weak to ice"],["hw","✨ Weak to holy"],["undead","💀 Undead"]];
-const COLS = [["name","Monster"],["level","Lv"],["hp","HP"],["avoid","Avoid"],["hit","Hit rate"],["missing","ACC"],["ko","Hits to kill"]];
+const COLS = [["name","Monster"],["level","Lv"],["hp","HP"],["exp","EXP"],["hit","Hit rate · ACC"],["ko","Hits"],["eph","EXP / hit"]];
 const LIMITS = {level:[1,200], baseAcc:[0,9999], extraAcc:[-999,9999], darkness:[0,100], skillLv:[1,30], bPrimary:[0,9999], bLuk:[0,9999], bGear:[0,9999]};
 const EL_COLOR = {fire:"fire", ice:"ice"};
 let EVAL = [], BYID = new Map(), RR = null;
@@ -4401,7 +4433,7 @@ function passFilters(e){
 }
 function sorter(){
   const [k, d] = S.sort.split(":"); const dir = +d;
-  const val = e => ({name:e.name.toLowerCase(), level:e.level, hp:e.hp, avoid:e.avoid, hit:e.hit, missing:e.raw >= 1 ? -e.spare : e.missing, ko:Number.isFinite(e.dmg.ko) ? e.dmg.ko : 1e12})[k];
+  const val = e => ({name:e.name.toLowerCase(), level:e.level, hp:e.hp, avoid:e.avoid, hit:e.hit, missing:e.raw >= 1 ? -e.spare : e.missing, ko:Number.isFinite(e.dmg.ko) ? e.dmg.ko : 1e12, exp:e.exp || 0, eph:Number.isFinite(e.dmg.ko) && e.exp ? e.exp / e.dmg.ko : -1})[k];
   return (a,b) => { const va=val(a), vb=val(b); if (va < vb) return -dir; if (va > vb) return dir; return a.level - b.level || a.name.localeCompare(b.name); };
 }
 const skillsForJob = () => { const j = jobOf(); return SKILLS.filter(s => s.cls === "all" || (s.cls === j.cls && j.tags.includes(s.job))); };
@@ -4569,22 +4601,25 @@ function renderList(){
   if (!rows.length){ $("tbody").innerHTML = `<tr><td colspan="7" class="empty">No monsters match these filters.</td></tr>`; return; }
   $("tbody").innerHTML = rows.map(e => {
     const color = e.raw >= 1 ? "var(--good)" : e.missing <= 10 ? "var(--warn)" : "var(--bad)";
-    const acc = e.raw >= 1 ? `<span class="badge b-ok">✓ +${e.spare}</span>` : `<span class="badge ${e.missing<=10?'b-near':'b-bad'}">−${e.missing}</span>`;
+    const acc = e.raw >= 1 ? `<span class="badge b-ok" title="${e.spare} ACC more than you need">+${e.spare}</span>` : `<span class="badge ${e.missing<=10?'b-near':'b-bad'}" title="${e.missing} ACC short of 100%">−${e.missing}</span>`;
     const tags = typeTags(e);
     const d = e.dmg, ko = Number.isFinite(d.ko) ? d.ko : null;
     const kc = ko === null ? "bad" : ko <= 3 ? "ok" : ko <= 6 ? "near" : "bad";
+    const mp = (MOB_MAPS[String(e.id).replace(/^m/, "")] || [])[0], mapNm = mp ? (MAP_NAMES[mp[0]] || [""])[0] : "";
+    const eph = ko && e.exp ? e.exp / ko : 0;
     return `<tr data-id="${esc(e.id)}" class="${e.id===S.selectedId?'sel':''} ${e.myWeak?'myweak':''}">
-      <td><span class="pin ${S.pinned[e.id]?'on':''}" data-pin="${esc(e.id)}" title="Pin">★</span><span class="mname">${esc(e.name)}</span>${elIcons(e, true)}${tags}<div class="msub">${esc(e.region)}</div></td>
+      <td class="mcell"><div class="mc"><span class="pin ${S.pinned[e.id]?'on':''}" data-pin="${esc(e.id)}" title="Pin">★</span>${mobPic(e)}<div class="mtxt"><div class="mline"><span class="mname">${esc(e.name)}</span>${elIcons(e, true)}${tags}</div><div class="msub">${esc(e.region)}${mapNm ? ` · <span title="Best map">📍 ${esc(mapNm)}</span>` : ''}</div></div></div></td>
       <td class="num">${e.level}</td>
       <td class="num">${fmt(e.hp)}</td>
-      <td class="num">${e.avoid}</td>
-      <td><div class="hit"><span class="mono" style="color:${color};min-width:46px">${(e.hit*100).toFixed(e.hit>=1||e.hit===0?0:1)}%</span><div class="bar"><i style="width:${e.hit*100}%;background:${color}"></i></div></div></td>
-      <td>${acc}</td>
-      <td><span class="ko ${kc}">${ko === null ? '—' : ko}</span>${d.em>1?` <span class="note">×${d.em}</span>`:d.em<1?` <span class="note bad">×${d.em}</span>`:''}</td>
+      <td class="num dim">${e.exp ? fmt(e.exp) : '—'}</td>
+      <td><div class="hit"><span class="mono" style="color:${color}">${(e.hit*100).toFixed(e.hit>=1||e.hit===0?0:1)}%</span><div class="bar"><i style="width:${e.hit*100}%;background:${color}"></i></div>${acc}</div></td>
+      <td class="num"><span class="ko ${kc}">${ko === null ? '—' : ko}</span>${d.em>1?`<small class="emul up">×${d.em}</small>`:d.em<1?`<small class="emul bad">×${d.em}</small>`:''}</td>
+      <td class="num">${eph ? `<b class="eph">${fmtEph(eph)}</b>` : '<span class="dim">—</span>'}</td>
     </tr>`;
   }).join("");
 }
 
+const fmtEph = v => v >= 100 ? fmt(Math.round(v)) : v >= 10 ? v.toFixed(1).replace(/\.0$/, "") : v >= 1 ? v.toFixed(2).replace(/\.?0+$/, "") : v.toFixed(2);
 /* ---------- render: inspector ---------- */
 function curveSvg(e){
   const W=390, H=180, P={l:36,r:10,t:12,b:24};
@@ -4646,15 +4681,7 @@ function dmgTab(e){
     </table>
     <div class="note" style="margin-top:6px">${RR.type==='magic'?'M.DEF':'P.DEF'} ${d.def} (×${d.defF.toFixed(2)}) · element ×${d.em} · level gap ×${d.ls.toFixed(2)}${sk.note?` · ${sk.note}`:''}</div>
     ${d.em === 0 ? '<div class="note bad" style="margin-top:6px">Immune to this skill\'s element.</div>' : ''}
-    ${(() => { const L = MOB_MAPS[String(e.id).replace(/^m/, "")] || [];
-      return L.length ? `<div class="sec"><h3>Where to find it</h3><div class="maplist">${L.map(([id, n]) => { const nm = MAP_NAMES[id] || [id, ""]; return `<a class="mapitem" href="https://meowdb.com/msclassic/maps/${id}" target="_blank" rel="noopener"><span class="mi-n">📍 ${esc(nm[0])}</span><span class="mi-s">${esc(nm[1])}</span><span class="mi-c" title="${n} spawn${n > 1 ? 's' : ''} on this map">👾 ${n}</span></a>`; }).join("")}</div></div>` : ''; })()}
-    ${(() => {
-      const EL = [["fire","🔥","Fire"],["ice","❄","Ice"],["lightning","⚡","Lightning"],["holy","✨","Holy"],["poison","☠","Poison"]];
-      const v = k => k === "fire" ? e.fire : k === "ice" ? e.ice : (e.el && e.el[k]) || 0;
-      const cells = EL.filter(([k]) => v(k)).map(([k, ic, nm]) => { const x = v(k), kind = x === 1 ? "weak" : x === -2 ? "immune" : "resist";
-        return `<div class="elc ${kind} ec-${k}"><div class="h">${ic} ${nm}</div><div class="m">${kind === "weak" ? "×1.25" : kind === "immune" ? "×0" : "×0.75"}</div><div class="s">${kind === "weak" ? "weak — extra damage" : kind === "immune" ? "immune — no damage" : "resists — less damage"}</div></div>`; });
-      if (e.isUndead) cells.push(`<div class="elc undead"><div class="h">💀 Undead</div><div class="m">Heal</div><div class="s">a Cleric's Heal damages it</div></div>`);
-      return `<div class="sec"><h3>Elements</h3>${cells.length ? `<div class="elgrid">${cells.join("")}</div>` : '<div class="note">No weaknesses or resistances — every element does normal damage.</div>'}</div>`; })()}`;
+`;
 }
 
 function editBox(e){
@@ -4677,12 +4704,33 @@ function renderInspector(){
   const e = BYID.get(S.selectedId) || EVAL[0];
   if (!e){ $("insp").innerHTML = `<div class="empty">Select a monster</div>`; return; }
   S.selectedId = e.id;
+  const d = e.dmg, ko = Number.isFinite(d.ko) ? d.ko : null, hc = e.raw >= 1 ? "ok" : e.missing <= 10 ? "near" : "bad";
+  const mz = (() => { try { return mobMesos(e); } catch(x){ return null; } })();
+  const maps = MOB_MAPS[String(e.id).replace(/^m/, "")] || [];
+  const EL = [["fire","🔥","Fire"],["ice","❄","Ice"],["lightning","⚡","Lightning"],["holy","✨","Holy"],["poison","☠","Poison"]];
+  const ev = k => k === "fire" ? e.fire : k === "ice" ? e.ice : (e.el && e.el[k]) || 0;
+  const elChips = EL.filter(([k]) => ev(k)).map(([k, ic, nm]) => { const x = ev(k), kind = x === 1 ? "weak" : x === -2 ? "immune" : "resist";
+    return `<span class="elchip ${kind}" title="${nm}: ${kind === 'weak' ? 'takes extra damage' : kind === 'immune' ? 'takes no damage' : 'takes less damage'}">${ic} ${nm} <b>${kind === "weak" ? "×1.25" : kind === "immune" ? "×0" : "×0.75"}</b></span>`; }).join("")
+    + (e.isUndead ? `<span class="elchip undead" title="A Cleric's Heal damages it">💀 Undead <b>Heal</b></span>` : "");
+  const kst = (lab, val, sub, cls, tip) => `<div class="kst ${cls || ''}" ${tip ? `data-tip="${esc(tip)}"` : ''}><span>${lab}</span><b>${val}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
   $("insp").innerHTML = `
-    <div class="ihead">
-      <div style="flex:1"><h2>${esc(e.name)} ${elIcons(e)}</h2><div style="margin:3px 0">${typeTags(e)}</div><div class="note">${esc(e.region)} · Lv ${e.level} · Avoid ${e.avoid} · HP ${fmt(e.hp)}</div></div>
-      <button class="btn small" data-pin="${esc(e.id)}" title="Pin">${S.pinned[e.id]?'★':'☆'}</button>
-      <button class="btn small" id="btnEdit" title="Edit">✎</button>
+    <div class="ihead2">
+      <div class="ipic">${mobPic(e)}</div>
+      <div class="iwho"><h2>${esc(e.name)} ${elIcons(e)}</h2><div class="itags">${typeTags(e)}</div><div class="note">${esc(e.region)}</div></div>
+      <div class="iact"><button class="btn small" data-pin="${esc(e.id)}" title="Pin">${S.pinned[e.id]?'★':'☆'}</button><button class="btn small" id="btnEdit" title="Edit">✎</button></div>
     </div>
+    <div class="kgrid">
+      ${kst("Hit chance", pct(e.hit), e.raw >= 1 ? `+${e.spare} ACC spare` : `need +${e.missing} ACC`, hc)}
+      ${kst("Hits to kill", ko === null ? "—" : ko, `${esc(RR.sk.name)} Lv ${RR.at.lv}${d.em !== 1 ? ` · ×${d.em}` : ''}`, ko === null ? "bad" : ko <= 3 ? "ok" : ko <= 6 ? "near" : "bad")}
+      ${kst("EXP", e.exp ? fmt(e.exp) : "—", ko && e.exp ? `${fmtEph(e.exp / ko)} per hit` : "")}
+      ${kst("Mesos", mz && mz.avg ? `${mz.est ? '~' : ''}${fmt(Math.round(mz.avg))}` : "—", "average drop")}
+      ${kst("Level", e.level, e.level > S.level ? `${e.level - S.level} above you` : e.level < S.level ? `${S.level - e.level} below you` : "your level")}
+      ${kst("HP", fmt(e.hp), d.perCast ? `${fmt(Math.round(d.perCast))} per ${RR.at.hits > 1 ? 'cast' : 'hit'}` : "")}
+      ${kst("Avoid", e.avoid, `100% at ${e.acc100} ACC`)}
+      ${kst("Defense", `${e.pdef}<i>/</i>${e.mdef}`, "P.DEF / M.DEF")}
+    </div>
+    ${elChips ? `<div class="elchips">${elChips}</div>` : '<div class="note" style="margin:2px 0 10px">No weaknesses or resistances.</div>'}
+    ${maps.length ? `<div class="imaps">${maps.slice(0, 3).map(([id, n]) => { const nm = MAP_NAMES[id] || [id, ""]; return `<a class="imap" href="https://meowdb.com/msclassic/maps/${id}" target="_blank" rel="noopener" title="${esc(nm[1] || '')} — open on MeowDB">📍 ${esc(nm[0])} <b>${n}</b></a>`; }).join("")}</div>` : ''}
     <div class="tabs"><button data-tab="acc" class="${S.tab==='acc'?'on':''}">🎯 Accuracy</button><button data-tab="dmg" class="${S.tab==='dmg'?'on':''}">⚔ Damage</button></div>
     ${S.tab === "dmg" ? dmgTab(e) : accTab(e)}
     ${editBox(e)}`;
