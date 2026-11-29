@@ -909,7 +909,12 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 #summary .tile.neutral{--tc:#94a3b8}
 #summary .tile.neutral{border-color:color-mix(in srgb,var(--tc) 50%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 55%,var(--panel)) 0%,color-mix(in srgb,var(--tc) 20%,var(--panel)) 42%,color-mix(in srgb,var(--tc) 8%,var(--panel)) 100%)}
 #summary .tile.neutral .v{color:#e2e8f0}
-.btn.newscan{background:#10b981;border-color:#10b981;color:#06281c;font-weight:800}.btn.newscan:hover{background:#34d399;border-color:#34d399}
+.btn.newscan{background:transparent;border:1.5px solid #10b981;color:#fff;font-weight:800;animation:scanglow 3.6s ease-in-out infinite}
+.btn.newscan:hover{background:rgba(16,185,129,.12);border-color:#34d399}
+@keyframes scanglow{0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,0),0 0 4px rgba(16,185,129,.25)}50%{box-shadow:0 0 0 1px rgba(16,185,129,.35),0 0 16px rgba(16,185,129,.55)}}
+.btn.savechar{border:1px solid color-mix(in srgb,#10b981 60%,var(--line2));color:#a7f3d0;background:rgba(16,185,129,.12);font-weight:700;animation:savein .3s ease-out}
+.btn.savechar:hover{background:rgba(16,185,129,.22)}
+@keyframes savein{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 /* More stats & buffs: a normal button with only a yellow accent along the top edge */
 .btn.morebtn{position:relative;overflow:hidden;border:1px solid var(--line2);color:var(--text);background:var(--panel2);font-weight:700}
 .btn.morebtn{border-top:2px solid var(--accent)}
@@ -926,7 +931,7 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
   <nav class="nav"><a href="#calc" id="navCalc">🎯 Monsters</a><a href="#gear" id="navGear">🛡 Gear &amp; Upgrades</a><a href="#history" id="navHist">📜 Character history</a></nav>
   <div class="hgear" id="hdrGear" style="display:none"><span class="lbl">Monsters page uses</span><div class="seg" id="viewSwitch"></div><div class="seg" id="genderSwitch" title="Male or female clothes in the suggested set"></div></div>
   <div class="hbtns">
-    <button class="btn newscan" id="btnNewScan" hidden title="Scan your character again — or another character. Keeps everything and the history.">📷 <span class="lbltxt">Make a new scan</span></button>
+    <button class="btn newscan" id="btnNewScan" hidden data-tip="<b>Make a new scan</b><br>Scan your character again — or another one.<br>💾 Your current character is saved to your history first, so nothing gets lost.">📷 <span class="lbltxt">Make a new scan</span></button>
     <button class="btn primary" id="btnImport">📷 <span class="lbltxt">Import stat window</span></button>
     <button class="btn" id="btnSettings" title="Settings">⚙ <span class="lbltxt">Settings</span></button>
     <button class="btn" id="btnTheme" title="Toggle theme">☀</button>
@@ -947,6 +952,7 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
       <div class="cb-ava" id="cbAva"></div>
       <div class="cb-who"><input id="inName" class="cb-name" placeholder="Your character name" maxlength="16" autocomplete="off" spellcheck="false" title="Your character's name in MapleStory — click to change"><span class="cb-sub" id="cbSub"></span><span class="note" id="accNote"></span></div>
       <div class="cb-actions">
+        <span id="saveSlotBox"></span>
         <button class="btn small updbtn" data-update="gear" title="Scan your equipment again from MapleStory">🛡 Update gear</button>
         <button class="btn small morebtn" id="btnMore">⚙ More stats &amp; buffs ▾</button>
       </div>
@@ -3789,16 +3795,30 @@ function histSave(){ try { localStorage.setItem(HIST_KEY, JSON.stringify(HIST));
 const picKey = d => { let h = 0; for (let i = 0; i < d.length; i += 7) h = (h * 31 + d.charCodeAt(i)) | 0; return "p" + (h >>> 0).toString(36) + d.length.toString(36); };
 const charKey = n => (n || "").trim().toLowerCase() || "?";
 const curKey = () => S.curSlot || charKey(S.charName);
-function histSnapshot(why){
-  if (!S.charImported) return null;
+/* the current character as a snapshot (not saved) — also used to see if anything changed since the loaded one */
+function snapNow(why){
   const c = S.char, gear = {};
   for (const [k, g] of Object.entries(S.gear || {})) if (g) gear[k] = JSON.parse(JSON.stringify(g));
   let pic = ""; if (S.charPic){ pic = picKey(S.charPic); HIST.pics[pic] = S.charPic; }
   const snap = {id:Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t:Date.now(), why:why || "", name:S.charName || "", pic, lv:S.level, job:c.job, fame:S.fame,
     st:{str:c.str, dex:c.dex, int:c.int, luk:c.luk, acc:S.baseAcc, atkMin:c.atkMin, atkMax:c.atkMax, magic:c.magic, critRate:c.critRate, critDmg:c.critDmg}, gear, builds:S.builds ? JSON.parse(JSON.stringify(S.builds)) : null, skill:S.skill, skillLv:S.skillLv};
+  return snap;
+}
+const snapSig = s => JSON.stringify([s.lv, s.job, s.fame, s.st, s.gear, s.pic]);
+/* is there something to save? "new" = this character has no slot yet, "changed" = it differs from its loaded snapshot */
+function histDirty(){
+  if (!S.charImported) return null;
+  const now = snapNow(""), k = charKey(now.name);
+  if (!HIST.snaps.some(x => charKey(x.name) === k)) return "new";
+  const ld = HIST.snaps.find(x => x.id === S.curSnap && charKey(x.name) === k) || [...HIST.snaps].reverse().find(x => charKey(x.name) === k);
+  return ld && snapSig(ld) === snapSig(now) ? null : "changed";
+}
+function histSnapshot(why){
+  if (!S.charImported) return null;
+  const snap = snapNow(why);
   // nothing changed since the last snapshot of this character: just move its time
   const prev = [...HIST.snaps].reverse().find(s => charKey(s.name) === charKey(snap.name));
-  const sig = s => JSON.stringify([s.lv, s.job, s.fame, s.st, s.gear, s.pic]);
+  const sig = snapSig;
   if (prev && sig(prev) === sig(snap)){ prev.t = snap.t; histSave(); S.curSlot = charKey(snap.name); S.curSnap = prev.id; return prev; }
   HIST.snaps.push(snap); if (HIST.snaps.length > 200) HIST.snaps.shift(); histSave(); S.curSlot = charKey(snap.name); S.curSnap = snap.id; return snap;
 }
@@ -5291,6 +5311,7 @@ function renderPage(){
 function renderAll(){
   if (!S.gear) S.gear = {}; if (!S.gearFilter) S.gearFilter = "all";
   try { syncStatsToGear(); } catch(e){ console.warn(e); }
+  setTimeout(renderSaveSlot, 0);
   // the stat window decides the class: a job from another class is switched back
   { const sc = statClass(); if (sc && S.char.cls !== sc) setJob(defaultJobFor(sc)); }
   normSkill();
@@ -5411,7 +5432,7 @@ $("btnApplyEst").onclick = () => { S.baseAcc = classAcc(S.bClass, S.level, S.bPr
   $("blTip").dataset.tip = `<b>Hidden suggestions</b><ul><li>Monsters you removed with the ✕ (clicked twice) in "Best EXP per hit".</li><li>They still show in the monster list — only the top 5 suggestions skip them.</li><li>Click a name here to bring it back into the suggestions.</li></ul>`; }
 $("btnResetAll").addEventListener("click", ev => { ev.stopImmediatePropagation(); $("setModal").classList.remove("open"); $("resetModal").classList.add("open"); }, true);
 function resetEverything(){ window.__resetting = true; try { history.scrollRestoration = "manual"; } catch(e){} window.scrollTo(0, 0); S.gear = {}; try { localStorage.removeItem("msacc-gear-img-v1"); } catch(e){} const keep = {pinned:S.pinned, overrides:S.overrides, customMobs:S.customMobs, theme:S.theme}; try { localStorage.setItem(KEY, JSON.stringify(keep)); } catch(e){} location.hash = ""; location.reload(); }   // start clean: every part sets up its own defaults again
-$("btnNewScan").onclick = () => $("resetNew").onclick();
+$("btnNewScan").onclick = () => { try { if (histDirty()){ histSnapshot("Saved before a new scan"); toast(`💾 ${S.charName || "Your character"} saved to your history`); } } catch(e){} $("resetNew").onclick(); };
 $("resetNew").onclick = () => { $("resetModal").classList.remove("open"); IMPW.only = null; IMPW.step = "stat"; IMPW.live = false; IMPW.slots = {}; $("impModal").classList.add("open"); try { renderLive(); } catch(e){} };
 $("resetAll").onclick = () => { histClear(); resetEverything(); };
 $("btnResetAll").onclick = () => { $("btnResetAll").classList.remove("sure"); $("btnResetAll").textContent = "Reset everything"; resetEverything(); };
@@ -5476,6 +5497,12 @@ $("fSpecial").onchange = e => { S.showSpecial = e.target.checked; renderAll(); }
 $("btnResetFilters").onclick = () => { Object.assign(S, {search:"", region:"all", status:"all", elFilter:"all", exclude:[], showSpecial:false}); $("inSearch").value = ""; renderAll(); };
 document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); }));
 document.addEventListener("keydown", e => { if (e.key === "Escape"){ if (document.querySelector(".modal.open")) document.querySelectorAll(".modal.open").forEach(m => m.classList.remove("open")); else setDrawer(false); } });
+/* "Save current character" / "Save new character" appears in Your character whenever something changed */
+function renderSaveSlot(){
+  const box = $("saveSlotBox"); if (!box) return; let st = null; try { st = histDirty(); } catch(e){}
+  box.innerHTML = st ? `<button class="btn small savechar" data-savechar="1" title="${st === 'new' ? 'This character has no slot in your history yet' : 'Your character changed since it was last saved'}">💾 ${st === 'new' ? 'Save new character' : 'Save current character'}</button>` : '';
+}
+document.addEventListener("click", ev => { if (!ev.target.closest("[data-savechar]")) return; const sn = histSnapshot("Saved by hand"); if (sn){ S.histChar = charKey(sn.name); save(); toast(`💾 Saved ${sn.name || 'your character'} · Lv ${sn.lv}`); } renderSaveSlot(); try { renderHistory(); } catch(e){} });
 /* click the monster picture in the details to see it big */
 document.addEventListener("click", ev => {
   const z = ev.target.closest("[data-zoompic]");
