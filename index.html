@@ -790,7 +790,7 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 #tbody .pin.on{color:var(--accent2);text-shadow:0 0 10px color-mix(in srgb,var(--accent) 70%,transparent)}
 @media (max-width:600px){#tbody .pin{width:24px;height:24px;font-size:15px}}
 /* At a glance v2: vertical tint (top → 15% at the bottom), solid buttons */
-#summary .tile.t-hit,#summary .tile.t-acc,#summary .tile.t-exp,#summary .tile.fire,#summary .tile.ice{background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 30%,var(--panel)) 0%,color-mix(in srgb,var(--tc) 10%,var(--panel)) 100%);box-shadow:none}
+#summary .tile.t-hit,#summary .tile.t-acc,#summary .tile.t-exp,#summary .tile.fire,#summary .tile.ice{background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 44%,var(--panel)) 0%,color-mix(in srgb,var(--tc) 10%,var(--panel)) 100%);box-shadow:none}
 #summary .tile.tile .tmore.tmore{background:var(--tc)!important;border:0!important;color:#0b0f17!important;font-weight:800;border-radius:9px;padding:7px 12px!important;box-shadow:0 3px 10px color-mix(in srgb,var(--tc) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.25)!important;transition:filter .15s,transform .15s}
 #summary .tile.tile .tmore.tmore:hover,#summary .tile.tile.open .tmore.tmore{background:var(--tc)!important;filter:brightness(1.12);transform:translateY(-1px)}
 #summary .tile.fire .tmore,#summary .tile.ice .tmore{color:#fff!important}
@@ -4910,7 +4910,13 @@ function renderSummary(){
   const vname = (m, cls) => `<span class="tvname ${cls || ''}">${m ? esc(m.name) : '—'}</span>`;
   // tile 1: one bar per monster (sorted by level): how sure you are to hit each one
   const hitChart = (() => { const L = [...all].sort((a, b) => a.level - b.level || a.avoid - b.avoid), n = L.length; if (!n) return '';
-    return `<div class="thchart" title="Every monster, lowest level left: green = you always hit, yellow = almost, red = you miss often"><div class="thsvg"><svg viewBox="0 0 ${n} 30" preserveAspectRatio="none" width="100%" height="100%">${L.map((e, i) => { const h = Math.max(1.5, e.hit * 28); return `<rect x="${i + .12}" y="${30 - h}" width=".76" height="${h}" rx=".3" class="${e.raw >= 1 ? 'hb-ok' : e.missing <= 10 ? 'hb-near' : 'hb-bad'}"/>`; }).join('')}</svg></div></div>`; })();
+    // ~20 thicker bars, each a group of monsters (lowest level left): height = average hit chance, colour = worst in the group
+    const G = Math.min(n, 20), groups = Array.from({length:G}, (_, g) => L.slice(Math.floor(g * n / G), Math.floor((g + 1) * n / G)));
+    const bars = groups.map((grp, i) => { const avg = grp.reduce((t, e) => t + e.hit, 0) / grp.length, h = Math.max(2, avg * 28);
+      const cls = grp.every(e => e.raw >= 1) ? 'hb-ok' : grp.some(e => e.raw < 1 && e.missing > 10) ? 'hb-bad' : 'hb-near';
+      const tip = `Lv ${grp[0].level}–${grp[grp.length - 1].level}: ${grp.filter(e => e.raw >= 1).length}/${grp.length} always hit`;
+      return `<rect x="${i * 10 + 1.2}" y="${30 - h}" width="7.6" height="${h}" rx="1.6" class="${cls}"><title>${tip}</title></rect>`; }).join('');
+    return `<div class="thchart" title="Monsters grouped by level, lowest left: green = you always hit them, yellow = almost, red = you miss often"><div class="thsvg"><svg viewBox="0 0 ${G * 10} 30" preserveAspectRatio="none" width="100%" height="100%">${bars}</svg></div></div>`; })();
   const accN = target ? Math.min(5, all.filter(e => e.raw < 1 && !e.isPQ).length) : 0;
   $("summary").innerHTML =
     tile("t-hit", `data-quick="100"`, "🎯", "You hit 100%", `<span class="ok">${hit100.length} / ${all.length}</span> <span class="vunit">monsters</span>`, all.length - hit100.length ? `${all.length - hit100.length} still miss sometimes` : "you hit everything", `<button class="tmore tgo">Show them ▸</button>`, hitChart) +
