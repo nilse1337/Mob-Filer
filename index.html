@@ -491,6 +491,7 @@ html.touring,html.touring body{overflow:hidden}
 .remind-slot{margin-left:auto}.remind-slot:empty{display:none}.remind-slot.wide{margin:0 0 10px}
 .remind{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--warn) 55%,var(--line));background:color-mix(in srgb,var(--warn) 10%,var(--panel));font-size:13px}
 .remind b{color:var(--text)}.remind .note{font-size:12px}.remind .x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:15px;padding:2px 4px}
+.tbadge{order:99;margin-left:auto;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--muted)}.tbadge.ok{color:var(--ok,#34d399);border-color:color-mix(in srgb,#34d399 45%,var(--line2))}.tbadge.bad{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 50%,var(--line2))}
 </style>
 </head>
 <body>
@@ -1895,17 +1896,43 @@ function detectGender(){
 }
 
 /* ---------- the better scanner: Tesseract text recognition (≈7 MB, downloaded once, then cached by the browser) ---------- */
-const TESS = {w:null, state:"off", n:0, wait:new Map(), ready:null};
+const TESS = {w:null, state:"off", n:0, wait:new Map(), ready:null, err:"", main:null, mode:""};
+const OCR_BASE = (() => { try { return new URL("ocr/", location.href).href; } catch(e){ return "ocr/"; } })();
 function tessStart(){
-  if (TESS.w || typeof Worker === "undefined") return TESS.ready;
+  if (TESS.ready) return TESS.ready;
   TESS.state = "loading";
-  try { TESS.w = new Worker("ocr/tworker.js"); } catch(e){ TESS.state = "fail"; return null; }
-  TESS.w.onmessage = e => { const p = TESS.wait.get(e.data.id); if (p){ TESS.wait.delete(e.data.id); e.data.ok ? p.ok(e.data) : p.no(new Error(e.data.err)); } };
-  TESS.w.onerror = () => { TESS.state = "fail"; TESS.wait.forEach(p => p.no(new Error("worker"))); TESS.wait.clear(); };
-  TESS.ready = tessCall({init:true}).then(() => { TESS.state = "ready"; try { renderLive(); } catch(e){} return true; }, () => { TESS.state = "fail"; return false; });
+  const viaWorker = () => new Promise((ok, no) => {
+    let w; try { w = new Worker(OCR_BASE + "tworker.js"); } catch(e){ return no(e); }
+    TESS.w = w; TESS.mode = "worker";
+    w.onmessage = e => { const p = TESS.wait.get(e.data.id); if (p){ TESS.wait.delete(e.data.id); e.data.ok ? p.ok(e.data) : p.no(new Error(e.data.err)); } };
+    w.onerror = e => { const err = new Error("worker: " + (e.message || "failed")); TESS.wait.forEach(p => p.no(err)); TESS.wait.clear(); no(err); };
+    tessCall({init:true}).then(ok, no);
+    setTimeout(() => no(new Error("worker timeout")), 60000);
+  });
+  // no background worker allowed here (some embedded pages): run it on the page itself
+  const viaPage = async () => {
+    TESS.mode = "page"; if (TESS.w){ try { TESS.w.terminate(); } catch(e){} TESS.w = null; }
+    let simd = false; try { simd = WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11])); } catch(e){}
+    const core = simd ? "tesseract-core-simd-lstm" : "tesseract-core-lstm";
+    await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = OCR_BASE + core + ".js"; sc.onload = ok; sc.onerror = () => no(new Error("script")); document.head.appendChild(sc); });
+    const M = await TesseractCore({locateFile: f => OCR_BASE + (f.endsWith(".wasm") ? core + ".wasm" : f)});
+    let r = null; try { r = await fetch(OCR_BASE + "eng.traineddata"); if (!r.ok) r = null; } catch(e){}
+    if (!r) r = await fetch("https://nilse1337.github.io/Mob-Filer/ocr/eng.traineddata");
+    M.FS.writeFile("eng.traineddata", new Uint8Array(await r.arrayBuffer()));
+    const api = new M.TessBaseAPI(); if (api.Init(null, "eng") !== 0) throw new Error("init");
+    api.SetVariable("user_defined_dpi", "300");
+    TESS.main = d => { api.SetPageSegMode(d.psm || 6); api.SetVariable("tessedit_char_whitelist", d.wl || ""); M.FS.writeFile("/input", d.png); api.SetImageFile();
+      const text = api.GetUTF8Text(); api.Clear(); return {ok:true, text}; };
+  };
+  TESS.ready = viaWorker().catch(e => { TESS.err = String(e.message || e); return viaPage(); })
+    .then(() => { TESS.state = "ready"; try { renderLive(); } catch(e){} return true; },
+          e => { TESS.state = "fail"; TESS.err += " / " + String(e && e.message || e); console.warn("precise scanner unavailable:", TESS.err); try { renderLive(); } catch(x){} return false; });
   return TESS.ready;
 }
-function tessCall(msg){ return new Promise((ok, no) => { const id = ++TESS.n; TESS.wait.set(id, {ok, no}); TESS.w.postMessage(Object.assign({id}, msg)); }); }
+function tessCall(msg){
+  if (TESS.main) return Promise.resolve().then(() => TESS.main(msg));
+  return new Promise((ok, no) => { const id = ++TESS.n; TESS.wait.set(id, {ok, no}); TESS.w.postMessage(Object.assign({id}, msg)); });
+}
 /* canvas → grey picture with dark text on light, scaled so letters are ~3× the game's size */
 function tessPrep(c, scale, invert){
   const w = Math.round(c.width * scale), h = Math.round(c.height * scale);
@@ -2477,6 +2504,8 @@ function trimTip(c){
 }
 function readTipCanvas(c, forceSlot, res, live){
   // the better scanner (Tesseract) reads the words; the pixel reader still finds the item picture. Until it's loaded, the pixel reader does it all.
+  if (TESS.state === "off") tessStart();
+  if (TESS.state === "loading"){ TESS.ready.then(() => readTipCanvas(c, forceSlot, res, live)); return; }   // the precise scanner is the default: wait for it
   if (TESS.state !== "ready") return readTipCanvas0(c, forceSlot, res, live, null);
   let p = 0; try { const b = TipOCR.read(c.getContext("2d", {willReadFrequently:true}).getImageData(0, 0, c.width, c.height)).bs || []; if (b.length > 2){ const d = b.slice(1).map((o, i) => o.cy - b[i].cy).sort((a, z) => a - z); p = d[d.length >> 1]; } } catch(e){}
   tessTip(c, p).then(tv => readTipCanvas0(c, forceSlot, res, live, tv), () => readTipCanvas0(c, forceSlot, res, live, null));
@@ -2793,8 +2822,10 @@ function renderImp(){
   }
   const st = IMPW.step, order = ["stat","check","gear","build","done"], at = order.indexOf(st);
   const chip = (t, from, to) => `<span class="${at > to ? 'ok' : at >= from ? 'cur' : ''}">${at > to ? '✓ ' : ''}${t}</span>`;
-  set("impSteps", IMPW.only === "gear" ? chip("1 · Equipment", 2, 2) + chip("2 · All set", 4, 4) : IMPW.only === "stat" ? chip("1 · Stats", 0, 1) + chip("2 · All set", 4, 4)
-    : chip("1 · Stats", 0, 1) + chip("2 · Equipment", 2, 2) + chip("3 · Build", 3, 3) + chip("4 · All set", 4, 4));
+  const badge = TESS.state === "ready" ? `<span class="tbadge ok" title="Text is read with Tesseract${TESS.mode === 'page' ? ' (on the page)' : ''}">🔬 Precise scanner on</span>`
+    : TESS.state === "fail" ? `<span class="tbadge bad" title="${esc(TESS.err)}">⚠ Precise scanner couldn't start — basic reader</span>` : `<span class="tbadge">⏳ Loading precise scanner…</span>`;
+  set("impSteps", badge + (IMPW.only === "gear" ? chip("1 · Equipment", 2, 2) + chip("2 · All set", 4, 4) : IMPW.only === "stat" ? chip("1 · Stats", 0, 1) + chip("2 · All set", 4, 4)
+    : chip("1 · Stats", 0, 1) + chip("2 · Equipment", 2, 2) + chip("3 · Build", 3, 3) + chip("4 · All set", 4, 4)));
   ["impIntro","drop"].forEach(i => show(i, false)); show("impApply", false); show("impNext", st === "check");
   show("impResult", st === "check");
   im.className = ""; im.style.display = st === "stat" || st === "check" ? "" : "none";
