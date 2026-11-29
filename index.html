@@ -735,7 +735,7 @@ body.mdrawer #pageCalc .rcol{transform:none;opacity:1;visibility:visible;pointer
 #pageCalc .rcol > .panel{overflow-x:hidden;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none}
 #pageCalc .rcol > .panel::-webkit-scrollbar{display:none;width:0;height:0}
 #pageCalc .rcol{scrollbar-width:none}#pageCalc .rcol::-webkit-scrollbar{display:none}
-#tbody .wkbg{left:40%;border-radius:0 12px 12px 0;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 75%);mask-image:linear-gradient(90deg,transparent 0%,#000 75%)}
+#tbody .wkbg{left:15%;border-radius:0 12px 12px 0;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 75%);mask-image:linear-gradient(90deg,transparent 0%,#000 75%)}
 #tbody .wkbg i:first-child{border-radius:0;border-left:0}#tbody .wkbg i:only-child{border-radius:0 12px 12px 0}
 /* rows 10% larger */
 #mobTable tbody td{padding-top:9px;padding-bottom:9px;font-size:14.3px}
@@ -5288,9 +5288,9 @@ document.addEventListener("click", ev => {
   if (z){ const img = z.querySelector("img"); if (!img || z.querySelector(".mobpic.none")) return;
     const e = BYID.get(S.selectedId), box = document.createElement("div"); box.className = "piczoom"; box.id = "picZoom";
     const nw = img.naturalWidth || img.width || 40, nh = img.naturalHeight || img.height || 40, k = Math.max(2, Math.min(8, Math.floor(Math.min(innerWidth * .8, innerHeight * .65) / Math.max(nw, nh))));
-    box.innerHTML = `<div class="pzinner"><img src="${img.src}" alt="" style="width:${nw * k}px;height:${nh * k}px"><div class="pzcap">${e ? esc(e.name) : ''}<small>click anywhere to close</small></div></div>`;
+    box.innerHTML = `<div class="pzinner"><img src="${img.src}" alt="" style="width:${nw * k}px;height:${nh * k}px"><div class="pzcap">${e ? esc(e.name) : ''}<small>click outside the picture to close</small></div></div>`;
     document.body.appendChild(box); requestAnimationFrame(() => box.classList.add("on")); return; }
-  const pz = ev.target.closest("#picZoom"); if (pz){ pz.remove(); ev.stopPropagation(); }
+  const pz = ev.target.closest("#picZoom"); if (pz){ ev.stopPropagation(); if (!ev.target.closest(".pzinner img")) pz.remove(); }
 }, true);
 document.addEventListener("keydown", ev => { const pz = $("picZoom"); if (pz && ev.key === "Escape"){ pz.remove(); ev.stopImmediatePropagation(); } }, true);
 /* monster details drawer: slides over the list */
