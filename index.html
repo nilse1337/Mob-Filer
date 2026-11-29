@@ -614,8 +614,8 @@ th{padding:8px 8px!important}
 /* drawer */
 .mshade{position:fixed;inset:0;z-index:65;background:rgba(4,7,12,.5);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s}
 body.mdrawer .mshade{opacity:1;pointer-events:auto}
-#pageCalc .rcol{position:fixed;top:74px;right:16px;bottom:16px;width:min(920px,calc(100vw - 32px));z-index:70;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:12px;align-items:start;max-height:none;transform:translateX(calc(100% + 40px));opacity:.4;transition:transform .32s cubic-bezier(.2,.85,.25,1),opacity .25s;pointer-events:none}
-body.mdrawer #pageCalc .rcol{transform:none;opacity:1;pointer-events:auto}
+#pageCalc .rcol{position:fixed;top:74px;right:16px;bottom:16px;width:min(920px,calc(100vw - 32px));z-index:70;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:12px;align-items:start;max-height:none;transform:translateY(24px) scale(.98);opacity:0;visibility:hidden;transition:transform .28s cubic-bezier(.2,.85,.25,1),opacity .2s,visibility 0s linear .28s;pointer-events:none}
+body.mdrawer #pageCalc .rcol{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .28s cubic-bezier(.2,.85,.25,1),opacity .2s,visibility 0s}
 #pageCalc .rcol > .panel{max-height:calc(100vh - 90px);overflow:auto;margin:0;border-radius:16px;border-color:var(--line2);box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03)}
 #pageCalc .rcol .insp{position:static;padding:16px}
 @media (max-width:900px){#pageCalc .rcol{top:64px;left:8px;right:8px;bottom:8px;width:auto;grid-template-columns:1fr;overflow:auto}#pageCalc .rcol > .panel{max-height:none;overflow:visible}}
@@ -744,6 +744,37 @@ body.mdrawer #pageCalc .rcol{transform:none;opacity:1;pointer-events:auto}
 #tbody .mtxt{min-height:38px}
 #tbody .lvpill,#tbody .ko{font-size:13.2px;padding:3px 8px}
 #tbody .tag{font-size:10.5px}
+html,body{overflow-x:clip}
+/* phones: fill the screen, nothing sticks out */
+@media (max-width:600px){
+  header{flex-wrap:wrap;gap:8px;padding:8px 10px}
+  header .nav{order:3;flex:1 1 100%;margin:0;justify-content:space-between}
+  header .nav a{flex:1;justify-content:center;text-align:center;padding:6px 4px;font-size:12px;white-space:nowrap}
+  .hbtns{gap:6px}.hbtns .btn{padding:6px 9px}
+  main{padding:10px 8px 50px;grid-template-columns:minmax(0,1fr)}
+  main > *{min-width:0}
+  .sechead .sh-sub{display:none}
+  .cempty .btn{flex:1 1 100%}
+  .summary{grid-template-columns:1fr!important}
+  .panel{max-width:100%;box-sizing:border-box;min-width:0}
+  #layoutMain,#layoutMain > *{min-width:0}
+  .mtool .btn{padding:0 10px}
+  #tbody .mobpic{width:32px;height:30px}
+  #tbody .mname{font-size:14px}
+  #tbody .pin{display:none}
+  #tbody .mline{flex-wrap:wrap;row-gap:3px}
+}
+/* tablets: header on two rows, nothing wider than the screen */
+main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
+@media (max-width:1000px){
+  header{flex-wrap:wrap;row-gap:8px}
+  header .nav{order:3;flex:1 1 100%;margin:0}
+  header .nav a{flex:1;justify-content:center;text-align:center}
+}
+.summary{grid-template-columns:repeat(4,minmax(0,1fr))}.summary > .tile{min-width:0}
+@media (max-width:1000px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:360px){header .nav a{font-size:11px;padding:6px 2px;letter-spacing:-.01em}header .nav{overflow-x:auto;scrollbar-width:none}}
+.tablewrap{max-height:max(320px,calc(100vh - 390px))}
 </style>
 </head>
 <body>
@@ -4831,7 +4862,7 @@ function renderList(){
     $("fElement").innerHTML = ELEMENT_FILTERS.filter(([k]) => (k !== "mine" || sk.el) && k !== dup).map(([k,l]) => `<option value="${k}" ${S.elFilter===k?'selected':''}>${k==="mine"?`${icon} Weak to ${sk.el}`:l}</option>`).join(""); }
   const [sKey, sDir] = S.sort.split(":");
   const cols = mobCols();
-  $("mobTable").style.setProperty("--mcols", ["minmax(200px,1fr)", ...cols.map(c => window.innerWidth < 760 ? "minmax(56px,auto)" : c[2])].join(" "));
+  $("mobTable").style.setProperty("--mcols", [window.innerWidth < 760 ? "minmax(110px,1fr)" : "minmax(200px,1fr)", ...cols.map(c => window.innerWidth < 760 ? "auto" : c[2])].join(" "));
   $("thead").innerHTML = [["name","Monster"], ...cols].map(([k,l]) => `<th data-sort="${k}" class="c-${k} ${sKey===k?'sorted':''}">${l} ${sKey===k?`<span class="arr">${+sDir>0?'▲':'▼'}</span>`:''}</th>`).join("");
   const rows = EVAL.filter(passFilters).sort(sorter());
   $("countNote").innerHTML = `${rows.length} of ${EVAL.length} monsters${rows.length < EVAL.length ? ' · <a href="#" data-resetf="1" style="color:var(--accent)">show all</a>' : ''}`;
