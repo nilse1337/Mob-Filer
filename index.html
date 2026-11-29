@@ -804,6 +804,14 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 .ttrow .blbtn:hover{background:#151b26;color:#ff6b6b}
 .ttrow .blbtn.sure{width:96px;font-size:12.5px;background:#0d1119!important;color:#fff!important;box-shadow:0 0 0 1.5px #ef4444,0 2px 10px rgba(239,68,68,.3)}
 .blbtn .blx{color:#f87171}
+/* At a glance v3: the label first and clear, then the info */
+#summary .tile.t-exp{--tc:#ec4899}
+#summary .tile .th{margin-bottom:6px}
+#summary .tile .th .lbl{font-size:13px!important;font-weight:800;letter-spacing:.04em;color:color-mix(in srgb,var(--tc) 75%,#fff)!important}
+#summary .tile .ti{width:26px;height:26px;font-size:14px;background:color-mix(in srgb,var(--tc) 26%,var(--panel2))!important}
+#summary .tile .v{font-size:17px}
+#summary .tile.t-exp .v{color:#fbcfe8}
+#summary .tile .s{color:color-mix(in srgb,var(--text) 70%,transparent)}
 </style>
 </head>
 <body>
