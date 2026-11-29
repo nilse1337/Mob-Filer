@@ -781,7 +781,7 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 .piczoom.on{opacity:1}
 .pzinner{display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 28px;border-radius:20px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--accent) 14%,var(--panel)),var(--panel) 70%);border:1px solid var(--line2);box-shadow:0 30px 80px rgba(0,0,0,.6);transform:scale(.92);transition:transform .2s}
 .piczoom.on .pzinner{transform:none}
-.pzinner img{image-rendering:pixelated;image-rendering:crisp-edges;max-width:80vw;max-height:65vh;object-fit:contain}
+.pzinner img{image-rendering:pixelated;max-width:40vw;max-height:33vh;object-fit:contain}
 .pzcap{font-weight:800;font-size:18px;text-align:center}.pzcap small{display:block;font-weight:400;font-size:11.5px;color:var(--muted);margin-top:3px}
 #tbody tr.rowglow{animation:rowglow 3s ease-out;z-index:2}
 @keyframes rowglow{0%,55%{box-shadow:0 0 0 2px var(--accent),0 0 26px 4px color-mix(in srgb,var(--accent) 55%,transparent);border-color:var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
@@ -5295,7 +5295,7 @@ document.addEventListener("click", ev => {
   const z = ev.target.closest("[data-zoompic]");
   if (z){ const img = z.querySelector("img"); if (!img || z.querySelector(".mobpic.none")) return;
     const e = BYID.get(S.selectedId), box = document.createElement("div"); box.className = "piczoom"; box.id = "picZoom";
-    const nw = img.naturalWidth || img.width || 40, nh = img.naturalHeight || img.height || 40, k = Math.max(2, Math.min(8, Math.floor(Math.min(innerWidth * .8, innerHeight * .65) / Math.max(nw, nh))));
+    const nw = img.naturalWidth || img.width || 40, nh = img.naturalHeight || img.height || 40, k = Math.max(1, Math.min(4, Math.round(Math.min(innerWidth * .8, innerHeight * .65) / Math.max(nw, nh) / 2)));
     box.innerHTML = `<div class="pzinner"><img src="${img.src}" alt="" style="width:${nw * k}px;height:${nh * k}px"><div class="pzcap">${e ? esc(e.name) : ''}<small>click outside the picture to close</small></div></div>`;
     document.body.appendChild(box); requestAnimationFrame(() => box.classList.add("on")); return; }
   const pz = ev.target.closest("#picZoom"); if (pz){ ev.stopPropagation(); if (!ev.target.closest(".pzinner img")) pz.remove(); }
