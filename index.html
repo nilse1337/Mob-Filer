@@ -902,6 +902,7 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 .hslot.old{color:#fcd34d;background:rgba(245,158,11,.14);margin-top:2px}
 .hloaded{display:inline-block;margin-top:3px;font-size:10.5px;font-weight:800;color:#34d399;background:rgba(16,185,129,.14);padding:1px 7px;border-radius:6px}
 .hlv i.down{color:var(--bad);font-style:normal;font-size:12px;margin-left:4px}
+.whytip{cursor:help;text-decoration:underline dotted color-mix(in srgb,var(--accent) 70%,transparent);text-underline-offset:4px}
 </style>
 </head>
 <body>
@@ -4491,10 +4492,10 @@ function usefulColumn(R){
   return L.map((x, i) => {
     const sc = x.sc ? `${x.sc.n}× ${esc(x.sc.sc.target)} ${esc(x.sc.sc.stat)} Scroll ${x.sc.rate}%` : "";
     return `<div class="urow"><div class="urank">${i+1}</div>
-      <div class="umain"><div class="sname">${x.kind === "scroll" ? scrollImg(x.sc.sc) : iconImg(x.id, "")}<b>${x.kind === "scroll" ? `Scroll your ${esc(x.name)}` : x.rebuy ? `Buy a new ${esc(x.name)}` : esc(x.name)}</b>${meowLink(x.name)}${x.kind !== "scroll" ? priceChip(priceOf(x.name), x.name) : priceChip(scrollPrice(x.sc && x.sc.sc), "One scroll")}<span class="ugoal g-${x.goal.toLowerCase()}" title="What this upgrade mainly improves">${x.goal}</span></div>
+      <div class="umain"><div class="sname">${x.kind === "scroll" ? scrollImg(x.sc.sc) : iconImg(x.id, "")}<b${x.rebuy ? ` class="whytip" data-tip="${esc(`<b>Why buy a new one?</b><br>Yours is +${x.used - x.failed} with ${x.failed} failed scroll${x.failed > 1 ? 's' : ''} (${x.used} slots used) — a fresh one with every scroll working beats it.`)}"` : ''}>${x.kind === "scroll" ? `Scroll your ${esc(x.name)}` : x.rebuy ? `Buy a new ${esc(x.name)}` : esc(x.name)}</b>${meowLink(x.name)}${x.kind !== "scroll" ? priceChip(priceOf(x.name), x.name) : priceChip(scrollPrice(x.sc && x.sc.sc), "One scroll")}<span class="ugoal g-${x.goal.toLowerCase()}" title="What this upgrade mainly improves">${x.goal}</span></div>
         <div class="note">${x.kind === "stars" ? `${ammoName()} · W.ATK +${x.d.watk} vs ${esc(curStar()[0])}` : x.kind === "item" ? `${SLOTS.find(s => s[0] === x.slot)[1]}${x.lv ? ' · Lv ' + x.lv : ''}${sc ? ' + ' + sc : ''}` : sc}${x.sc && x.sc.rate < 100 ? ` <span class="note">(${x.sc.rate}% chance each)</span>` : ''}</div>
         ${x.kind === "scroll" ? `<div class="note">Goal: <b>${deltaLine(x.d)}</b> on your ${esc(x.name)} if all ${x.sc.n} work</div><div class="note">💰 Or buy a ${esc(x.name)} that's already scrolled like this (Free Market)</div>` : ''}
-        ${x.rebuy ? `<div class="note">yours is +${x.used - x.failed} with ${x.failed} failed scroll${x.failed > 1 ? 's' : ''} (${x.used} slots used) — a fresh one with every scroll working beats it</div>` : x.kind === "item" && x.sc ? `<div class="note"><span class="tg">item alone ${x.raw >= 0 ? '+' : '−'}${Math.abs(x.raw*100).toFixed(1)}%</span> · <span class="to">scrolls add +${((x.g - x.raw)*100).toFixed(1)}%</span> · total +${(x.g*100).toFixed(1)}%</div>` : ''}
+        ${x.rebuy ? '' : x.kind === "item" && x.sc ? `<div class="note"><span class="tg">item alone ${x.raw >= 0 ? '+' : '−'}${Math.abs(x.raw*100).toFixed(1)}%</span> · <span class="to">scrolls add +${((x.g - x.raw)*100).toFixed(1)}%</span> · total +${(x.g*100).toFixed(1)}%</div>` : ''}
         ${x.hit != null && R.base.hitP != null && x.hit - R.base.hitP > 0.004 ? `<div class="note">includes more ACC: hit rate on ${esc(R.mob.name)} ${(R.base.hitP*100).toFixed(1)}% → ${(x.hit*100).toFixed(1)}%</div>` : ''}
         ${costLine(x)}
         <div class="ubar">${(() => { const it = x.g * (x.share === undefined ? 1 : x.share), scp = x.g - it; return `${it > 0 ? `<i class="ui" style="width:${it/max*100}%" title="item share"></i>` : ''}${scp > 0 ? `<i class="us" style="width:${Math.max(2, scp/max*100)}%" title="scroll share"></i>` : ''}`; })()}</div></div>
