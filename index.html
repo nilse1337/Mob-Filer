@@ -527,6 +527,20 @@ html.touring,html.touring body{overflow:hidden}
 .cb-grp .gg{display:grid;gap:10px;align-items:end}.cb-grp .g3{grid-template-columns:120px 150px minmax(0,1fr)}.cb-grp .g3b{grid-template-columns:minmax(0,1.3fr) 96px minmax(0,1fr)}
 @media (max-width:1180px){.cb-groups{grid-template-columns:1fr}}
 @media (max-width:760px){.cb-top{flex-wrap:wrap}.cb-actions{width:100%;justify-content:flex-start}.cb-grp .g3,.cb-grp .g3b{grid-template-columns:1fr 1fr}}
+
+/* ---- At a glance: one framed group, tiles with the same build: icon + title, value, line, button at the bottom ---- */
+.glance{border:1px solid color-mix(in srgb,var(--c-glance) 30%,var(--line));border-radius:14px;padding:12px;background:color-mix(in srgb,var(--c-glance) 4%,var(--panel))}
+.glance .summary{gap:10px}.glance .toptrain{margin:12px 0 0}
+.summary .tile{display:flex;flex-direction:column;gap:2px;padding:12px 14px;min-height:118px}
+.summary .tile .th{display:flex;align-items:center;gap:7px}.summary .tile .ti{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:13px;background:color-mix(in srgb,var(--c-glance) 18%,var(--panel2))}
+.summary .tile.fire .ti{background:color-mix(in srgb,#f97316 20%,var(--panel2))}.summary .tile.ice .ti{background:color-mix(in srgb,#38bdf8 20%,var(--panel2))}
+.summary .tile .lbl{margin:0;font-size:11px}.summary .tile .th{padding-right:0!important;white-space:normal!important}
+.summary .tile .v{margin:6px 0 0;padding-right:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.summary .tile .s{padding-right:0!important;white-space:normal!important}.summary .tile .s b{color:var(--text)}
+.summary .tile .tf{margin-top:auto;padding-top:8px;display:flex;justify-content:flex-end;padding-right:0!important;white-space:normal!important}
+.summary .tile .tf:empty{display:none}
+.summary .tile .tmore{position:static!important}
+.summary .tile .tgo::before{content:""!important}
 </style>
 </head>
 <body>
@@ -611,8 +625,10 @@ html.touring,html.touring body{overflow:hidden}
 
   <!-- 2. SUMMARY -->
   <div class="sechead" data-c="glance"><b>At a glance</b></div>
-  <section class="summary" id="summary"></section>
-  <section class="panel toptrain" id="topTrain"></section>
+  <div class="glance" id="glanceBox">
+    <section class="summary" id="summary"></section>
+    <section class="panel toptrain" id="topTrain"></section>
+  </div>
 
   <!-- 3. MONSTERS + INSPECTOR -->
   <div class="sechead" data-c="mobs"><b>Monsters</b><span class="sh-sub">pick one in the list to see its details on the right</span></div>
@@ -4421,11 +4437,14 @@ function renderSummary(){
   const weakBest = weakPool[0];
   const weakLbl = sk.el ? `${{fire:"🔥",ice:"❄",lightning:"⚡",holy:"✨",poison:"☠"}[sk.el]} Weak to ${sk.el} · highest you hit` : "🔥/❄ weak monsters";
   const fwN = all.filter(e => e.fire === 1).length, iwN = all.filter(e => e.ice === 1).length;
-  $("summary").innerHTML = `
-    <div class="panel tile" data-quick="100"><span class="lbl">You hit 100%</span><div class="v ok">${hit100.length} / ${all.length} <span class="vunit">monsters</span></div><div class="s">click to filter</div></div>
-    <div class="panel tile ${S.topList === 'acc' ? 'open' : ''}" data-jump="${target?target.id:''}"><span class="lbl">Next ACC goal</span>${target ? (() => { const n = Math.min(5, all.filter(e => e.raw < 1 && !e.isPQ).length); return `<button class="tmore" data-ttfold="acc">${S.topList === 'acc' ? 'Hide ▴' : n > 1 ? `See top ${n} ▾` : 'See details ▾'}</button>`; })() : ''}<div class="v near">${target?esc(target.name):'Everything!'}</div><div class="s">${target?`Lv ${target.level} · need +${target.missing} ACC`:'You hit every monster'}</div></div>
-    <div class="panel tile ${S.topList === 'train' ? 'open' : ''}" data-jump="${train?train.id:''}"><span class="lbl">${{exp:"Best EXP per mob", exph:"Best EXP per hit", mesos:"Best mesos per hour"}[tg]}</span><button class="tmore" data-ttfold="train">${S.topList === 'train' ? 'Hide ▴' : `See top ${Math.max(1, Math.min(5, pool.length))} ▾`}</button><div class="v">${train?esc(train.name):'—'}</div><div class="s">${train?`${train._ko} hit${train._ko>1?'s':''} to kill · ${tg === 'mesos' ? `${train._mz.est ? '~' : ''}${fmt(Math.round(train._mph/100)*100)} mesos/hr` : `${fmt(train.exp)} EXP`}`:'Set your stats first'}</div></div>
-    <div class="panel tile ${sk.el==='ice'?'ice':'fire'} ${S.topList === 'weak' ? 'open' : ''}" ${sk.el?`data-jump="${weakBest?weakBest.id:''}"`:``}><span class="lbl">${weakLbl}</span>${sk.el && weakPool.length ? `<button class="tmore" data-ttfold="weak">${S.topList === 'weak' ? 'Hide ▴' : `See top ${Math.min(5, weakPool.length)} ▾`}</button>` : ''}<div class="v">${sk.el ? (weakBest?esc(weakBest.name):'—') : `${fwN} 🔥 · ${iwN} ❄`}</div><div class="s">${sk.el ? `${weakPool.length} weak monster${weakPool.length===1?'':'s'} you hit` : 'pick a fire/ice skill to compare'}</div></div>`;
+  const moreBtn = (k, n) => `<button class="tmore" data-ttfold="${k}">${S.topList === k ? 'Hide list ▴' : n > 1 ? `See top ${n} ▾` : 'See details ▾'}</button>`;
+  const tile = (cls, attrs, ico, lbl, val, sub, foot) => `<div class="panel tile ${cls}" ${attrs}><div class="th"><span class="ti">${ico}</span><span class="lbl">${lbl}</span></div><div class="v">${val}</div><div class="s">${sub}</div><div class="tf">${foot || ''}</div></div>`;
+  const accN = target ? Math.min(5, all.filter(e => e.raw < 1 && !e.isPQ).length) : 0;
+  $("summary").innerHTML =
+    tile("t-hit", `data-quick="100"`, "🎯", "You hit 100%", `<span class="ok">${hit100.length} / ${all.length}</span> <span class="vunit">monsters</span>`, all.length - hit100.length ? `${all.length - hit100.length} still miss sometimes` : "you hit everything", `<button class="tmore tgo">Show them ▸</button>`) +
+    tile(`t-acc ${S.topList === 'acc' ? 'open' : ''}`, `data-jump="${target?target.id:''}"`, "📈", "Next ACC goal", `<span class="near">${target?esc(target.name):'Everything!'}</span>`, target?`Lv ${target.level} · need <b>+${target.missing}</b> ACC`:'You hit every monster', target ? moreBtn("acc", accN) : '') +
+    tile(`t-exp ${S.topList === 'train' ? 'open' : ''}`, `data-jump="${train?train.id:''}"`, tg === 'mesos' ? "💰" : "⭐", {exp:"Best EXP per mob", exph:"Best EXP per hit", mesos:"Best mesos per hour"}[tg], train?esc(train.name):'—', train?`${train._ko} hit${train._ko>1?'s':''} to kill · ${tg === 'mesos' ? `${train._mz.est ? '~' : ''}${fmt(Math.round(train._mph/100)*100)} mesos/hr` : `${fmt(train.exp)} EXP`}`:'Set your stats first', moreBtn("train", Math.max(1, Math.min(5, pool.length)))) +
+    tile(`${sk.el==='ice'?'ice':'fire'} ${S.topList === 'weak' ? 'open' : ''}`, sk.el?`data-jump="${weakBest?weakBest.id:''}"`:'', sk.el ? ({fire:"🔥",ice:"❄",lightning:"⚡",holy:"✨",poison:"☠"}[sk.el] || "🔥") : "🔥", sk.el ? weakLbl.replace(/^\S+\s/, "") : "Weak monsters", sk.el ? (weakBest?esc(weakBest.name):'—') : `${fwN} 🔥 · ${iwN} ❄`, sk.el ? `${weakPool.length} weak monster${weakPool.length===1?'':'s'} you hit` : 'pick a fire/ice skill to compare', sk.el && weakPool.length ? moreBtn("weak", Math.min(5, weakPool.length)) : '');
   const top = pool.slice(0, 5);
   const trRow = (e, i) => `<div class="ttrow" data-jump="${esc(e.id)}">
       <span class="ttrank">${i+1}</span><span class="ttpic">${mobPic(e)}</span><span class="ttname"><span class="ttnm">${esc(e.name)}</span>${e.isFly ? ' <span class="ttag">🪽 flying</span>' : ''}${e.isBoss ? ' <span class="ttag">👑 boss</span>' : ''}${e.isUndead ? ' <span class="ttag">💀 undead</span>' : ''}${S.showTypeTags === false ? '' : monsterWeak(e).map(([k, l]) => ` <span class="tag t-el-${k}" title="Takes extra damage from ${k}">${l} WEAKNESS</span>`).join('')}<small>Lv ${e.level}${e._low ? ` <span style="color:#f5a524">(${S.level - e.level} levels below you)</span>` : ''}${e.region ? ' · ' + esc(e.region) : ''}</small>${(() => { const t = trainPlan(e); if (!t) return ''; const m = t.m;
