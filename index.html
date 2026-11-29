@@ -912,8 +912,8 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 .btn.newscan{background:#10b981;border-color:#10b981;color:#06281c;font-weight:800}.btn.newscan:hover{background:#34d399;border-color:#34d399}
 /* More stats & buffs: a normal button with only a yellow accent along the top edge */
 .btn.morebtn{position:relative;overflow:hidden;border:1px solid var(--line2);color:var(--text);background:var(--panel2);font-weight:700}
-.btn.morebtn::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent) 18%,var(--accent) 82%,transparent);box-shadow:0 0 8px color-mix(in srgb,var(--accent) 70%,transparent)}
-.btn.morebtn:hover{background:color-mix(in srgb,var(--accent) 10%,var(--panel2));color:var(--text);border-color:var(--line2)}
+.btn.morebtn{border-top:2px solid var(--accent)}
+.btn.morebtn:hover{background:color-mix(in srgb,var(--accent) 10%,var(--panel2));color:var(--text);border-color:var(--line2);border-top-color:var(--accent)}
 </style>
 </head>
 <body>
