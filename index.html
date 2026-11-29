@@ -881,6 +881,14 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 #summary .tile .tbpic img{width:92px;height:92px}
 #summary .tile .tbpic{align-self:center}
 #tbody .wkchip.ec-neutral{background:rgba(148,163,184,.14);color:#cbd5e1}
+.htabs .htab{cursor:pointer}
+.htab .htxt{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.hslot{margin-top:4px;font-size:11px;font-weight:800;border-radius:7px;padding:3px 8px;white-space:nowrap}
+.hslot.cur{color:#34d399;background:rgba(16,185,129,.14)}
+.hslot.sw{border:0;cursor:pointer;color:#0b0f17;background:var(--accent);box-shadow:0 2px 8px color-mix(in srgb,var(--accent) 35%,transparent)}
+.hslot.sw:hover{filter:brightness(1.12)}
+.htab.cur{border-color:color-mix(in srgb,#10b981 60%,var(--line2))!important;box-shadow:inset 0 0 0 1px rgba(16,185,129,.25)}
+.hnopic{font-size:26px;width:44px;text-align:center}
 </style>
 </head>
 <body>
@@ -1028,7 +1036,7 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
   </section>
 </main>
 <main class="page" id="pageHist">
-  <div class="sechead" data-c="char"><b>Character history</b><span class="sh-sub">a snapshot after every import or update — date, level, stats, gear and your character's picture. Click a row for its gear.</span><button class="btn small updbtn" data-update="stat" style="margin-left:auto;align-self:center">📷 Update stat window</button></div>
+  <div class="sechead" data-c="char"><b>Saved character history</b><span class="sh-sub">a snapshot after every import or update — date, level, stats, gear and your character's picture. Click a row for its gear.</span><button class="btn small updbtn" data-update="stat" style="margin-left:auto;align-self:center">📷 Update stat window</button></div>
   <div id="histBody"></div>
 </main>
 
@@ -3755,7 +3763,6 @@ function histSnapshot(why){
 /* make a saved character (snapshot) the one every page uses */
 function histUse(id){
   const sn = HIST.snaps.find(x => x.id === id); if (!sn) return;
-  histSnapshot("Before switching");   // keep what you had
   const c = S.char, st = sn.st || {};
   S.charName = sn.name || ""; S.charPic = sn.pic && HIST.pics[sn.pic] || null; S.charLook = null;
   if (JOBS[sn.job]) setJob(sn.job);
@@ -3768,7 +3775,7 @@ function histUse(id){
   if (sn.skill) S.skill = sn.skill; if (sn.skillLv) S.skillLv = sn.skillLv;
   S.charImported = S.charImported || Date.now(); S.importDone = true; S.gearAt = sn.t; S.gearLv = sn.lv; S.histChar = charKey(sn.name);
   save(); renderAll(); renderHistory();
-  try { toast(`✓ Now using ${sn.name || "this character"} · Lv ${sn.lv} on every page`); } catch(e){}
+  S.histChar = charKey(sn.name); try { toast(`✓ Switched to ${sn.name || "this character"} · Lv ${sn.lv} on every page`); } catch(e){}
 }
 function histForget(name){ const k = charKey(name); HIST.snaps = HIST.snaps.filter(s => charKey(s.name) !== k); const used = new Set(HIST.snaps.map(s => s.pic)); for (const p in HIST.pics) if (!used.has(p)) delete HIST.pics[p]; histSave(); }
 function histClear(){ HIST = {snaps:[], pics:{}}; histSave(); }
@@ -3780,8 +3787,9 @@ function renderHistory(){
   if (!S.histChar || !names.includes(S.histChar)) S.histChar = names.includes(charKey(S.charName)) ? charKey(S.charName) : names[names.length - 1];
   const list = HIST.snaps.filter(s => charKey(s.name) === S.histChar).sort((a, b) => b.t - a.t);
   const latestOf = n => HIST.snaps.filter(s => charKey(s.name) === n).sort((a, b) => b.t - a.t)[0];
-  const tabs = names.length > 1 ? `<div class="htabs">${names.map(n => { const l = latestOf(n), p = l.pic && HIST.pics[l.pic];
-    return `<button class="htab ${n === S.histChar ? 'on' : ''}" data-histchar="${esc(n)}">${p ? `<img src="${p}" alt="">` : '🧍'}<span><b>${esc(l.name || "Unnamed")}${n === charKey(S.charName) ? ' <span class="hcurdot" title="Current character">●</span>' : ''}</b><small>Lv ${l.lv} · ${esc((JOBS[l.job] || {}).label || l.job)}</small></span></button>`; }).join("")}</div>` : "";
+  // one slot per saved character: the current one is marked, the others can be switched to
+  const tabs = `<div class="htabs">${names.map(n => { const l = latestOf(n), p = l.pic && HIST.pics[l.pic], isCur = n === charKey(S.charName);
+    return `<div class="htab ${n === S.histChar ? 'on' : ''} ${isCur ? 'cur' : ''}" data-histchar="${esc(n)}" role="button" tabindex="0">${p ? `<img src="${p}" alt="">` : '<span class="hnopic">🧍</span>'}<span class="htxt"><b>${esc(l.name || "Unnamed")}</b><small>Lv ${l.lv} · ${esc((JOBS[l.job] || {}).label || l.job)}</small>${isCur ? '<span class="hslot cur">● Current slot</span>' : `<button class="hslot sw" data-histuse="${l.id}" title="Use ${esc(l.name || 'this character')} on every page">⇄ Switch to this slot</button>`}</span></div>`; }).join("")}</div>`;
   const fmtD = t => new Date(t).toLocaleString("en-GB", {day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit"});
   const rows = list.map((s, i) => {
     const prev = list[i + 1], p = s.pic && HIST.pics[s.pic], J = JOBS[s.job];
@@ -3801,13 +3809,14 @@ function renderHistory(){
         <div class="hgsum"><b>${gk.length}</b> items${changed.length ? `<small class="up">${changed.length} changed</small>` : '<small>&nbsp;</small>'}</div>
         <span class="hcaret">${open ? '▴' : '▾'}</span>
       </div>
-      ${open ? `<div class="hdetail">${gearList}<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn small" data-histdel="${s.id}">✕ Delete this snapshot</button><button class="btn small primary" data-histuse="${s.id}">✓ Use this as current character</button></div></div>` : ''}
+      ${open ? `<div class="hdetail">${gearList}<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn small" data-histdel="${s.id}">✕ Delete this snapshot</button><button class="btn small primary" data-histuse="${s.id}">↺ Load this snapshot</button></div></div>` : ''}
     </div>`; }).join("");
   const cur = charKey(S.charName) === S.histChar, latest = list[0];
-  const bar = `<div class="hbar">${cur ? `<span class="hcur">✓ This is your current character</span>` : `<span class="note">Not the character the other pages use right now.</span>`}${latest ? `<button class="btn small ${cur ? '' : 'primary'}" data-histuse="${latest.id}">${cur ? '↺ Load latest snapshot' : `✓ Select ${esc(latest.name || 'this character')} as current character`}</button>` : ''}</div>`;
+  const bar = `<div class="hbar">${cur ? `<span class="hcur">● This is your current slot</span>` : `<span class="note">You're looking at another slot. The other pages still use ${esc(S.charName || 'your current character')}.</span>${latest ? `<button class="btn small primary" data-histuse="${latest.id}">⇄ Switch to this slot</button>` : ''}`}</div>`;
   box.innerHTML = tabs + bar + `<div class="hlist">${rows}</div>`;
 }
 document.addEventListener("click", ev => {
+  const hu0 = ev.target.closest("[data-histuse]"); if (hu0){ histUse(hu0.dataset.histuse); return; }
   const hc = ev.target.closest("[data-histchar]"); if (hc){ S.histChar = hc.dataset.histchar; S.histOpen = null; save(); renderHistory(); return; }
   const ho = ev.target.closest("[data-histopen]"); if (ho){ S.histOpen = S.histOpen === ho.dataset.histopen ? null : ho.dataset.histopen; save(); renderHistory(); return; }
   const hu = ev.target.closest("[data-histuse]"); if (hu){ histUse(hu.dataset.histuse); return; }
