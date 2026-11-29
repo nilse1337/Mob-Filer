@@ -496,7 +496,7 @@ html.touring,html.touring body{overflow:hidden}
 .cimock{width:200px;flex:none;border-radius:8px;border:1px solid #6f8fb3;background:#dfe7f0;overflow:hidden}.cimock .swt{background:#fff;color:#223;font:700 10px/1 sans-serif;padding:5px 7px;letter-spacing:.5px}
 .cimock .cib{display:flex;gap:8px;padding:8px}.cimock .cip{width:64px;height:78px;border-radius:5px;background:#e1dfd5;display:grid;place-items:center;font-size:34px}.cimock .cil{flex:1;display:flex;flex-direction:column;gap:6px;padding-top:4px}.cimock .cil i{height:12px;border-radius:3px;background:#cb4f82}.cimock .cil i.g{opacity:.45}
 .cicheck{display:flex;gap:16px;align-items:center;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
-.cipic{width:110px;height:130px;flex:none;display:grid;place-items:center;border-radius:10px;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--c-char,#3b82f6) 22%,var(--panel)),var(--panel))}.cipic img{max-width:100%;max-height:100%;image-rendering:pixelated;transform:scale(1.25)}
+.cipic{width:110px;height:130px;flex:none;display:grid;place-items:center;border-radius:10px;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--c-char,#3b82f6) 22%,var(--panel)),var(--panel))}.cipic img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 .cirows{display:flex;flex-direction:column;gap:6px;flex:1}.cirow{display:flex;gap:10px;align-items:baseline}.cirow .lbl{width:52px;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px}.cirow .ok{color:var(--good);font-size:12px}.cirow .warn{color:var(--warn);font-size:12px}
 
 .ropts{display:flex;flex-direction:column;gap:8px}.ropt{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);cursor:pointer;font:inherit}
@@ -517,7 +517,7 @@ html.touring,html.touring body{overflow:hidden}
 
 /* ---- Your character: identity on top, then two labelled groups ---- */
 .cb-top{display:flex;align-items:center;gap:14px;margin:-2px 0 12px}
-.cb-top .cb-ava{width:64px;height:72px}
+.cb-top .cb-ava{width:76px;height:76px}.cb-ava img{object-fit:contain;object-position:50% 100%}
 .cb-who{flex:1}.cb-sub{font-size:13px;color:var(--muted);font-weight:600}.cb-who #accNote{font-size:12px}
 .cb-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-self:flex-start}
 .charbar .remind-slot.wide{margin:0 0 12px}
@@ -529,7 +529,7 @@ html.touring,html.touring body{overflow:hidden}
 @media (max-width:760px){.cb-top{flex-wrap:wrap}.cb-actions{width:100%;justify-content:flex-start}.cb-grp .g3,.cb-grp .g3b{grid-template-columns:1fr 1fr}}
 
 /* ---- At a glance: one framed group, tiles with the same build: icon + title, value, line, button at the bottom ---- */
-.glance{border:1px solid color-mix(in srgb,var(--c-glance) 30%,var(--line));border-radius:14px;padding:12px;background:color-mix(in srgb,var(--c-glance) 4%,var(--panel))}
+.glance{}
 .glance .summary{gap:10px}.glance .toptrain{margin:12px 0 0}
 .summary .tile{display:flex;flex-direction:column;gap:2px;padding:12px 14px;min-height:118px}
 .summary .tile .th{display:flex;align-items:center;gap:7px}.summary .tile .ti{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:13px;background:color-mix(in srgb,var(--c-glance) 18%,var(--panel2))}
@@ -541,6 +541,8 @@ html.touring,html.touring body{overflow:hidden}
 .summary .tile .tf:empty{display:none}
 .summary .tile .tmore{position:static!important}
 .summary .tile .tgo::before{content:""!important}
+.hbar{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:0 0 10px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.hcur{color:var(--good);font-weight:700;font-size:13px}.hcurdot{color:var(--good);font-size:10px}
+.hpic img,.htab img,.cipic img{image-rendering:pixelated}
 </style>
 </head>
 <body>
@@ -2221,14 +2223,24 @@ function charInfoPic(ci){
   let ax = w, ay = h, bx = -1, by = -1;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!bg[y*w + x]){ if (x < ax) ax = x; if (x > bx) bx = x; if (y < ay) ay = y; if (y > by) by = y; }
   if (bx < 0) return null;
-  const cw = bx - ax + 1, ch = by - ay + 1, k = 1 / sc;   // back to the game's own size
+  // soften nothing: drop leftover background-coloured edge pixels (from a stretched window) once
+  const near = (x, y) => { const o = ((y0+y)*W + x0 + x)*4; return Math.abs(px[o]-225) + Math.abs(px[o+1]-223) + Math.abs(px[o+2]-213) < 70; };
+  const drop = [];
+  for (let y = ay; y <= by; y++) for (let x = ax; x <= bx; x++){ const i = y*w + x; if (bg[i] || !near(x, y)) continue;
+    if ((x > 0 && bg[i-1]) || (x < w-1 && bg[i+1]) || (y > 0 && bg[i-w]) || (y < h-1 && bg[i+w])) drop.push(i); }
+  drop.forEach(i => { bg[i] = 1; });
+  const cw = bx - ax + 1, ch = by - ay + 1;
   const c = document.createElement("canvas"); c.width = cw; c.height = ch; const x = c.getContext("2d"), id = x.createImageData(cw, ch);
   for (let y = 0; y < ch; y++) for (let xx = 0; xx < cw; xx++){ const i = (ay + y)*w + ax + xx, o = ((y0 + ay + y)*W + x0 + ax + xx)*4, q = (y*cw + xx)*4;
-    if (bg[i] || emb(ax + xx, ay + y)) continue; id.data[q] = px[o]; id.data[q+1] = px[o+1]; id.data[q+2] = px[o+2]; id.data[q+3] = 255; }
+    if (bg[i]) continue; id.data[q] = px[o]; id.data[q+1] = px[o+1]; id.data[q+2] = px[o+2]; id.data[q+3] = 255; }
   x.putImageData(id, 0, 0);
-  if (Math.abs(k - 1) < 0.05) return c.toDataURL("image/png");
-  const o = document.createElement("canvas"); o.width = Math.max(1, Math.round(cw * k)); o.height = Math.max(1, Math.round(ch * k));
-  const ox = o.getContext("2d"); ox.imageSmoothingEnabled = k < 1; ox.imageSmoothingQuality = "high"; ox.drawImage(c, 0, 0, o.width, o.height);
+  // back to the game's own size: whole-number zoom → every Nth pixel (stays crisp); in-between zoom → smooth
+  const iz = Math.round(sc), crisp = Math.abs(sc - iz) < 0.12;
+  const nw = Math.max(1, Math.round(cw / (crisp ? iz : sc))), nh = Math.max(1, Math.round(ch / (crisp ? iz : sc)));
+  // a square picture with some room around, the character standing at the bottom (like the game shows it)
+  const side = Math.max(96, nw + 12, nh + 10), o = document.createElement("canvas"); o.width = side; o.height = side;
+  const ox = o.getContext("2d"); ox.imageSmoothingEnabled = !crisp; ox.imageSmoothingQuality = "high";
+  ox.drawImage(c, 0, 0, cw, ch, Math.round((side - nw) / 2), side - nh - 4, nw, nh);
   return o.toDataURL("image/png");
 }
 // the words in the window, with the precise scanner
@@ -3029,7 +3041,7 @@ function renderImp(){
         ${row("Job", J ? esc(J.label) : esc(ci.jobText || "—"), J ? same : undefined, `stat window said ${esc(jobOf().label)} — ${J ? esc(J.label) : ''} will be used`)}
         ${row("Fame", ci.fame != null ? ci.fame : "—")}
       </div></div>
-      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button class="btn" data-cinforetry="1">↻ Read again</button><button class="btn primary" data-cinfook="1">${IMPW.only === "stat" ? "Looks good ▸" : "Looks good — next: equipment ▸"}</button></div>`);
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin:12px 0 14px"><button class="btn" data-cinforetry="1">↻ Read again</button><button class="btn primary" data-cinfook="1">${IMPW.only === "stat" ? "Looks good ▸" : "Looks good — next: equipment ▸"}</button></div>`);
   }
   if (st === "stat") set("impLive", `<div class="impbig"><div style="flex:1"><h4>👉 Now open your CHARACTER STAT window in MapleStory</h4>
       <ol><li>Go to the MapleStory window and open the CHARACTER STAT window.</li><li>Click <b>DETAIL ▸</b> so the right part with Attack, Magic and Accuracy shows.</li><li>Keep it in view — it's read automatically, then you come back here.</li></ol>
@@ -3378,15 +3390,33 @@ const charKey = n => (n || "").trim().toLowerCase() || "?";
 function histSnapshot(why){
   if (!S.charImported) return null;
   const c = S.char, gear = {};
-  for (const [k, g] of Object.entries(S.gear || {})) if (g) gear[k] = {name:g.name || "", st:Object.assign({}, g.st || {}), ex:Object.assign({}, g.ex || {}), slots:g.slots, plus:g.plus};
+  for (const [k, g] of Object.entries(S.gear || {})) if (g) gear[k] = JSON.parse(JSON.stringify(g));
   let pic = ""; if (S.charPic){ pic = picKey(S.charPic); HIST.pics[pic] = S.charPic; }
   const snap = {id:Date.now().toString(36), t:Date.now(), why:why || "", name:S.charName || "", pic, lv:S.level, job:c.job, fame:S.fame,
-    st:{str:c.str, dex:c.dex, int:c.int, luk:c.luk, acc:S.baseAcc, atkMin:c.atkMin, atkMax:c.atkMax, magic:c.magic, critRate:c.critRate, critDmg:c.critDmg}, gear};
+    st:{str:c.str, dex:c.dex, int:c.int, luk:c.luk, acc:S.baseAcc, atkMin:c.atkMin, atkMax:c.atkMax, magic:c.magic, critRate:c.critRate, critDmg:c.critDmg}, gear, builds:S.builds ? JSON.parse(JSON.stringify(S.builds)) : null, skill:S.skill, skillLv:S.skillLv};
   // nothing changed since the last snapshot of this character: just move its time
   const prev = [...HIST.snaps].reverse().find(s => charKey(s.name) === charKey(snap.name));
   const sig = s => JSON.stringify([s.lv, s.job, s.fame, s.st, s.gear, s.pic]);
   if (prev && sig(prev) === sig(snap)){ prev.t = snap.t; histSave(); return prev; }
   HIST.snaps.push(snap); if (HIST.snaps.length > 200) HIST.snaps.shift(); histSave(); return snap;
+}
+/* make a saved character (snapshot) the one every page uses */
+function histUse(id){
+  const sn = HIST.snaps.find(x => x.id === id); if (!sn) return;
+  histSnapshot("Before switching");   // keep what you had
+  const c = S.char, st = sn.st || {};
+  S.charName = sn.name || ""; S.charPic = sn.pic && HIST.pics[sn.pic] || null; S.charLook = null;
+  if (JOBS[sn.job]) setJob(sn.job);
+  ["str","dex","int","luk","atkMin","atkMax","magic","critRate","critDmg"].forEach(k => { if (st[k] !== undefined) c[k] = st[k]; });
+  S.level = sn.lv; S.baseAcc = st.acc; if (sn.fame != null) S.fame = sn.fame;
+  S.statWin = {level:sn.lv, levelSrc:"stat", acc:st.acc, accSrc:"stat", cls:c.cls, job:c.job};
+  S.gear = {};
+  for (const [k, g] of Object.entries(sn.gear || {})){ const it = g.sub === undefined && g.name ? ITEMS.find(i => i.name === g.name) : null; S.gear[k] = Object.assign({}, g, it ? {sub:it.sub} : {}); }
+  if (sn.builds) S.builds = JSON.parse(JSON.stringify(sn.builds));
+  if (sn.skill) S.skill = sn.skill; if (sn.skillLv) S.skillLv = sn.skillLv;
+  S.charImported = S.charImported || Date.now(); S.importDone = true; S.gearAt = sn.t; S.gearLv = sn.lv; S.histChar = charKey(sn.name);
+  save(); renderAll(); renderHistory();
+  try { toast(`✓ Now using ${sn.name || "this character"} · Lv ${sn.lv} on every page`); } catch(e){}
 }
 function histForget(name){ const k = charKey(name); HIST.snaps = HIST.snaps.filter(s => charKey(s.name) !== k); const used = new Set(HIST.snaps.map(s => s.pic)); for (const p in HIST.pics) if (!used.has(p)) delete HIST.pics[p]; histSave(); }
 function histClear(){ HIST = {snaps:[], pics:{}}; histSave(); }
@@ -3399,7 +3429,7 @@ function renderHistory(){
   const list = HIST.snaps.filter(s => charKey(s.name) === S.histChar).sort((a, b) => b.t - a.t);
   const latestOf = n => HIST.snaps.filter(s => charKey(s.name) === n).sort((a, b) => b.t - a.t)[0];
   const tabs = names.length > 1 ? `<div class="htabs">${names.map(n => { const l = latestOf(n), p = l.pic && HIST.pics[l.pic];
-    return `<button class="htab ${n === S.histChar ? 'on' : ''}" data-histchar="${esc(n)}">${p ? `<img src="${p}" alt="">` : '🧍'}<span><b>${esc(l.name || "Unnamed")}</b><small>Lv ${l.lv} · ${esc((JOBS[l.job] || {}).label || l.job)}</small></span></button>`; }).join("")}</div>` : "";
+    return `<button class="htab ${n === S.histChar ? 'on' : ''}" data-histchar="${esc(n)}">${p ? `<img src="${p}" alt="">` : '🧍'}<span><b>${esc(l.name || "Unnamed")}${n === charKey(S.charName) ? ' <span class="hcurdot" title="Current character">●</span>' : ''}</b><small>Lv ${l.lv} · ${esc((JOBS[l.job] || {}).label || l.job)}</small></span></button>`; }).join("")}</div>` : "";
   const fmtD = t => new Date(t).toLocaleString("en-GB", {day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit"});
   const rows = list.map((s, i) => {
     const prev = list[i + 1], p = s.pic && HIST.pics[s.pic], J = JOBS[s.job];
@@ -3419,13 +3449,16 @@ function renderHistory(){
         <div class="hgsum"><b>${gk.length}</b> items${changed.length ? `<small class="up">${changed.length} changed</small>` : '<small>&nbsp;</small>'}</div>
         <span class="hcaret">${open ? '▴' : '▾'}</span>
       </div>
-      ${open ? `<div class="hdetail">${gearList}<div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn small" data-histdel="${s.id}">✕ Delete this snapshot</button></div></div>` : ''}
+      ${open ? `<div class="hdetail">${gearList}<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn small" data-histdel="${s.id}">✕ Delete this snapshot</button><button class="btn small primary" data-histuse="${s.id}">✓ Use this as current character</button></div></div>` : ''}
     </div>`; }).join("");
-  box.innerHTML = tabs + `<div class="hlist">${rows}</div>`;
+  const cur = charKey(S.charName) === S.histChar, latest = list[0];
+  const bar = `<div class="hbar">${cur ? `<span class="hcur">✓ This is your current character</span>` : `<span class="note">Not the character the other pages use right now.</span>`}${latest ? `<button class="btn small ${cur ? '' : 'primary'}" data-histuse="${latest.id}">${cur ? '↺ Load latest snapshot' : `✓ Select ${esc(latest.name || 'this character')} as current character`}</button>` : ''}</div>`;
+  box.innerHTML = tabs + bar + `<div class="hlist">${rows}</div>`;
 }
 document.addEventListener("click", ev => {
   const hc = ev.target.closest("[data-histchar]"); if (hc){ S.histChar = hc.dataset.histchar; S.histOpen = null; save(); renderHistory(); return; }
   const ho = ev.target.closest("[data-histopen]"); if (ho){ S.histOpen = S.histOpen === ho.dataset.histopen ? null : ho.dataset.histopen; save(); renderHistory(); return; }
+  const hu = ev.target.closest("[data-histuse]"); if (hu){ histUse(hu.dataset.histuse); return; }
   const hd = ev.target.closest("[data-histdel]"); if (hd){ HIST.snaps = HIST.snaps.filter(s => s.id !== hd.dataset.histdel); histSave(); renderHistory(); return; }
 });
 
