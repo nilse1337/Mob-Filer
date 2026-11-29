@@ -514,6 +514,19 @@ html.touring,html.touring body{overflow:hidden}
 .hgsum{text-align:right}.hgsum b{font-size:15px}.hgsum small.up{color:var(--good)}.hcaret{color:var(--muted)}
 .hdetail{padding:6px 14px 12px 84px;border-top:1px solid var(--line)}.hgear{display:flex;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px dashed var(--line)}.hgear .lbl{width:70px;color:var(--muted);font-size:12px}.hgear.new b{color:var(--good)}.hnew{font-size:11px;font-weight:800;color:#111;background:var(--good);border-radius:5px;padding:1px 6px}
 @media (max-width:900px){.hmain{grid-template-columns:56px 1fr 1fr;}.hchips{grid-column:1/-1}.hgsum,.hcaret{display:none}}
+
+/* ---- Your character: identity on top, then two labelled groups ---- */
+.cb-top{display:flex;align-items:center;gap:14px;margin:-2px 0 12px}
+.cb-top .cb-ava{width:64px;height:72px}
+.cb-who{flex:1}.cb-sub{font-size:13px;color:var(--muted);font-weight:600}.cb-who #accNote{font-size:12px}
+.cb-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-self:flex-start}
+.charbar .remind-slot.wide{margin:0 0 12px}
+.cb-groups{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:12px}
+.cb-grp{border:1px solid color-mix(in srgb,var(--c-char) 22%,var(--line));border-radius:12px;padding:10px 12px 12px;background:color-mix(in srgb,var(--panel) 70%,transparent)}
+.cb-grp .gh{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:color-mix(in srgb,var(--c-char) 70%,var(--text));margin:0 0 8px}
+.cb-grp .gg{display:grid;gap:10px;align-items:end}.cb-grp .g3{grid-template-columns:120px 150px minmax(0,1fr)}.cb-grp .g3b{grid-template-columns:minmax(0,1.3fr) 96px minmax(0,1fr)}
+@media (max-width:1180px){.cb-groups{grid-template-columns:1fr}}
+@media (max-width:760px){.cb-top{flex-wrap:wrap}.cb-actions{width:100%;justify-content:flex-start}.cb-grp .g3,.cb-grp .g3b{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -539,28 +552,32 @@ html.touring,html.touring body{overflow:hidden}
       <button class="btn primary" data-openimport="1">📷 Import stats</button>
       <button class="btn" data-randomchar="1">🎲 Use random template</button>
     </div>
-    <div class="cb-head">
+    <div class="cb-top">
       <div class="cb-ava" id="cbAva"></div>
-      <div class="cb-who"><input id="inName" class="cb-name" placeholder="Your character name" maxlength="16" autocomplete="off" spellcheck="false" title="Your character's name in MapleStory"><span class="note" id="cbSub"></span></div>
-      <div id="remindCalc" class="remind-slot"></div>
+      <div class="cb-who"><input id="inName" class="cb-name" placeholder="Your character name" maxlength="16" autocomplete="off" spellcheck="false" title="Your character's name in MapleStory — click to change"><span class="cb-sub" id="cbSub"></span><span class="note" id="accNote"></span></div>
+      <div class="cb-actions">
+        <button class="btn small updbtn" data-update="stat" title="Read your CHARACTER STAT window again (after a level-up, new AP or new buffs)">📷 Update stat window</button>
+        <button class="btn small updbtn" data-update="gear" title="Scan your equipment again from MapleStory">🛡 Update gear</button>
+        <button class="btn small morebtn" id="btnMore">⚙ More stats &amp; buffs ▾</button>
+      </div>
     </div>
-    <div class="cb-row">
-      <div><label class="lbl">Level <span id="lvlSrc" class="srctag"></span></label>
-        <div class="step"><button data-step="level:-1">−</button><input id="inLevel" inputmode="numeric"><button data-step="level:1">+</button></div></div>
-      <div><label class="lbl">Accuracy <span id="accSrc" class="srctag"></span></label>
-        <div class="accbox"><div class="step" style="flex:1"><button data-step="baseAcc:-1">−</button><input id="inAcc" inputmode="numeric"><button data-step="baseAcc:1">+</button></div></div></div>
-      <div><label class="lbl">Job</label>
-        <select id="cCls"></select></div>
-      <div><label class="lbl">Skill</label><select id="cSkill"></select></div>
-      <div><label class="lbl">Skill Lv</label>
-        <div class="step"><button data-step="skillLv:-1">−</button><input id="cSkillLv" inputmode="numeric"><button data-step="skillLv:1">+</button></div></div>
-      <div><label class="lbl">Result</label><div class="skillinfo" id="skillInfo"></div></div>
-    </div>
-    <div class="cb-foot">
-      <span class="note" id="accNote"></span>
-      <button class="btn small updbtn" data-update="stat" style="margin-left:auto" title="Read your CHARACTER STAT window again (after a level-up, new AP or new buffs)">📷 Update stat window</button>
-      <button class="btn small updbtn" data-update="gear" title="Scan your equipment again from MapleStory">🛡 Update gear</button>
-      <button class="btn small morebtn" id="btnMore">⚙ More stats &amp; buffs ▾</button>
+    <div id="remindCalc" class="remind-slot wide"></div>
+    <div class="cb-groups">
+      <div class="cb-grp"><div class="gh"><span>👤</span>Character</div>
+        <div class="gg g3">
+          <div><label class="lbl">Level <span id="lvlSrc" class="srctag"></span></label>
+            <div class="step"><button data-step="level:-1">−</button><input id="inLevel" inputmode="numeric"><button data-step="level:1">+</button></div></div>
+          <div><label class="lbl">Accuracy <span id="accSrc" class="srctag"></span></label>
+            <div class="accbox"><div class="step" style="flex:1"><button data-step="baseAcc:-1">−</button><input id="inAcc" inputmode="numeric"><button data-step="baseAcc:1">+</button></div></div></div>
+          <div><label class="lbl">Job</label><select id="cCls"></select></div>
+        </div></div>
+      <div class="cb-grp"><div class="gh"><span>✨</span>Attack</div>
+        <div class="gg g3b">
+          <div><label class="lbl">Skill</label><select id="cSkill"></select></div>
+          <div><label class="lbl">Skill Lv</label>
+            <div class="step"><button data-step="skillLv:-1">−</button><input id="cSkillLv" inputmode="numeric"><button data-step="skillLv:1">+</button></div></div>
+          <div><label class="lbl">Result</label><div class="skillinfo" id="skillInfo"></div></div>
+        </div></div>
     </div>
     <div class="more" id="more">
       <div class="more-grid">
