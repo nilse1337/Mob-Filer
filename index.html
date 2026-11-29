@@ -720,6 +720,7 @@ body.mdrawer #pageCalc .rcol{transform:none;opacity:1;pointer-events:auto}
 #summary .tile.t-hit .tmore:hover,#summary .tile.t-acc .tmore:hover,#summary .tile.t-exp .tmore:hover,#summary .tile.open .tmore{background:color-mix(in srgb,var(--tc) 34%,var(--panel2))!important;border-color:var(--tc)!important}
 #summary .tile.t-hit:hover,#summary .tile.t-acc:hover,#summary .tile.t-exp:hover{border-color:color-mix(in srgb,var(--tc) 75%,transparent)}
 #tbody .msub{color:rgba(255,255,255,.7)!important;opacity:1}#tbody .msub .mmap{color:rgba(255,255,255,.7);font-weight:inherit}
+#tbody .mtxt{display:flex;flex-direction:column;justify-content:center;min-height:34px}
 </style>
 </head>
 <body>
@@ -4780,7 +4781,7 @@ function renderList(){
       mesos: () => { const mz = mobAvgMz(e); return `<td class="num c-mesos">${mz ? `<span class="mz">${fmt(Math.round(mz))}</span>` : '<span class="dim">—</span>'}</td>`; },
     };
     return `<tr data-id="${esc(e.id)}" class="${e.id===S.selectedId?'sel':''} ${wks.length ? 'elrow' : ''} ${e.isBoss ? 'bossrow' : ''}" ${wks.length ? `style="--ec:${WKC[wks[0]]}"` : ''}>
-      <td class="mcell c-name">${wks.length ? wkBg(wks) : ''}<div class="mc"><span class="pin ${S.pinned[e.id]?'on':''}" data-pin="${esc(e.id)}" title="Pin">★</span>${mobPic(e)}<div class="mtxt"><div class="mline"><span class="mname">${esc(e.name)}</span>${elIcons(e, true)}${typeTags(e)}</div><div class="msub">${esc(e.region)}${mobBestMap(e) ? ` · <span class="mmap" title="Best map">📍 ${esc(mobBestMap(e))}</span>` : ''}</div></div></div></td>
+      <td class="mcell c-name">${wks.length ? wkBg(wks) : ''}<div class="mc"><span class="pin ${S.pinned[e.id]?'on':''}" data-pin="${esc(e.id)}" title="Pin">★</span>${mobPic(e)}<div class="mtxt"><div class="mline"><span class="mname">${esc(e.name)}</span>${elIcons(e, true)}${typeTags(e)}</div></div></div></td>
       ${cols.map(c => cell[c[0]]()).join("")}
     </tr>`;
   }).join("");
