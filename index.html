@@ -940,7 +940,6 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
       <div class="cb-ava" id="cbAva"></div>
       <div class="cb-who"><input id="inName" class="cb-name" placeholder="Your character name" maxlength="16" autocomplete="off" spellcheck="false" title="Your character's name in MapleStory — click to change"><span class="cb-sub" id="cbSub"></span><span class="note" id="accNote"></span></div>
       <div class="cb-actions">
-        <button class="btn small updbtn" data-update="stat" title="Read your CHARACTER STAT window again (after a level-up, new AP or new buffs)">📷 Update stat window</button>
         <button class="btn small updbtn" data-update="gear" title="Scan your equipment again from MapleStory">🛡 Update gear</button>
         <button class="btn small morebtn" id="btnMore">⚙ More stats &amp; buffs ▾</button>
       </div>
@@ -965,7 +964,7 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
     </div>
     <div class="more" id="more">
       <div class="more-grid">
-        <div class="group"><h4>Stats <span class="note">(filled automatically by 📷 import)</span></h4>
+        <div class="group"><h4 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">Stats <span class="note">(filled automatically by 📷 import)</span><button class="btn small updbtn" data-update="stat" style="margin-left:auto" title="Read your CHARACTER STAT window again (after a level-up, new AP or new buffs)">📷 Update stat window</button></h4>
           <div class="statgrid">
             <div><label class="lbl">STR</label><input class="txt mono" data-char="str" inputmode="numeric"></div>
             <div><label class="lbl">DEX</label><input class="txt mono" data-char="dex" inputmode="numeric"></div>
