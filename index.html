@@ -5184,11 +5184,11 @@ function dmgTab(e){
     ${(() => { if (!Number.isFinite(d.ko) || !d.perCast) return ''; const n = Math.min(d.ko, 20), w = 100 / Math.max(1, e.hp / d.perCast);
       return `<div class="hpbar" title="Each block is one ${at.hits > 1 ? 'cast' : 'hit'} of average damage">${Array.from({length:n}, (_, i) => `<i style="width:${Math.min(w, 100)}%;--i:${n > 1 ? i / (n - 1) : 0}"></i>`).join('')}${d.ko > 20 ? '<em>…</em>' : ''}</div><div class="hpcap"><span>${fmt(e.hp)} HP</span><span>${d.ko > 20 ? 'first 20 of ' + d.ko : d.ko} ${at.hits > 1 ? 'casts' : 'hits'} · ~${fmt(Math.round(d.perCast))} each</span></div>`; })()}
     <table class="mini" style="margin-top:12px">
-      <tr><td>Damage per hit</td><td>${fmt(d.lo)} – ${fmt(d.hi)}</td></tr>
-      <tr><td>Max crit</td><td>${fmt(d.critHi)}</td></tr>
-      <tr><td>Average per ${at.hits>1?`cast (${at.hits} hits)`:'hit'}${RR.type==='phys'?' incl. misses':''}</td><td>${fmt(d.perCast)}</td></tr>
-      <tr><td>Monster HP</td><td>${fmt(e.hp)}</td></tr>
-      <tr><td>EXP</td><td>${e.exp?fmt(e.exp):'—'}</td></tr>
+      <tr><td>Your damage per hit on ${esc(e.name)}</td><td>${fmt(d.lo)} – ${fmt(d.hi)}</td></tr>
+      <tr><td>Your highest crit on ${esc(e.name)}</td><td>${fmt(d.critHi)}</td></tr>
+      <tr><td>Your average per ${at.hits>1?`cast (${at.hits} hits)`:'hit'} on ${esc(e.name)}${RR.type==='phys'?' incl. misses':''}</td><td>${fmt(d.perCast)}</td></tr>
+      <tr><td>${esc(e.name)}'s HP</td><td>${fmt(e.hp)}</td></tr>
+      <tr><td>EXP from one ${esc(e.name)}</td><td>${e.exp?fmt(e.exp):'—'}</td></tr>
     </table>
     <div class="note" style="margin-top:6px">${RR.type==='magic'?'M.DEF':'P.DEF'} ${d.def} (×${d.defF.toFixed(2)}) · element ×${d.em} · level gap ×${d.ls.toFixed(2)}${sk.note?` · ${sk.note}`:''}</div>
     ${d.em === 0 ? '<div class="note bad" style="margin-top:6px">Immune to this skill\'s element.</div>' : ''}
