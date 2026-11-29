@@ -543,6 +543,7 @@ html.touring,html.touring body{overflow:hidden}
 .summary .tile .tgo::before{content:""!important}
 .hbar{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:0 0 10px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.hcur{color:var(--good);font-weight:700;font-size:13px}.hcurdot{color:var(--good);font-size:10px}
 .hpic img,.htab img,.cipic img{image-rendering:pixelated}
+.meowlink{margin-left:8px;font-size:11px;font-weight:700;color:var(--muted);text-decoration:none;border:1px solid var(--line2);border-radius:6px;padding:2px 6px;white-space:nowrap;vertical-align:middle}.meowlink:hover{color:var(--text);border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -1920,6 +1921,11 @@ const GMS_DELTA = {}; "1302009:5,1302001:6,1302002:3,1302003:-2,1302004:-2,13020
 const NO_GMS = new Set("Mithril Axe|Iron Burgonet Helm|Gold Burgonet Helm|Orihalcon Burgonet Helm|Green Icarus Cape|Yellow Icarus Cape|Blue Icarus Cape|White Tube Top|Red Striped Top|Brown Training Shirt|Red Striped T-Shirt|Brown Training Pants|Red Pao Bottoms|Blue Pao Bottoms|Black Pao Bottoms|Bennis Chain Pants|Silver Wind Shoes|Yellow Wind Shoes|Black Wind Shoes|Red Magic Shoes|Blue Magic Shoes|White Magic Shoes|Black Magic Shoes|Black Blue-Lined Shoes|Henesys Earrings|Kerning City Earrings|Steel Pow|Beginner’s Long Sword|Beginner’s Triangular Zamadar|Beginner’s Wooden Wand|Beginner’s War Bow|Beginner’s Garnier|Faded Maple Leaf Earrings|Blade of Harmony|Indigo Mop|Magical Destruction Bow".split("|").map(n => n.toLowerCase().replace(/[’']/g, "'")));
 /* names that differ between MSCW and GMS v83 (checked by eye on maplestory.io) */
 const MANUAL_GMS = {"blue icarus cape":"1102054", "blue pao bottoms":"1060031", "red pao bottoms":"1060032", "black pao bottoms":"1060033", "brown training shirt":"1040017", "brown training pants":"1060013"};
+let MSCW_I = null;   // item name → MeowDB item page id (MapleStory Classic World)
+function meowLink(name){   // a small "MeowDB ↗" link to the item's MSCW page
+  const id = MSCW_I && name && MSCW_I[name.toLowerCase()];
+  return id ? `<a class="meowlink" href="https://meowdb.com/msclassic/item-db/${id}" target="_blank" rel="noopener" title="Open ${name.replace(/"/g, "&quot;")} on MeowDB (MapleStory Classic World)" onclick="event.stopPropagation()">MeowDB ↗</a>` : "";
+}
 let MSCW_K = null;   // item name → MSCW picture id (MeowDB); MSCW sometimes uses other names than GMS for the same picture
 function itemIconId(name){ if (!name) return null; const k = String(name).toLowerCase().replace(/[’']/g, "'").trim(); if (MSCW_K && MSCW_K[k]) return MSCW_K[k]; if (MANUAL_GMS[k]) return MANUAL_GMS[k]; if (NO_GMS.has(k)) return null; const id = ICON_ID[k]; return id ? String(GMS_DELTA[id] || id) : null; }
 function scrollIconId(sc){
@@ -2856,7 +2862,8 @@ async function scanEquipWin(f){
   LIVE.inv = out;
   if (IMPW.live && IMPW.step === "gear") renderLive(); else renderLive();
 }
-setTimeout(() => { try { tessStart(); } catch(e){} }, 1200);   // load the precise scanner in the background, right away
+setTimeout(() => { try { tessStart(); } catch(e){} }, 1200);
+setTimeout(() => { try { mscwIcons(); } catch(e){} }, 50);   // item names, pictures and MeowDB links   // load the precise scanner in the background, right away
 /* the name the equipment window gave this slot, if the hovered tooltip agrees (same type, stats fit the item) */
 function invNameFor(slot, g){
   const iv = LIVE.inv && LIVE.inv[slot]; if (!iv || !iv.sure || !g || iv.sub !== g.sub) return null;   // only a clear match
@@ -3172,7 +3179,7 @@ function featDist(a, b){
 /* MSCW draws many items differently from GMS: their pictures (from MeowDB) as features, loaded once from mscw_icons.json */
 let MSCW_ICONS = null;
 function mscwIcons(){
-  if (!MSCW_ICONS) MSCW_ICONS = fetch("mscw_icons.json").then(r => r.ok ? r.json() : {}).catch(() => ({})).then(t => { if (t && t.k) MSCW_K = t.k; return t || {}; });
+  if (!MSCW_ICONS) MSCW_ICONS = fetch("mscw_icons.json").then(r => r.ok ? r.json() : {}).catch(() => ({})).then(t => { if (t && t.k) MSCW_K = t.k; if (t && t.i){ MSCW_I = t.i; try { renderAll(); } catch(e){} } return t || {}; });
   return MSCW_ICONS;
 }
 mscwIcons().then(t => { if (t && t.k){ ICON_FEAT.clear(); try { renderAll(); } catch(e){} } });   // right pictures and names as soon as the table is in
@@ -3846,7 +3853,7 @@ function setColumn(R){
     rows.push(`<div class="brow ${p.keep ? 'keep' : ''}" data-tip="${esc(tipTxt)}">
       <div class="bico">${ico}</div>
       <div class="bmain">
-        <div class="btop"><span class="bslot">${label}</span><b class="bname">${esc(p.name)}</b>${p.keep ? '<span class="tag t-cus">KEEP</span>' : ''}</div>
+        <div class="btop"><span class="bslot">${label}</span><b class="bname">${esc(p.name)}</b>${meowLink(p.name)}${p.keep ? '<span class="tag t-cus">KEEP</span>' : ''}</div>
         <div class="bchips">${chips}${lost.join("")}</div>
         <div class="bmeta">${meta}${p.it && w && !w.ok ? ` · ${reqLine(p.it, w)}` : ''}</div>
       </div>
@@ -4063,7 +4070,7 @@ function usefulColumn(R){
   return L.map((x, i) => {
     const sc = x.sc ? `${x.sc.n}× ${esc(x.sc.sc.target)} ${esc(x.sc.sc.stat)} Scroll ${x.sc.rate}%` : "";
     return `<div class="urow"><div class="urank">${i+1}</div>
-      <div class="umain"><div class="sname">${x.kind === "scroll" ? scrollImg(x.sc.sc) : iconImg(x.id, "")}<b>${x.kind === "scroll" ? `Scroll your ${esc(x.name)}` : x.rebuy ? `Buy a new ${esc(x.name)}` : esc(x.name)}</b><span class="ugoal g-${x.goal.toLowerCase()}" title="What this upgrade mainly improves">${x.goal}</span></div>
+      <div class="umain"><div class="sname">${x.kind === "scroll" ? scrollImg(x.sc.sc) : iconImg(x.id, "")}<b>${x.kind === "scroll" ? `Scroll your ${esc(x.name)}` : x.rebuy ? `Buy a new ${esc(x.name)}` : esc(x.name)}</b>${meowLink(x.name)}<span class="ugoal g-${x.goal.toLowerCase()}" title="What this upgrade mainly improves">${x.goal}</span></div>
         <div class="note">${x.kind === "stars" ? `${ammoName()} · W.ATK +${x.d.watk} vs ${esc(curStar()[0])}` : x.kind === "item" ? `${SLOTS.find(s => s[0] === x.slot)[1]}${x.lv ? ' · Lv ' + x.lv : ''}${sc ? ' + ' + sc : ''}` : sc}${x.sc && x.sc.rate < 100 ? ` <span class="note">(${x.sc.rate}% chance each)</span>` : ''}</div>
         ${x.kind === "scroll" ? `<div class="note">Goal: <b>${deltaLine(x.d)}</b> on your ${esc(x.name)} if all ${x.sc.n} work</div><div class="note">💰 Or buy a ${esc(x.name)} that's already scrolled like this (Free Market)</div>` : ''}
         ${x.rebuy ? `<div class="note">yours is +${x.used - x.failed} with ${x.failed} failed scroll${x.failed > 1 ? 's' : ''} (${x.used} slots used) — a fresh one with every scroll working beats it</div>` : x.kind === "item" && x.sc ? `<div class="note"><span class="tg">item alone ${x.raw >= 0 ? '+' : '−'}${Math.abs(x.raw*100).toFixed(1)}%</span> · <span class="to">scrolls add +${((x.g - x.raw)*100).toFixed(1)}%</span> · total +${(x.g*100).toFixed(1)}%</div>` : ''}
@@ -4082,7 +4089,7 @@ function altRow(a, goal, R, max){
   const ch = GSTATS.filter(([k]) => Math.abs(((a.to || {})[k] || 0) - ((a.from || {})[k] || 0)) >= 0.05)
     .map(([k, l]) => { const f = (a.from || {})[k] || 0, t = (a.to || {})[k] || 0; return `<span class="${t > f ? 'ok' : 'bad'}">${l} ${fmt(f)} → ${fmt(t)}</span>`; }).join(" · ");
   const it = a.g * (a.share === undefined ? 1 : a.share), scp = a.g - it;
-  return `<div class="ualt"><div class="sname">${iconImg(a.id, "")}<b>${esc(a.name)}</b><span class="ugoal g-${a.goal.toLowerCase()}">${a.goal}</span><span class="upct" style="margin-left:auto">+${(a.g*100).toFixed(1)}%${goal !== "damage" ? `<small>${goalValue(a, goal)}</small>` : ''}</span></div>
+  return `<div class="ualt"><div class="sname">${iconImg(a.id, "")}<b>${esc(a.name)}</b>${meowLink(a.name)}<span class="ugoal g-${a.goal.toLowerCase()}">${a.goal}</span><span class="upct" style="margin-left:auto">+${(a.g*100).toFixed(1)}%${goal !== "damage" ? `<small>${goalValue(a, goal)}</small>` : ''}</span></div>
     <div class="note">${ch || 'same stats'}${sc ? ' · with ' + sc : ''}</div>
     ${a.sc ? `<div class="note"><span class="tg">item alone ${a.raw >= 0 ? '+' : '−'}${Math.abs(a.raw*100).toFixed(1)}%</span> · <span class="to">scrolls add +${((a.g - a.raw)*100).toFixed(1)}%</span></div>` : ''}
     <div class="ubar">${it > 0 ? `<i class="ui" style="width:${it/max*100}%"></i>` : ''}${scp > 0 ? `<i class="us" style="width:${Math.max(2, scp/max*100)}%"></i>` : ''}</div>
