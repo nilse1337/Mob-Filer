@@ -839,6 +839,19 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 #summary .tile .tbpic .mobpic.none img{display:none}
 #summary .tile .tbtxt .v{white-space:normal;overflow:visible;line-height:1.2}
 #summary .tile .tbtxt .tvname{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* At a glance v5: no frame around pictures; first tile filled: big number, chart grows */
+#summary .tile .tbpic{background:none;box-shadow:none;border-radius:0}
+#summary .tile{display:flex;flex-direction:column}
+#summary .tile .tf{margin-top:auto}
+#summary .tile .th .lbl{font-size:14px!important}
+#summary .tile.t-hit .v{font-size:32px;line-height:1.1;margin:2px 0 2px;align-items:baseline}
+#summary .tile.t-hit .v .vunit{font-size:15px;font-weight:700;color:color-mix(in srgb,var(--text) 75%,transparent)}
+#summary .tile.t-hit .s{font-size:13px}
+#summary .tile.t-hit .thchart{flex:1;display:flex;flex-direction:column;margin-top:10px;min-height:0;align-self:stretch;width:100%}
+#summary .tile.t-hit .thsvg{flex:1;position:relative;min-height:34px}#summary .tile.t-hit .thsvg svg{position:absolute;inset:0;width:100%;height:100%}
+#summary .tile.t-hit .tf{margin-top:8px}
+#summary .tile.t-hit .thchart > *{width:100%;align-self:stretch;box-sizing:border-box}
+#summary .tile:has(.tmore) > :not(.tmore):not(.lbl):not(.tf){padding-right:0}
 </style>
 </head>
 <body>
@@ -4842,7 +4855,7 @@ function renderSummary(){
   const vname = (m, cls) => `<span class="tvname ${cls || ''}">${m ? esc(m.name) : '—'}</span>`;
   // tile 1: one bar per monster (sorted by level): how sure you are to hit each one
   const hitChart = (() => { const L = [...all].sort((a, b) => a.level - b.level || a.avoid - b.avoid), n = L.length; if (!n) return '';
-    return `<div class="thchart" title="Every monster, lowest level left: green = you always hit, yellow = almost, red = you miss often"><svg viewBox="0 0 ${n} 30" preserveAspectRatio="none" width="100%" height="34">${L.map((e, i) => { const h = Math.max(1.5, e.hit * 28); return `<rect x="${i + .12}" y="${30 - h}" width=".76" height="${h}" rx=".3" class="${e.raw >= 1 ? 'hb-ok' : e.missing <= 10 ? 'hb-near' : 'hb-bad'}"/>`; }).join('')}</svg><div class="thbar"><i style="width:${(hit100.length / n * 100).toFixed(1)}%"></i></div><div class="thleg"><span>${Math.round(hit100.length / n * 100)}% of all monsters</span><span>Lv ${L[0].level} → ${L[n-1].level}</span></div></div>`; })();
+    return `<div class="thchart" title="Every monster, lowest level left: green = you always hit, yellow = almost, red = you miss often"><div class="thsvg"><svg viewBox="0 0 ${n} 30" preserveAspectRatio="none" width="100%" height="100%">${L.map((e, i) => { const h = Math.max(1.5, e.hit * 28); return `<rect x="${i + .12}" y="${30 - h}" width=".76" height="${h}" rx=".3" class="${e.raw >= 1 ? 'hb-ok' : e.missing <= 10 ? 'hb-near' : 'hb-bad'}"/>`; }).join('')}</svg></div></div>`; })();
   const accN = target ? Math.min(5, all.filter(e => e.raw < 1 && !e.isPQ).length) : 0;
   $("summary").innerHTML =
     tile("t-hit", `data-quick="100"`, "🎯", "You hit 100%", `<span class="ok">${hit100.length} / ${all.length}</span> <span class="vunit">monsters</span>`, all.length - hit100.length ? `${all.length - hit100.length} still miss sometimes` : "you hit everything", `<button class="tmore tgo">Show them ▸</button>`, hitChart) +
