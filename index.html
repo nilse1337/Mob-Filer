@@ -695,7 +695,7 @@ body.mdrawer #pageCalc .rcol{transform:none;opacity:1;pointer-events:auto}
 .sclear:hover{background:var(--bad);color:#fff}
 
 /* ---- weakness rows: colour bands + flat icon pattern ---- */
-#tbody tr.elrow{border-color:transparent;background:var(--panel2);box-shadow:none}
+#tbody tr.elrow{border-color:var(--line);background:var(--panel2);box-shadow:none}
 #tbody tr.elrow:hover{background:var(--panel2)}
 #tbody tr.elrow > td{position:relative;z-index:1}#tbody tr.elrow > td.mcell{position:static}#tbody tr.elrow .mc{position:relative;z-index:1}
 .wkbg{position:absolute;inset:-1px;border-radius:12px;display:flex;overflow:hidden;pointer-events:none;z-index:0;box-shadow:inset 0 0 22px color-mix(in srgb,var(--ec) 12%,transparent)}
@@ -735,6 +735,8 @@ body.mdrawer #pageCalc .rcol{transform:none;opacity:1;pointer-events:auto}
 #pageCalc .rcol > .panel{overflow-x:hidden;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none}
 #pageCalc .rcol > .panel::-webkit-scrollbar{display:none;width:0;height:0}
 #pageCalc .rcol{scrollbar-width:none}#pageCalc .rcol::-webkit-scrollbar{display:none}
+#tbody .wkbg{left:50%;border-radius:0 12px 12px 0;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 75%);mask-image:linear-gradient(90deg,transparent 0%,#000 75%)}
+#tbody .wkbg i:first-child{border-radius:0;border-left:0}#tbody .wkbg i:only-child{border-radius:0 12px 12px 0}
 </style>
 </head>
 <body>
@@ -4847,7 +4849,7 @@ function renderList(){
       mesos: () => { const mz = mobAvgMz(e); return `<td class="num c-mesos">${mz ? `<span class="mz">${fmt(Math.round(mz))}</span>` : '<span class="dim">—</span>'}</td>`; },
     };
     return `<tr data-id="${esc(e.id)}" class="${e.id===S.selectedId?'sel':''} ${wks.length ? 'elrow' : ''} ${e.isBoss ? 'bossrow' : ''}" ${wks.length ? `style="--ec:${WKC[wks[0]]}"` : ''}>
-      <td class="mcell c-name">${wks.length ? wkBg(wks) : ''}<div class="mc"><span class="pin ${S.pinned[e.id]?'on':''}" data-pin="${esc(e.id)}" title="Pin">★</span>${mobPic(e)}<div class="mtxt"><div class="mline"><span class="mname">${esc(e.name)}</span>${elIcons(e, true)}${typeTags(e)}</div></div></div></td>
+      <td class="mcell c-name">${wks.length ? wkBg(wks, true) : ''}<div class="mc"><span class="pin ${S.pinned[e.id]?'on':''}" data-pin="${esc(e.id)}" title="Pin">★</span>${mobPic(e)}<div class="mtxt"><div class="mline"><span class="mname">${esc(e.name)}</span>${elIcons(e, true)}${typeTags(e)}</div></div></div></td>
       ${cols.map(c => cell[c[0]]()).join("")}
     </tr>`;
   }).join("");
@@ -4856,9 +4858,9 @@ function mobBestMap(e){ const mp = (MOB_MAPS[String(e.id).replace(/^m/, "")] || 
 
 /* weakness colours: one per element, used everywhere */
 const WKC = {fire:"#ef4444", ice:"#38bdf8", lightning:"#facc15", holy:"#f1f5f9", poison:"#84cc16"};
-function wkBg(ks){
+function wkBg(ks, ramp){
   const tint = k => `color-mix(in srgb,${WKC[k]} ${k === 'holy' ? 8 : 17}%,var(--panel2))`;
-  const g = ks.length === 1 ? `linear-gradient(90deg,${tint(ks[0])},color-mix(in srgb,${WKC[ks[0]]} 5%,var(--panel)) 70%)`
+  const g = ks.length === 1 ? (ramp ? `linear-gradient(90deg,color-mix(in srgb,${WKC[ks[0]]} 6%,var(--panel2)),${tint(ks[0])})` : `linear-gradient(90deg,${tint(ks[0])},color-mix(in srgb,${WKC[ks[0]]} 5%,var(--panel)) 70%)`)
     : `linear-gradient(90deg,${ks.map((k, i) => `${tint(k)} ${Math.round((i + .5) / ks.length * 100)}%`).join(",")})`;
   return `<div class="wkbg" style="background:${g}" aria-hidden="true">${ks.map(k => `<i class="wk-${k}" style="--c:${WKC[k]}"></i>`).join("")}</div>`;
 }
