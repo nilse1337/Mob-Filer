@@ -775,6 +775,15 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 @media (max-width:1000px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:360px){header .nav a{font-size:11px;padding:6px 2px;letter-spacing:-.01em}header .nav{overflow-x:auto;scrollbar-width:none}}
 .tablewrap{max-height:max(320px,calc(100vh - 390px))}
+.ipic{position:relative;cursor:zoom-in}
+.ipic .izoom{position:absolute;right:-6px;bottom:-6px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:10px;background:var(--panel);border:1px solid var(--line2);opacity:0;transition:opacity .15s}
+.ipic:hover .izoom{opacity:1}.ipic:has(.mobpic.none){cursor:default}.ipic:has(.mobpic.none) .izoom{display:none}
+.piczoom{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(4,7,12,.72);backdrop-filter:blur(4px);opacity:0;transition:opacity .18s;cursor:zoom-out}
+.piczoom.on{opacity:1}
+.pzinner{display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 28px;border-radius:20px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--accent) 14%,var(--panel)),var(--panel) 70%);border:1px solid var(--line2);box-shadow:0 30px 80px rgba(0,0,0,.6);transform:scale(.92);transition:transform .2s}
+.piczoom.on .pzinner{transform:none}
+.pzinner img{image-rendering:pixelated;image-rendering:crisp-edges;max-width:80vw;max-height:65vh;object-fit:contain}
+.pzcap{font-weight:800;font-size:18px;text-align:center}.pzcap small{display:block;font-weight:400;font-size:11.5px;color:var(--muted);margin-top:3px}
 </style>
 </head>
 <body>
@@ -5009,7 +5018,7 @@ function renderInspector(){
   $("insp").style.setProperty("--ec", iwks.length ? WKC[iwks[0]] : "");
   $("insp").innerHTML = `${iwks.length ? wkBg(iwks) : ''}
     <div class="ihead2">
-      <div class="ipic">${mobPic(e)}</div>
+      <div class="ipic" data-zoompic="1" title="Click to enlarge">${mobPic(e)}<span class="izoom">🔍</span></div>
       <div class="iwho"><h2>${(() => { const n = String(e.id).replace(/^m/, ""); return /^\d+$/.test(n) && !e.isCustom ? `<a class="mlink" href="https://meowdb.com/msclassic/monsters/${n}" target="_blank" rel="noopener" title="Open ${esc(e.name)} on MeowDB">${esc(e.name)}<span class="mext">↗</span></a>` : esc(e.name); })()} ${elIcons(e)}</h2><div class="itags">${typeTags(e)}</div><div class="note">${esc(e.region)}</div></div>
       <div class="iact"><button class="btn small inav" data-mnav="-1" title="Previous monster in the list (↑)">‹</button><button class="btn small inav" data-mnav="1" title="Next monster in the list (↓)">›</button><button class="btn small" data-pin="${esc(e.id)}" title="Pin">${S.pinned[e.id]?'★':'☆'}</button><button class="btn small" id="btnEdit" title="Edit">✎</button><button class="btn small iclose" data-mclose="1" title="Close (Esc)">✕</button></div>
     </div>
@@ -5275,6 +5284,17 @@ $("btnColDef").onclick = () => { S.mobCols = [...MCOL_DEF]; renderAll(); };
 $("btnResetFilters").onclick = () => { Object.assign(S, {search:"", region:"all", status:"all", elFilter:"all", exclude:[]}); $("inSearch").value = ""; renderAll(); };
 document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); }));
 document.addEventListener("keydown", e => { if (e.key === "Escape"){ if (document.querySelector(".modal.open")) document.querySelectorAll(".modal.open").forEach(m => m.classList.remove("open")); else setDrawer(false); } });
+/* click the monster picture in the details to see it big */
+document.addEventListener("click", ev => {
+  const z = ev.target.closest("[data-zoompic]");
+  if (z){ const img = z.querySelector("img"); if (!img || !img.naturalWidth || z.querySelector(".mobpic.none")) return;
+    const e = BYID.get(S.selectedId), box = document.createElement("div"); box.className = "piczoom"; box.id = "picZoom";
+    const k = Math.max(2, Math.min(8, Math.floor(Math.min(innerWidth * .8, innerHeight * .65) / Math.max(img.naturalWidth, img.naturalHeight))));
+    box.innerHTML = `<div class="pzinner"><img src="${img.src}" alt="" style="width:${img.naturalWidth * k}px;height:${img.naturalHeight * k}px"><div class="pzcap">${e ? esc(e.name) : ''}<small>click anywhere to close</small></div></div>`;
+    document.body.appendChild(box); requestAnimationFrame(() => box.classList.add("on")); return; }
+  const pz = ev.target.closest("#picZoom"); if (pz){ pz.remove(); ev.stopPropagation(); }
+}, true);
+document.addEventListener("keydown", ev => { const pz = $("picZoom"); if (pz && ev.key === "Escape"){ pz.remove(); ev.stopImmediatePropagation(); } }, true);
 /* monster details drawer: slides over the list */
 var MDRAWER = false;
 function setDrawer(on){ MDRAWER = !!on; document.body.classList.toggle("mdrawer", MDRAWER); }
