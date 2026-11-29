@@ -889,6 +889,15 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 .hslot.sw:hover{filter:brightness(1.12)}
 .htab.cur{border-color:color-mix(in srgb,#10b981 60%,var(--line2))!important;box-shadow:inset 0 0 0 1px rgba(16,185,129,.25)}
 .hnopic{font-size:26px;width:44px;text-align:center}
+/* Best possible set: folded into a small card on the right until you open it */
+@media (min-width:1181px){.sets3.setclosed{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) 250px}}
+.sets3.setclosed #colSetHead,.sets3.setclosed #setList,.sets3.setclosed #setTotals{display:none}
+.sets3:not(.setclosed) #setFold{display:none}
+.setfold{display:flex;flex-direction:column;gap:10px;padding:4px 2px}
+.setfold h3{margin:0;font-size:16px}
+.setfold .note{line-height:1.45}
+.setfold .btn{align-self:flex-start}
+.setfoldbtn{margin-left:auto}
 </style>
 </head>
 <body>
@@ -1020,7 +1029,7 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
   <section class="panel gpanel" id="charCard"></section>
   <div class="sechead"><b>Equipment &amp; upgrades</b><span class="sh-sub">what you wear, the best set for your level and build, and the upgrades that add the most</span><button class="btn small updbtn" data-update="gear" style="margin-left:auto;align-self:center">🛡 Update gear</button></div>
   <div id="remindGear" class="remind-slot wide"></div>
-  <section class="sets3">
+  <section class="sets3" id="sets3">
     <div class="panel col"><div id="colCurHead"></div>
       <div class="gslots one" id="gearSlots"></div>
       <div id="gearMsg"></div>
@@ -1031,8 +1040,8 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
         <div id="liveBox" hidden></div>
       </div>
       <div class="note" style="margin-top:6px">Pick a slot and type its stats, or paste a tooltip screenshot (Ctrl+V).</div></div>
-    <div class="panel col"><div id="colSetHead"></div><div id="setList"></div><div id="setTotals" class="ctot"></div></div>
     <div class="panel col"><div id="colScrHead"></div><div id="scrollList"></div><div id="scrTotals" class="ctot"></div></div>
+    <div class="panel col" id="setCol"><div id="setFold"></div><div id="colSetHead"></div><div id="setList"></div><div id="setTotals" class="ctot"></div></div>
   </section>
 </main>
 <main class="page" id="pageHist">
@@ -4538,7 +4547,14 @@ function renderHeaderGear(){
   const gd = S.gender || detectGender() || "m";
   $("genderSwitch").innerHTML = [["m","♂ Male"],["f","♀ Female"]].map(([k,l]) => `<button data-gender="${k}" class="${gd===k?'on':''}" title="${S.gender ? '' : 'Picked automatically'}">${l}</button>`).join("");
 }
-function renderSets(){
+function setFoldUi(){
+  const open = !!S.setOpen; $("sets3").classList.toggle("setclosed", !open);
+  $("setFold").innerHTML = `<div class="setfold"><h3>✨ Best possible set</h3><div class="note">Curious what your best possible item set looks like for your level and build?</div><button class="btn primary small" data-setfold="1">▾ Show my best set</button></div>`;
+  const h = $("colSetHead").querySelector(".colhead"); if (open && h && !h.querySelector("[data-setfold]")) h.insertAdjacentHTML("beforeend", `<button class="btn ghost small setfoldbtn" data-setfold="0" title="Fold the best set away">▴ Hide</button>`);
+}
+document.addEventListener("click", ev => { const b = ev.target.closest("[data-setfold]"); if (!b) return; S.setOpen = b.dataset.setfold === "1"; save(); renderAll(); });
+function renderSets(){ const r = renderSets0(); setFoldUi(); return r; }
+function renderSets0(){
   if (!S.charImported && !S.charTemplate && !Object.keys(S.gear || {}).length){   // nothing to work with yet: no made-up advice
     const m = (t) => `<div class="gempty"><b>${t}</b><div class="note">Import your stats or scan your items to fill this in.</div><button class="btn primary" data-openimport="1">📷 Import stats</button><button class="btn" data-randomchar="1">🎲 Use random template</button></div>`;
     $("colCurHead").innerHTML = colHead("Current gear", "what you pasted", 0, 0, 0, "current");
