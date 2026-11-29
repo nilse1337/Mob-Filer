@@ -794,6 +794,11 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 #summary .tile.tile .tmore.tmore{background:var(--tc)!important;border:0!important;color:#0b0f17!important;font-weight:800;border-radius:9px;padding:7px 12px!important;box-shadow:0 3px 10px color-mix(in srgb,var(--tc) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.25)!important;transition:filter .15s,transform .15s}
 #summary .tile.tile .tmore.tmore:hover,#summary .tile.tile.open .tmore.tmore{background:var(--tc)!important;filter:brightness(1.12);transform:translateY(-1px)}
 #summary .tile.fire .tmore,#summary .tile.ice .tmore{color:#fff!important}
+.ttrow{position:relative;isolation:isolate}
+.ttrow > *:not(.wkbg){position:relative;z-index:1}
+.ttrow > .wkbg{left:15%;border-radius:0 10px 10px 0;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 75%);mask-image:linear-gradient(90deg,transparent 0%,#000 75%)}
+.ttrow > .wkbg i:first-child{border-radius:0;border-left:0}.ttrow > .wkbg i:only-child,.ttrow > .wkbg i:last-child{border-radius:0 10px 10px 0}
+.ttrow:hover > .wkbg{filter:brightness(1.25)}
 </style>
 </head>
 <body>
@@ -4799,7 +4804,8 @@ function renderSummary(){
     tile(`t-exp ${S.topList === 'train' ? 'open' : ''}`, `data-jump="${train?train.id:''}"`, tg === 'mesos' ? "💰" : "⭐", {exp:"Best EXP per mob", exph:"Best EXP per hit", mesos:"Best mesos per hour"}[tg], train?esc(train.name):'—', train?`${train._ko} hit${train._ko>1?'s':''} to kill · ${tg === 'mesos' ? `${train._mz.est ? '~' : ''}${fmt(Math.round(train._mph/100)*100)} mesos/hr` : `${fmt(train.exp)} EXP`}`:'Set your stats first', moreBtn("train", Math.max(1, Math.min(5, pool.length)))) +
     tile(`${sk.el==='ice'?'ice':'fire'} ${S.topList === 'weak' ? 'open' : ''}`, sk.el?`data-jump="${weakBest?weakBest.id:''}"`:'', sk.el ? ({fire:"🔥",ice:"❄",lightning:"⚡",holy:"✨",poison:"☠"}[sk.el] || "🔥") : "🔥", sk.el ? weakLbl.replace(/^\S+\s/, "") : "Weak monsters", sk.el ? (weakBest?esc(weakBest.name):'—') : `${fwN} 🔥 · ${iwN} ❄`, sk.el ? `${weakPool.length} weak monster${weakPool.length===1?'':'s'} you hit` : 'pick a fire/ice skill to compare', sk.el && weakPool.length ? moreBtn("weak", Math.min(5, weakPool.length)) : '');
   const top = pool.slice(0, 5);
-  const trRow = (e, i) => `<div class="ttrow" data-jump="${esc(e.id)}">
+  const wkOf = m => ["fire","ice","lightning","holy","poison"].filter(k => k === "fire" ? m.fire === 1 : k === "ice" ? m.ice === 1 : !!(m.el && m.el[k] === 1));
+  const trRow = (e, i) => `<div class="ttrow ${wkOf(e).length ? 'elrow' : ''}" data-jump="${esc(e.id)}" ${wkOf(e).length ? `style="--ec:${WKC[wkOf(e)[0]]}"` : ''}>${wkOf(e).length ? wkBg(wkOf(e), true) : ''}
       <span class="ttrank">${i+1}</span><span class="ttpic">${mobPic(e)}</span><span class="ttname"><span class="ttnm">${esc(e.name)}</span>${e.isFly ? ' <span class="ttag">🪽 flying</span>' : ''}${e.isBoss ? ' <span class="ttag">👑 boss</span>' : ''}${e.isUndead ? ' <span class="ttag">💀 undead</span>' : ''}${S.showTypeTags === false ? '' : monsterWeak(e).map(([k, l]) => ` <span class="tag t-el-${k}" title="Takes extra damage from ${k}">${l} WEAKNESS</span>`).join('')}<small>Lv ${e.level}${e._low ? ` <span style="color:#f5a524">(${S.level - e.level} levels below you)</span>` : ''}${e.region ? ' · ' + esc(e.region) : ''}</small>${(() => { const t = trainPlan(e); if (!t) return ''; const m = t.m;
         const cond = t.cond.filter(([l]) => l !== "ok" || !/No special/.test(t.cond[0][1]));
         const T = (txt) => `data-tip="${esc(txt)}"`;
