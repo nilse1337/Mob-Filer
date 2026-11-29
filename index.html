@@ -914,6 +914,7 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 .btn.morebtn{position:relative;overflow:hidden;border:1px solid var(--line2);color:var(--text);background:var(--panel2);font-weight:700}
 .btn.morebtn{border-top:2px solid var(--accent)}
 .btn.morebtn:hover{background:color-mix(in srgb,var(--accent) 10%,var(--panel2));color:var(--text);border-color:var(--line2);border-top-color:var(--accent)}
+.ttstat.kotwo b{color:#fcd34d}
 </style>
 </head>
 <body>
@@ -4915,13 +4916,25 @@ function renderSummary(){
   const bl = new Set(S.blacklist || []);
   // hits to kill from the low end, the average or the high end of your damage range (stat window range for physical classes)
   const km = S.koMode || "low";
-  const kof = e => km === "low" ? e.dmg.worst : km === "high" ? (e.dmg.hi > 0 ? Math.ceil(e.hp / (e.dmg.hi * RR.at.hits)) : Infinity) : e.dmg.ko;
+  // hits to kill from the kill odds: the lowest count you really reach (2%+). 80%+ chance at that count → the tool counts on it;
+  // less sure → both numbers it doubts between are shown (e.g. 2 (91%) – 3 (9%) → "2"; 2 (60%) – 3 (40%) → "2–3")
+  const KOC = new Map();
+  const koInfo = e => { if (KOC.has(e.id)) return KOC.get(e.id); const d = e.dmg; let r = {n:d.ko, txt:Number.isFinite(d.ko) ? String(d.ko) : '∞', tip:''};
+    if (Number.isFinite(d.ko) && d.ko <= 40){ let od = null; try { od = killOdds(d); } catch(x){}
+      if (od){ let b = 1; while (b < 60 && od(b) < 0.02) b++; const p = od(b), q = od(b + 1), pc = v => Math.round(v * 100) + '%';
+        r = p >= 0.8 || q < 0.02 ? {n:b, txt:String(b), tip:`${b} hit${b > 1 ? 's' : ''}: ${pc(p)}`}
+          : q >= 0.8 ? {n:b + 1, txt:String(b + 1), tip:`${b + 1} hits: ${pc(q)} (${b}: ${pc(p)})`}
+          : {n:b, txt:`${b}–${b + 1}`, two:true, tip:`${b} hit${b > 1 ? 's' : ''} (${pc(p)}) – ${b + 1} (${pc(q)})`}; } }
+    KOC.set(e.id, r); return r; };
+  const koCell = (e) => koInfo(e);
+  const kof = e => km === "low" ? koInfo(e).n : km === "high" ? (e.dmg.hi > 0 ? Math.ceil(e.hp / (e.dmg.hi * RR.at.hits)) : Infinity) : e.dmg.ko;
   // hidden monsters stay out by name too, so an "(alt)" copy of the same monster doesn't take its place
   const baseName = n => String(n).replace(/\s*\(.*\)\s*$/, "").trim().toLowerCase();
   const blNames = new Set(all.filter(e => bl.has(e.id)).map(e => baseName(e.name)));
   const noFly = jobOf().cls === "warrior";
   const okMob = e => !e.isPQ && !e.isBoss && !/\((?:[^)]*PQ|[^)]*Job Test)\)/i.test(e.name) && !(noFly && e.isFly) && !bl.has(e.id) && !blNames.has(baseName(e.name)) && (e.raw >= 1 || RR.type === "magic") && Number.isFinite(kof(e));
-  const hk = S.hitsKill || 0, hkOk = e => !hk || (hk >= 3 ? e._ko >= 3 : e._ko === hk);
+  const hk = S.hitsKill || 0, hkOk = e => { if (!hk) return true; const two = km === 'low' && koInfo(e).two, hi = two ? e._ko + 1 : e._ko;   // a '2–3' monster shows up under 2 hits and under 3 hits
+    return hk >= 3 ? hi >= 3 : (e._ko === hk || hi === hk); };
   let pool = all.filter(e => okMob(e) && e.level <= S.level + 15);   // lower levels count too: a low monster you kill fast can give the most EXP per hit
   pool.forEach(e => { e._ko = kof(e); e._low = e.level < S.level - 15; });
   pool = pool.filter(hkOk);
@@ -4982,7 +4995,8 @@ function renderSummary(){
         const cMph = `<span class="ttstat" data-tip="${esc(mTitle + '<br>' + TIP_MESOS)}"><b>${est}${fmt(Math.round(mph / 100) * 100)}</b><small>mesos / hr</small></span>`;
         const cMk = `<span class="ttstat" data-tip="${esc(mTitle + '<br>' + TIP_MESOS)}"><b>${est}${fmt(Math.round(mz.avg))}</b><small>mesos / kill</small></span>`;
         const cEh = `<span class="ttstat" data-tip="${esc(TIP_EXP)}"><b>${fmt(Math.round(e.exp / e._ko))}</b><small>EXP / hit</small></span>`;
-        const cKo = `<span class="ttstat" title="low ${e.dmg.worst} · avg ${e.dmg.ko} · high ${e.dmg.hi > 0 ? Math.ceil(e.hp / (e.dmg.hi * RR.at.hits)) : '∞'}"><b>${e._ko}</b><small>hit${e._ko > 1 ? 's' : ''} to kill</small></span>`;
+        const kc = km === 'low' ? koCell(e) : {txt:String(e._ko), tip:''};
+        const cKo = `<span class="ttstat ${kc.two ? 'kotwo' : ''}" title="${kc.tip ? kc.tip + ' · ' : ''}low ${e.dmg.worst} · avg ${e.dmg.ko} · high ${e.dmg.hi > 0 ? Math.ceil(e.hp / (e.dmg.hi * RR.at.hits)) : '∞'}"><b>${kc.txt}</b><small>hits to kill</small></span>`;
         const cE = `<span class="ttstat" data-tip="${esc(TIP_EXP)}"><b>${fmt(e.exp)}</b><small>EXP</small></span>`;
         return tg === "mesos" ? cMph + cMk + cKo + cEh : tg === "exp" ? cE + cKo + cEh + cMph : cEh + cKo + cE + cMph; })()}
       <span class="ttstat" title="Damage after this monster's ${RR.type === 'magic' ? 'magic' : 'physical'} defense"><b>${RR.type === 'magic' ? 'M' : 'P'}.DEF ${e.dmg.def || 0}</b><small>${e.dmg.def ? '−' + Math.round((1 - e.dmg.defF) * 100) + '% dmg' : 'no defense'}</small></span>
@@ -5009,7 +5023,7 @@ function renderSummary(){
       <div class="ttlist">${list.map((e, i) => `<div class="ttrow ttrow2 ${wkOf(e).length ? 'elrow' : ''}" data-jump="${esc(e.id)}" ${wkOf(e).length ? `style="--ec:${WKC[wkOf(e)[0]]}"` : ''}>${wkOf(e).length ? wkBg(wkOf(e), true) : ''}<span class="ttrank">${i+1}</span><span class="ttpic">${mobPic(e)}</span><span class="ttname"><span class="ttnm">${esc(e.name)}</span>${e.isBoss ? ' <span class="ttag">👑 boss</span>' : ''}<div class="note">${esc(e.region || '')}</div></span>
         <span class="ttstat"><b>${e.level}</b><small>level</small></span>
         ${isAcc ? `<span class="ttstat"><b class="near">+${e.missing}</b><small>ACC needed</small></span><span class="ttstat"><b>${Math.round(e.raw*100)}%</b><small>hit rate now</small></span><span class="ttstat"><b>${e.acc100}</b><small>ACC for 100%</small></span>`
-          : `<span class="ttstat"><b>${Number.isFinite(e.dmg.ko) ? e.dmg.ko : '∞'}</b><small>hits to kill</small></span><span class="ttstat"><b>${fmt(e.exp)}</b><small>EXP</small></span><span class="ttstat"><b>${Number.isFinite(e.dmg.ko) ? fmt(Math.round(e.exp / e.dmg.ko)) : '—'}</b><small>EXP / hit</small></span>`}
+          : `${(() => { const kc = koCell(e); return `<span class="ttstat ${kc.two ? 'kotwo' : ''}" title="${kc.tip}"><b>${kc.txt}</b><small>hits to kill</small></span>`; })()}<span class="ttstat"><b>${fmt(e.exp)}</b><small>EXP</small></span><span class="ttstat"><b>${Number.isFinite(e.dmg.ko) ? fmt(Math.round(e.exp / e.dmg.ko)) : '—'}</b><small>EXP / hit</small></span>`}
         </div>`).join("") || '<div class="note" style="padding:10px">Nothing here.</div>'}</div>`;
     return;
   }
