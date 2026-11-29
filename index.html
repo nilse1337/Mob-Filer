@@ -852,6 +852,16 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 #summary .tile.t-hit .tf{margin-top:8px}
 #summary .tile.t-hit .thchart > *{width:100%;align-self:stretch;box-sizing:border-box}
 #summary .tile:has(.tmore) > :not(.tmore):not(.lbl):not(.tf){padding-right:0}
+/* At a glance v6: picture + info fill the tile (button floats bottom right) */
+#summary .tile:has(.tbody){position:relative}
+#summary .tile:has(.tbody) .tf{position:absolute;right:14px;bottom:14px;margin:0}
+#summary .tile .tbody{flex:1;align-items:center;gap:16px;padding:6px 0 2px;min-height:96px}
+#summary .tile .tbpic{width:88px;height:88px}
+#summary .tile .tbpic .mobpic{width:88px;height:88px}
+#summary .tile .tbpic img{width:84px;height:84px;max-width:none;max-height:none;object-fit:contain;image-rendering:pixelated}
+#summary .tile .tbtxt .v{font-size:23px;line-height:1.15}
+#summary .tile .tbtxt .s{font-size:14px;margin-top:4px;line-height:1.35}
+#summary .tile .tbody{padding-bottom:34px}
 </style>
 </head>
 <body>
