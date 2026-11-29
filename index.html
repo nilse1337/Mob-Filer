@@ -789,6 +789,11 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 #tbody .pin:hover{color:var(--accent2);background:color-mix(in srgb,var(--accent) 14%,transparent);border-color:color-mix(in srgb,var(--accent) 45%,transparent);transform:scale(1.08)}
 #tbody .pin.on{color:var(--accent2);text-shadow:0 0 10px color-mix(in srgb,var(--accent) 70%,transparent)}
 @media (max-width:600px){#tbody .pin{width:24px;height:24px;font-size:15px}}
+/* At a glance v2: vertical tint (top → 15% at the bottom), solid buttons */
+#summary .tile.t-hit,#summary .tile.t-acc,#summary .tile.t-exp,#summary .tile.fire,#summary .tile.ice{background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 30%,var(--panel)) 0%,color-mix(in srgb,var(--tc) 15%,var(--panel)) 100%);box-shadow:none}
+#summary .tile.tile .tmore.tmore{background:var(--tc)!important;border:0!important;color:#0b0f17!important;font-weight:800;border-radius:9px;padding:7px 12px!important;box-shadow:0 3px 10px color-mix(in srgb,var(--tc) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.25)!important;transition:filter .15s,transform .15s}
+#summary .tile.tile .tmore.tmore:hover,#summary .tile.tile.open .tmore.tmore{background:var(--tc)!important;filter:brightness(1.12);transform:translateY(-1px)}
+#summary .tile.fire .tmore,#summary .tile.ice .tmore{color:#fff!important}
 </style>
 </head>
 <body>
