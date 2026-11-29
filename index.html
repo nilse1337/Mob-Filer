@@ -552,7 +552,7 @@ html.touring,html.touring body{overflow:hidden}
 #tbody .mtxt{min-width:0}#tbody .mline{display:flex;align-items:center;gap:5px;flex-wrap:nowrap}#tbody .mline .tag{font-size:9px;padding:1px 5px}
 #tbody .msub{font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:230px}
 #tbody td.num.dim,#tbody .dim{color:var(--muted)}
-#tbody .hit{gap:6px;flex-wrap:nowrap}#tbody .hit .mono{min-width:40px;font-size:12px}#tbody .hit .bar{width:40px;flex:none}@media (max-width:1400px){#tbody .hit .bar{display:none}#tbody td,th{padding-left:6px!important;padding-right:6px!important}#tbody td.mcell{min-width:170px}#tbody .msub{max-width:175px}#tbody .mobpic{width:26px}#tbody .emul{display:block;margin:0}}
+#tbody .hit{gap:6px;flex-wrap:nowrap}#tbody .hit .mono{min-width:40px;font-size:12px}#tbody .hit .bar{width:40px;flex:none}
 #tbody .badge{font-size:11px;padding:2px 6px}
 #tbody .ko{font-weight:800}.emul{font-size:10px;margin-left:3px;color:var(--muted)}.emul.up{color:var(--good)}.emul.bad{color:var(--bad)}
 #tbody .eph{color:var(--text);font-weight:700}
@@ -576,6 +576,92 @@ th{padding:8px 8px!important}
 .imaps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .imap{font-size:12px;padding:4px 9px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);text-decoration:none}.imap b{color:var(--muted);margin-left:4px}.imap:hover{border-color:var(--accent)}
 @media (max-width:560px){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- Monsters v2: full-width card rows + details drawer ---- */
+#layoutMain{grid-template-columns:1fr}
+#mobTable,#mobTable thead,#mobTable tbody{display:block}
+#mobTable{--mcols:minmax(250px,2.7fr) 60px 84px 76px 66px minmax(190px,1.8fr) 84px 86px 80px}
+#mobTable tr{display:grid;grid-template-columns:var(--mcols);align-items:center}
+#mobTable thead{position:sticky;top:0;z-index:3;background:var(--panel2);border-bottom:1px solid var(--line)}
+#mobTable th{position:static;border:0;padding:10px 12px!important}
+#mobTable tbody{display:flex;flex-direction:column;gap:6px;padding:8px}
+#mobTable td{border:0;padding:7px 12px}
+#mobTable td.mcell{min-width:0}
+.tablewrap{border-radius:14px;background:color-mix(in srgb,var(--panel) 70%,var(--bg))}
+#tbody tr{--ec:#64748b;position:relative;border:1px solid var(--line);border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--panel2) 100%,transparent),var(--panel));transition:transform .12s,border-color .15s,box-shadow .15s}
+#tbody tr:hover{border-color:color-mix(in srgb,var(--ec) 60%,var(--line2));transform:translateX(2px);background:linear-gradient(90deg,color-mix(in srgb,var(--ec) 10%,var(--panel2)),var(--panel))}
+#tbody tr.elrow{border-color:color-mix(in srgb,var(--ec) 55%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--ec) 16%,var(--panel2)),color-mix(in srgb,var(--ec) 4%,var(--panel)) 60%);box-shadow:inset 0 0 22px color-mix(in srgb,var(--ec) 16%,transparent)}
+#tbody tr.el-fire{--ec:#ef4444}#tbody tr.el-ice{--ec:#38bdf8}#tbody tr.el-lightning{--ec:#facc15}#tbody tr.el-holy{--ec:#fde68a}#tbody tr.el-poison{--ec:#84cc16}
+#tbody tr.sel{--ec:var(--accent);border-color:var(--accent);background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 18%,var(--panel2)),var(--panel));box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 40%,transparent),inset 0 0 24px color-mix(in srgb,var(--accent) 16%,transparent)}
+#tbody tr.sel td:first-child,#tbody tr.myweak td:first-child{box-shadow:none}
+#tbody tr.bossrow .mname{color:#fca5a5}
+.lvpill{display:inline-block;min-width:30px;text-align:center;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,#3b82f6 16%,transparent);color:#93c5fd;font-weight:800;font-size:12px}
+.lvpill.up{background:color-mix(in srgb,#f97316 18%,transparent);color:#fdba74}
+#tbody .hit{gap:8px}#tbody .hit .mono{min-width:42px;font-weight:800}
+#tbody .hit .bar{flex:1;max-width:90px;height:6px;border-radius:99px;background:color-mix(in srgb,var(--line) 80%,transparent)}
+#tbody .hit .bar i{border-radius:99px}
+#tbody .hit.ok .mono{color:var(--good)}#tbody .hit.ok .bar i{background:linear-gradient(90deg,#059669,#34d399);box-shadow:0 0 8px rgba(16,185,129,.5)}
+#tbody .hit.near .mono{color:var(--warn)}#tbody .hit.near .bar i{background:linear-gradient(90deg,#ca8a04,#fde047)}
+#tbody .hit.bad .mono{color:var(--bad)}#tbody .hit.bad .bar i{background:linear-gradient(90deg,#b91c1c,#f87171)}
+#tbody .ko{display:inline-block;min-width:28px;text-align:center;padding:2px 7px;border-radius:8px}
+#tbody .ko.ok{background:rgba(16,185,129,.14)}#tbody .ko.near{background:rgba(234,179,8,.14)}#tbody .ko.bad{background:rgba(239,68,68,.12)}
+#tbody .eph{color:#c4b5fd}#tbody .mz{color:#fcd34d;font-weight:700}
+#tbody .c-exp{color:#c4b5fd}
+#tbody .mobpic{width:38px;height:34px;border-radius:9px;background:color-mix(in srgb,var(--ec) 10%,transparent)}#tbody .mobpic.none{visibility:visible}#tbody .mobpic.none img{display:none}.ipic .mobpic.none img{display:none}
+@media (max-width:1100px){#mobTable{--mcols:minmax(200px,2.4fr) 52px 76px 70px minmax(150px,1.6fr) 72px 76px}#mobTable .c-avoid,#mobTable .c-mesos{display:none}}
+@media (max-width:760px){#mobTable{--mcols:minmax(150px,2fr) 44px minmax(110px,1.3fr) 56px}#mobTable .c-hp,#mobTable .c-exp,#mobTable .c-avoid,#mobTable .c-eph,#mobTable .c-mesos{display:none}#tbody .hit .bar{display:none}#tbody .emul{display:none}}
+
+/* drawer */
+.mshade{position:fixed;inset:0;z-index:65;background:rgba(4,7,12,.5);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s}
+body.mdrawer .mshade{opacity:1;pointer-events:auto}
+#pageCalc .rcol{position:fixed;top:74px;right:16px;bottom:16px;width:min(920px,calc(100vw - 32px));z-index:70;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:12px;align-items:start;max-height:none;transform:translateX(calc(100% + 40px));opacity:.4;transition:transform .32s cubic-bezier(.2,.85,.25,1),opacity .25s;pointer-events:none}
+body.mdrawer #pageCalc .rcol{transform:none;opacity:1;pointer-events:auto}
+#pageCalc .rcol > .panel{max-height:calc(100vh - 90px);overflow:auto;margin:0;border-radius:16px;border-color:var(--line2);box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03)}
+#pageCalc .rcol .insp{position:static;padding:16px}
+@media (max-width:900px){#pageCalc .rcol{top:64px;left:8px;right:8px;bottom:8px;width:auto;grid-template-columns:1fr;overflow:auto}#pageCalc .rcol > .panel{max-height:none;overflow:visible}}
+.iact{flex-wrap:wrap;justify-content:flex-end}.iact .btn{min-width:30px}
+.iclose{border-color:color-mix(in srgb,var(--bad) 45%,var(--line2))!important;color:#fca5a5}.iclose:hover{background:color-mix(in srgb,var(--bad) 18%,transparent)}
+.mlink{color:var(--text);text-decoration:none;border-bottom:2px solid color-mix(in srgb,var(--accent) 55%,transparent)}.mlink:hover{color:var(--accent2);border-bottom-color:var(--accent2)}.mext{font-size:12px;margin-left:4px;color:var(--accent2);vertical-align:3px}
+.ipic{border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));box-shadow:inset 0 0 20px color-mix(in srgb,var(--accent) 14%,transparent)}
+
+/* colourful key-number tiles */
+.kst{--kc:#64748b;border-color:color-mix(in srgb,var(--kc) 50%,transparent);border-radius:12px;background:radial-gradient(130% 100% at 0% 0%,color-mix(in srgb,var(--kc) 20%,transparent),transparent 70%),var(--panel2);box-shadow:inset 0 0 18px color-mix(in srgb,var(--kc) 12%,transparent)}
+.kst span{color:color-mix(in srgb,var(--kc) 70%,var(--text))}
+.kst:not(.ok):not(.near):not(.bad) b{color:color-mix(in srgb,var(--kc) 35%,var(--text))}
+.elchip{--ec:#64748b;border:1px solid color-mix(in srgb,var(--ec) 55%,transparent)!important;background:linear-gradient(135deg,color-mix(in srgb,var(--ec) 18%,transparent),transparent);box-shadow:inset 0 0 12px color-mix(in srgb,var(--ec) 14%,transparent);font-weight:650}
+.elchip b{color:var(--ec)!important}.elchip.immune b{color:var(--bad)!important}
+.ec-fire{--ec:#ef4444}.ec-ice{--ec:#38bdf8}.ec-lightning{--ec:#facc15}.ec-holy{--ec:#fde68a}.ec-poison{--ec:#84cc16}.ec-undead{--ec:#a78bfa}
+.imap{border-color:color-mix(in srgb,#14b8a6 40%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,#14b8a6 12%,transparent),transparent)}
+
+/* accuracy / damage switch */
+.tabs.sw{position:relative;gap:0;padding:4px;border-radius:14px;border:1px solid var(--line2);background:var(--panel2);cursor:pointer;margin:14px 0 12px}
+.tabs.sw::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:10px;background:linear-gradient(135deg,#10b981,#06b6d4);box-shadow:0 6px 18px rgba(16,185,129,.35);transition:transform .25s cubic-bezier(.2,.85,.25,1),background .25s,box-shadow .25s}
+.tabs.sw.dmg::before{transform:translateX(100%);background:linear-gradient(135deg,#f97316,#ef4444);box-shadow:0 6px 18px rgba(239,68,68,.35)}
+.tabs.sw button{position:relative;z-index:1;padding:9px;font-size:13.5px;color:var(--muted);transition:color .2s}
+.tabs.sw button.on{background:none;box-shadow:none;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.tabs.sw button:not(.on):hover{color:var(--text)}
+.tabs.sw .swhint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--panel);border:1px solid var(--line2);color:var(--accent2);pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.tabs.sw:hover{border-color:color-mix(in srgb,var(--accent) 50%,var(--line2))}
+
+/* coloured hero + tiles in the tabs */
+.insp .hero{--hc:#64748b;padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--hc) 50%,transparent);background:radial-gradient(120% 120% at 0% 0%,color-mix(in srgb,var(--hc) 20%,transparent),transparent 70%),var(--panel2);box-shadow:inset 0 0 26px color-mix(in srgb,var(--hc) 14%,transparent)}
+.insp .kv div{--kc:#64748b;border-color:color-mix(in srgb,var(--kc) 45%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--kc) 15%,transparent),transparent 70%),var(--panel2);border-radius:12px}
+.insp .kv .lbl{color:color-mix(in srgb,var(--kc) 70%,var(--text))}
+.mile div{border-radius:10px;border-color:color-mix(in srgb,var(--bad) 30%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--bad) 8%,transparent),transparent),var(--panel2)}
+.mile .got{border-color:color-mix(in srgb,var(--good) 55%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--good) 16%,transparent),transparent),var(--panel2);box-shadow:inset 0 0 12px rgba(16,185,129,.12)}
+.mile .got b{color:var(--good)}
+#curve{border-radius:12px;background:radial-gradient(100% 120% at 100% 0%,rgba(16,185,129,.06),transparent 60%),var(--panel2);border:1px solid var(--line)}
+.knobpulse{animation:knob 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes knob{0%,100%{transform:scale(.8);opacity:.35}50%{transform:scale(1.35);opacity:.1}}
+.draghint{color:var(--accent2);font-weight:700}
+.hpbar{display:flex;gap:2px;margin-top:12px;height:16px;padding:3px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+.hpbar i{flex:none;min-width:3px;border-radius:4px;background:linear-gradient(180deg,hsl(calc(35 - var(--i) * 35) 95% 60%),hsl(calc(30 - var(--i) * 30) 85% 45%))}
+.hpbar em{font-style:normal;color:var(--muted);font-size:11px;line-height:10px;margin-left:3px}
+.kside .kcard{--kc:#64748b;border-radius:14px;border-color:color-mix(in srgb,var(--kc) 50%,transparent);background:radial-gradient(120% 120% at 0% 50%,color-mix(in srgb,var(--kc) 18%,transparent),transparent 65%),var(--panel2);box-shadow:inset 0 0 22px color-mix(in srgb,var(--kc) 12%,transparent)}
+.kside .kcard:nth-child(1){--kc:#a855f7}.kside .kcard:nth-child(2){--kc:#3b82f6}.kside .kcard:nth-child(3){--kc:#14b8a6}.kside .kcard.done{--kc:#10b981}
+.kside .kcard h4{color:color-mix(in srgb,var(--kc) 70%,#fff)!important}
+.kside .khead h3{margin-top:0}
+.hpcap{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
 </style>
 </head>
 <body>
@@ -684,13 +770,13 @@ th{padding:8px 8px!important}
       </div>
       <div class="listfoot"><span class="note" id="countNote"></span><button class="btn small resetf" id="btnResetFilters" style="margin-left:auto">↺ Reset filters</button></div>
       <div class="tablewrap">
-        <table>
+        <table id="mobTable">
           <thead><tr id="thead"></tr></thead>
           <tbody id="tbody"></tbody>
         </table>
       </div>
     </div>
-    <div class="rcol"><aside class="panel insp" id="insp"></aside><section class="panel kside" id="killPanel"></section></div>
+    <div class="mshade" id="mobShade" data-mclose="1"></div><div class="rcol" id="mobDrawer"><aside class="panel insp" id="insp"></aside><section class="panel kside" id="killPanel"></section></div>
   </section>
 </main>
 
@@ -4305,7 +4391,7 @@ const EXCLUDES = [["boss","👑 Bosses", e => e.isBoss],["undead","💀 Undead",
   ["fh","🌲 Forgotten Hollow", e => e.region === "Forgotten Hollow"],["fw","🔥 Weak to fire", e => e.fire === 1],["iw","❄ Weak to ice", e => e.ice === 1],["hw","✨ Weak to holy", e => e.el && e.el.holy === 1],
   ["fs","🔥 Resists fire", e => e.fire === -1],["is","❄ Resists ice", e => e.ice === -1],["miss","❌ Can't hit 100%", e => e.raw < 1],["hit","✅ Can hit 100%", e => e.raw >= 1],["hidden","✕ Hidden by you", e => (S.blacklist || []).includes(e.id)]];
 const ELEMENT_FILTERS = [["all","All elements"],["mine","✔ Weak to my skill"],["fw","🔥 Weak to fire"],["iw","❄ Weak to ice"],["hw","✨ Weak to holy"],["undead","💀 Undead"]];
-const COLS = [["name","Monster"],["level","Lv"],["hp","HP"],["exp","EXP"],["hit","Hit rate · ACC"],["ko","Hits"],["eph","EXP / hit"]];
+const COLS = [["name","Monster"],["level","Lv"],["hp","HP"],["exp","EXP"],["avoid","Avoid"],["hit","Hit rate · ACC"],["ko","Hits"],["eph","EXP / hit"],["mesos","Mesos"]];
 const LIMITS = {level:[1,200], baseAcc:[0,9999], extraAcc:[-999,9999], darkness:[0,100], skillLv:[1,30], bPrimary:[0,9999], bLuk:[0,9999], bGear:[0,9999]};
 const EL_COLOR = {fire:"fire", ice:"ice"};
 let EVAL = [], BYID = new Map(), RR = null;
@@ -4433,7 +4519,7 @@ function passFilters(e){
 }
 function sorter(){
   const [k, d] = S.sort.split(":"); const dir = +d;
-  const val = e => ({name:e.name.toLowerCase(), level:e.level, hp:e.hp, avoid:e.avoid, hit:e.hit, missing:e.raw >= 1 ? -e.spare : e.missing, ko:Number.isFinite(e.dmg.ko) ? e.dmg.ko : 1e12, exp:e.exp || 0, eph:Number.isFinite(e.dmg.ko) && e.exp ? e.exp / e.dmg.ko : -1})[k];
+  const val = e => ({name:e.name.toLowerCase(), level:e.level, hp:e.hp, avoid:e.avoid, hit:e.hit, missing:e.raw >= 1 ? -e.spare : e.missing, ko:Number.isFinite(e.dmg.ko) ? e.dmg.ko : 1e12, exp:e.exp || 0, eph:Number.isFinite(e.dmg.ko) && e.exp ? e.exp / e.dmg.ko : -1, mesos:mobAvgMz(e)})[k];
   return (a,b) => { const va=val(a), vb=val(b); if (va < vb) return -dir; if (va > vb) return dir; return a.level - b.level || a.name.localeCompare(b.name); };
 }
 const skillsForJob = () => { const j = jobOf(); return SKILLS.filter(s => s.cls === "all" || (s.cls === j.cls && j.tags.includes(s.job))); };
@@ -4595,30 +4681,36 @@ function renderList(){
     const icon = {fire:"🔥", ice:"❄", holy:"✨", lightning:"⚡", poison:"☠"}[sk.el] || "✔";
     $("fElement").innerHTML = ELEMENT_FILTERS.filter(([k]) => (k !== "mine" || sk.el) && k !== dup).map(([k,l]) => `<option value="${k}" ${S.elFilter===k?'selected':''}>${k==="mine"?`${icon} Weak to ${sk.el}`:l}</option>`).join(""); }
   const [sKey, sDir] = S.sort.split(":");
-  $("thead").innerHTML = COLS.map(([k,l]) => `<th data-sort="${k}" class="${sKey===k?'sorted':''}">${l} ${sKey===k?`<span class="arr">${+sDir>0?'▲':'▼'}</span>`:''}</th>`).join("");
+  $("thead").innerHTML = COLS.map(([k,l]) => `<th data-sort="${k}" class="c-${k} ${sKey===k?'sorted':''}">${l} ${sKey===k?`<span class="arr">${+sDir>0?'▲':'▼'}</span>`:''}</th>`).join("");
   const rows = EVAL.filter(passFilters).sort(sorter());
   $("countNote").innerHTML = `${rows.length} of ${EVAL.length} monsters${rows.length < EVAL.length ? ' · <a href="#" data-resetf="1" style="color:var(--accent)">show all</a>' : ''}`;
-  if (!rows.length){ $("tbody").innerHTML = `<tr><td colspan="7" class="empty">No monsters match these filters.</td></tr>`; return; }
+  if (!rows.length){ $("tbody").innerHTML = `<tr><td colspan="9" class="empty">No monsters match these filters.</td></tr>`; return; }
+  const mine = myElements(), ELK = ["fire","ice","lightning","holy","poison"];
+  const isW = (m, k) => k === "fire" ? m.fire === 1 : k === "ice" ? m.ice === 1 : !!(m.el && m.el[k] === 1);
   $("tbody").innerHTML = rows.map(e => {
-    const color = e.raw >= 1 ? "var(--good)" : e.missing <= 10 ? "var(--warn)" : "var(--bad)";
+    const hc = e.raw >= 1 ? "ok" : e.missing <= 10 ? "near" : "bad";
     const acc = e.raw >= 1 ? `<span class="badge b-ok" title="${e.spare} ACC more than you need">+${e.spare}</span>` : `<span class="badge ${e.missing<=10?'b-near':'b-bad'}" title="${e.missing} ACC short of 100%">−${e.missing}</span>`;
     const tags = typeTags(e);
     const d = e.dmg, ko = Number.isFinite(d.ko) ? d.ko : null;
     const kc = ko === null ? "bad" : ko <= 3 ? "ok" : ko <= 6 ? "near" : "bad";
     const mp = (MOB_MAPS[String(e.id).replace(/^m/, "")] || [])[0], mapNm = mp ? (MAP_NAMES[mp[0]] || [""])[0] : "";
-    const eph = ko && e.exp ? e.exp / ko : 0;
-    return `<tr data-id="${esc(e.id)}" class="${e.id===S.selectedId?'sel':''} ${e.myWeak?'myweak':''}">
-      <td class="mcell"><div class="mc"><span class="pin ${S.pinned[e.id]?'on':''}" data-pin="${esc(e.id)}" title="Pin">★</span>${mobPic(e)}<div class="mtxt"><div class="mline"><span class="mname">${esc(e.name)}</span>${elIcons(e, true)}${tags}</div><div class="msub">${esc(e.region)}${mapNm ? ` · <span title="Best map">📍 ${esc(mapNm)}</span>` : ''}</div></div></div></td>
-      <td class="num">${e.level}</td>
-      <td class="num">${fmt(e.hp)}</td>
-      <td class="num dim">${e.exp ? fmt(e.exp) : '—'}</td>
-      <td><div class="hit"><span class="mono" style="color:${color}">${(e.hit*100).toFixed(e.hit>=1||e.hit===0?0:1)}%</span><div class="bar"><i style="width:${e.hit*100}%;background:${color}"></i></div>${acc}</div></td>
-      <td class="num"><span class="ko ${kc}">${ko === null ? '—' : ko}</span>${d.em>1?`<small class="emul up">×${d.em}</small>`:d.em<1?`<small class="emul bad">×${d.em}</small>`:''}</td>
-      <td class="num">${eph ? `<b class="eph">${fmtEph(eph)}</b>` : '<span class="dim">—</span>'}</td>
+    const eph = ko && e.exp ? e.exp / ko : 0, mz = mobAvgMz(e);
+    const wk = ELK.find(k => isW(e, k) && mine.has(k));
+    return `<tr data-id="${esc(e.id)}" class="${e.id===S.selectedId?'sel':''} ${wk ? 'elrow el-' + wk : ''} ${e.isBoss ? 'bossrow' : ''}">
+      <td class="mcell c-name"><div class="mc"><span class="pin ${S.pinned[e.id]?'on':''}" data-pin="${esc(e.id)}" title="Pin">★</span>${mobPic(e)}<div class="mtxt"><div class="mline"><span class="mname">${esc(e.name)}</span>${elIcons(e, true)}${tags}</div><div class="msub">${esc(e.region)}${mapNm ? ` · <span title="Best map">📍 ${esc(mapNm)}</span>` : ''}</div></div></div></td>
+      <td class="num c-level"><span class="lvpill ${e.level > S.level ? 'up' : ''}">${e.level}</span></td>
+      <td class="num c-hp">${fmt(e.hp)}</td>
+      <td class="num c-exp">${e.exp ? fmt(e.exp) : '—'}</td>
+      <td class="num c-avoid dim">${e.avoid}</td>
+      <td class="c-hit"><div class="hit ${hc}"><span class="mono">${(e.hit*100).toFixed(e.hit>=1||e.hit===0?0:1)}%</span><div class="bar"><i style="width:${e.hit*100}%"></i></div>${acc}</div></td>
+      <td class="num c-ko"><span class="ko ${kc}">${ko === null ? '—' : ko}</span>${d.em>1?`<small class="emul up">×${d.em}</small>`:d.em<1?`<small class="emul bad">×${d.em}</small>`:''}</td>
+      <td class="num c-eph">${eph ? `<b class="eph">${fmtEph(eph)}</b>` : '<span class="dim">—</span>'}</td>
+      <td class="num c-mesos">${mz ? `<span class="mz">${fmt(Math.round(mz))}</span>` : '<span class="dim">—</span>'}</td>
     </tr>`;
   }).join("");
 }
 
+const MZC = new Map(); const mobAvgMz = e => { if (MZC.has(e.id)) return MZC.get(e.id); let v = 0; try { const m = mobMesos(e); v = m && m.avg ? m.avg : 0; } catch(x){} MZC.set(e.id, v); return v; };
 const fmtEph = v => v >= 100 ? fmt(Math.round(v)) : v >= 10 ? v.toFixed(1).replace(/\.0$/, "") : v >= 1 ? v.toFixed(2).replace(/\.?0+$/, "") : v.toFixed(2);
 /* ---------- render: inspector ---------- */
 function curveSvg(e){
@@ -4632,12 +4724,16 @@ function curveSvg(e){
   const xt = [0,.25,.5,.75,1].map(f => Math.round(xmax*f)).map(a => `<text x="${X(a)}" y="${H-8}" font-size="9" fill="var(--dim)" text-anchor="middle">${a}</text>`).join("");
   const vline = (a, col, lbl, dy) => `<line x1="${X(a)}" x2="${X(a)}" y1="${P.t}" y2="${H-P.b}" stroke="${col}" stroke-dasharray="3 3"/><text x="${X(a)+3}" y="${P.t+9+dy}" font-size="9" fill="${col}">${lbl}</text>`;
   const curP = hitChance(S.level, acc, e.level, e.avoid, S.mode);
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" id="curve" style="cursor:crosshair" data-xmax="${xmax}">
+  const gx = a => (Math.max(0, Math.min(1, a / xmax)) * 100).toFixed(1) + "%";
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" id="curve" style="cursor:ew-resize;touch-action:none" data-xmax="${xmax}">
+    <defs><linearGradient id="cvG" x1="${P.l}" x2="${W-P.r}" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="${gx(e.accMin)}" stop-color="#ef4444"/><stop offset="${gx((e.accMin + e.acc100) / 2)}" stop-color="#eab308"/><stop offset="${gx(e.acc100)}" stop-color="#10b981"/></linearGradient>
+      <linearGradient id="cvF" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <mask id="cvM"><rect x="0" y="0" width="${W}" height="${H}" fill="url(#cvF)"/></mask></defs>
     ${grid}${xt}
-    <path d="${path} L${X(xmax)},${Y(0)} L${X(0)},${Y(0)} Z" fill="color-mix(in srgb,var(--accent) 12%,transparent)"/>
-    <path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2"/>
+    <path d="${path} L${X(xmax)},${Y(0)} L${X(0)},${Y(0)} Z" fill="url(#cvG)" mask="url(#cvM)"/>
+    <path d="${path}" fill="none" stroke="url(#cvG)" stroke-width="3" stroke-linecap="round"/>
     ${vline(e.accMin, "var(--bad)", "min " + e.accMin, 0)}${vline(e.acc100, "var(--good)", "100% " + e.acc100, 12)}
-    <circle cx="${X(Math.min(acc,xmax))}" cy="${Y(curP)}" r="5" fill="var(--accent2)" stroke="var(--panel)" stroke-width="2"/>
+    <g id="cvKnob" transform="translate(${X(Math.min(acc,xmax))},${Y(curP)})"><circle r="11" fill="var(--accent2)" opacity=".22" class="knobpulse"/><circle r="6.5" fill="var(--accent2)" stroke="var(--panel)" stroke-width="2.5"/><text id="cvKT" y="-14" font-size="10" font-weight="800" fill="var(--accent2)" text-anchor="middle">${acc}</text></g>
     <g id="curveHover" style="display:none"><line id="chL" y1="${P.t}" y2="${H-P.b}" stroke="var(--muted)"/><text id="chT" font-size="10" fill="var(--text)"></text></g>
   </svg>`;
 }
@@ -4650,14 +4746,14 @@ function accTab(e){
   const steps = new Set([start]); for (let l = start; l <= endLv; l += Math.max(1, Math.ceil((endLv-start)/6))) steps.add(l); steps.add(endLv);
   const lvRows = [...steps].sort((a,b)=>a-b).map(l => { const a = intAccFor(l, e.level, e.avoid, 1, S.mode); return `<tr><td>Lv ${l}${l===S.level?' (you)':''}</td><td class="mono">${a}</td><td class="${acc>=a?'ok':'bad'}">${acc>=a?'✓ +'+(acc-a):'−'+(a-acc)}</td></tr>`; }).join("");
   return `
-    <div class="hero"><div><span class="lbl">Your hit chance${S.darkness?` (darkness ${S.darkness}%)`:''}</span><div class="big" style="color:${col}">${pct(e.hit)}</div></div>
+    <div class="hero" style="--hc:${e.raw >= 1 ? '#10b981' : e.missing <= 10 ? '#eab308' : '#ef4444'}"><div><span class="lbl">Your hit chance${S.darkness?` (darkness ${S.darkness}%)`:''}</span><div class="big" style="color:${col}">${pct(e.hit)}</div></div>
       <div style="margin-left:auto;text-align:right"><span class="lbl">100% when</span><b class="mono ${e.when.cls}" style="font-size:16px">${e.when.txt}</b></div></div>
     <div class="kv">
-      <div><span class="lbl">ACC for 100%</span><b>${e.acc100}</b><small>you have ${acc}</small></div>
-      <div><span class="lbl">${e.raw>=1?'Spare ACC':'Missing ACC'}</span><b class="${e.raw>=1?'ok':'bad'}">${e.raw>=1?'+'+e.spare:e.missing}</b><small>${e.level>S.level?`level penalty: +${e.level-S.level} Lv`:'no level penalty'}</small></div>
+      <div style="--kc:#3b82f6"><span class="lbl">ACC for 100%</span><b>${e.acc100}</b><small>you have ${acc}</small></div>
+      <div style="--kc:${e.raw>=1?'#10b981':'#ef4444'}"><span class="lbl">${e.raw>=1?'Spare ACC':'Missing ACC'}</span><b class="${e.raw>=1?'ok':'bad'}">${e.raw>=1?'+'+e.spare:e.missing}</b><small>${e.level>S.level?`level penalty: +${e.level-S.level} Lv`:'no level penalty'}</small></div>
     </div>
     <div class="sec"><h3>Hit rate vs. total ACC</h3>${curveSvg(e)}
-      <div class="legend"><span><b style="color:var(--accent2)">●</b> you (${acc})</span><span style="color:var(--bad)">┊ min ${e.accMin}</span><span style="color:var(--good)">┊ 100% ${e.acc100}</span><span>hover to read · click to set your ACC</span></div></div>
+      <div class="legend"><span><b style="color:var(--accent2)">●</b> you (${acc})</span><span style="color:var(--bad)">┊ min ${e.accMin}</span><span style="color:var(--good)">┊ 100% ${e.acc100}</span><span class="draghint">⇆ drag the dot (or click) to try another ACC</span></div></div>
     <div class="sec"><h3>ACC needed per hit rate</h3><div class="mile">${miles}</div></div>
     <div class="sec"><h3>ACC for 100% as you level</h3><table class="mini">${lvRows}</table></div>`;
 }
@@ -4669,10 +4765,12 @@ function dmgTab(e){
   const other = ["lightning","poison"].filter(k => e.el[k]).map(k => `${k} ${e.el[k]===1?'weak':e.el[k]===-2?'immune':'resistant'}`).join(", ");
   const ko = Number.isFinite(d.ko) ? d.ko : "—";
   return `
-    <div class="hero"><div><span class="lbl">Hits to kill · ${esc(sk.name)} Lv ${at.lv}</span><div class="big ${d.ko<=3?'ok':d.ko<=6?'near':'bad'}">${ko}</div></div>
+    <div class="hero" style="--hc:${d.ko<=3?'#10b981':d.ko<=6?'#eab308':'#ef4444'}"><div><span class="lbl">Hits to kill · ${esc(sk.name)} Lv ${at.lv}</span><div class="big ${d.ko<=3?'ok':d.ko<=6?'near':'bad'}">${ko}</div></div>
       <div style="margin-left:auto;text-align:right"><span class="lbl">Best – worst</span><b class="mono" style="font-size:16px">${d.best} – ${Number.isFinite(d.worst)?d.worst:'∞'}</b>${(() => { const od = killOdds(d); if (!od) return ''; const pc = v => v >= 0.995 ? '100%' : v < 0.005 && v > 0 ? '<1%' : Math.round(v*100) + '%';
         return `<small class="kodds" data-tip="Chance to kill it in exactly that many ${at.hits > 1 ? 'casts' : 'hits'} — random damage in your range, crits${RR.type === 'phys' ? ' and misses' : ''} included">(${pc(od(d.best))}) – (${Number.isFinite(d.worst) ? pc(od(d.worst)) : '—'})</small>`; })()}</div></div>
-    <table class="mini" style="margin-top:14px">
+    ${(() => { if (!Number.isFinite(d.ko) || !d.perCast) return ''; const n = Math.min(d.ko, 20), w = 100 / Math.max(1, e.hp / d.perCast);
+      return `<div class="hpbar" title="Each block is one ${at.hits > 1 ? 'cast' : 'hit'} of average damage">${Array.from({length:n}, (_, i) => `<i style="width:${Math.min(w, 100)}%;--i:${n > 1 ? i / (n - 1) : 0}"></i>`).join('')}${d.ko > 20 ? '<em>…</em>' : ''}</div><div class="hpcap"><span>${fmt(e.hp)} HP</span><span>${d.ko > 20 ? 'first 20 of ' + d.ko : d.ko} ${at.hits > 1 ? 'casts' : 'hits'} · ~${fmt(Math.round(d.perCast))} each</span></div>`; })()}
+    <table class="mini" style="margin-top:12px">
       <tr><td>Damage per hit</td><td>${fmt(d.lo)} – ${fmt(d.hi)}</td></tr>
       <tr><td>Max crit</td><td>${fmt(d.critHi)}</td></tr>
       <tr><td>Average per ${at.hits>1?`cast (${at.hits} hits)`:'hit'}${RR.type==='phys'?' incl. misses':''}</td><td>${fmt(d.perCast)}</td></tr>
@@ -4710,28 +4808,29 @@ function renderInspector(){
   const EL = [["fire","🔥","Fire"],["ice","❄","Ice"],["lightning","⚡","Lightning"],["holy","✨","Holy"],["poison","☠","Poison"]];
   const ev = k => k === "fire" ? e.fire : k === "ice" ? e.ice : (e.el && e.el[k]) || 0;
   const elChips = EL.filter(([k]) => ev(k)).map(([k, ic, nm]) => { const x = ev(k), kind = x === 1 ? "weak" : x === -2 ? "immune" : "resist";
-    return `<span class="elchip ${kind}" title="${nm}: ${kind === 'weak' ? 'takes extra damage' : kind === 'immune' ? 'takes no damage' : 'takes less damage'}">${ic} ${nm} <b>${kind === "weak" ? "×1.25" : kind === "immune" ? "×0" : "×0.75"}</b></span>`; }).join("")
-    + (e.isUndead ? `<span class="elchip undead" title="A Cleric's Heal damages it">💀 Undead <b>Heal</b></span>` : "");
-  const kst = (lab, val, sub, cls, tip) => `<div class="kst ${cls || ''}" ${tip ? `data-tip="${esc(tip)}"` : ''}><span>${lab}</span><b>${val}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
+    return `<span class="elchip ${kind} ec-${k}" title="${nm}: ${kind === 'weak' ? 'takes extra damage' : kind === 'immune' ? 'takes no damage' : 'takes less damage'}">${ic} ${nm} <b>${kind === "weak" ? "×1.25" : kind === "immune" ? "×0" : "×0.75"}</b></span>`; }).join("")
+    + (e.isUndead ? `<span class="elchip undead ec-undead" title="A Cleric's Heal damages it">💀 Undead <b>Heal</b></span>` : "");
+  const KC = {ok:"#10b981", near:"#eab308", bad:"#ef4444"};
+  const kst = (lab, val, sub, cls, col) => `<div class="kst ${cls || ''}" style="--kc:${col || KC[cls] || '#64748b'}"><span>${lab}</span><b>${val}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
   $("insp").innerHTML = `
     <div class="ihead2">
       <div class="ipic">${mobPic(e)}</div>
-      <div class="iwho"><h2>${esc(e.name)} ${elIcons(e)}</h2><div class="itags">${typeTags(e)}</div><div class="note">${esc(e.region)}</div></div>
-      <div class="iact"><button class="btn small" data-pin="${esc(e.id)}" title="Pin">${S.pinned[e.id]?'★':'☆'}</button><button class="btn small" id="btnEdit" title="Edit">✎</button></div>
+      <div class="iwho"><h2>${(() => { const n = String(e.id).replace(/^m/, ""); return /^\d+$/.test(n) && !e.isCustom ? `<a class="mlink" href="https://meowdb.com/msclassic/monsters/${n}" target="_blank" rel="noopener" title="Open ${esc(e.name)} on MeowDB">${esc(e.name)}<span class="mext">↗</span></a>` : esc(e.name); })()} ${elIcons(e)}</h2><div class="itags">${typeTags(e)}</div><div class="note">${esc(e.region)}</div></div>
+      <div class="iact"><button class="btn small inav" data-mnav="-1" title="Previous monster in the list (↑)">‹</button><button class="btn small inav" data-mnav="1" title="Next monster in the list (↓)">›</button><button class="btn small" data-pin="${esc(e.id)}" title="Pin">${S.pinned[e.id]?'★':'☆'}</button><button class="btn small" id="btnEdit" title="Edit">✎</button><button class="btn small iclose" data-mclose="1" title="Close (Esc)">✕</button></div>
     </div>
     <div class="kgrid">
       ${kst("Hit chance", pct(e.hit), e.raw >= 1 ? `+${e.spare} ACC spare` : `need +${e.missing} ACC`, hc)}
       ${kst("Hits to kill", ko === null ? "—" : ko, `${esc(RR.sk.name)} Lv ${RR.at.lv}${d.em !== 1 ? ` · ×${d.em}` : ''}`, ko === null ? "bad" : ko <= 3 ? "ok" : ko <= 6 ? "near" : "bad")}
-      ${kst("EXP", e.exp ? fmt(e.exp) : "—", ko && e.exp ? `${fmtEph(e.exp / ko)} per hit` : "")}
-      ${kst("Mesos", mz && mz.avg ? `${mz.est ? '~' : ''}${fmt(Math.round(mz.avg))}` : "—", "average drop")}
-      ${kst("Level", e.level, e.level > S.level ? `${e.level - S.level} above you` : e.level < S.level ? `${S.level - e.level} below you` : "your level")}
-      ${kst("HP", fmt(e.hp), d.perCast ? `${fmt(Math.round(d.perCast))} per ${RR.at.hits > 1 ? 'cast' : 'hit'}` : "")}
-      ${kst("Avoid", e.avoid, `100% at ${e.acc100} ACC`)}
-      ${kst("Defense", `${e.pdef}<i>/</i>${e.mdef}`, "P.DEF / M.DEF")}
+      ${kst("EXP", e.exp ? fmt(e.exp) : "—", ko && e.exp ? `${fmtEph(e.exp / ko)} per hit` : "", "", "#a78bfa")}
+      ${kst("Mesos", mz && mz.avg ? `${mz.est ? '~' : ''}${fmt(Math.round(mz.avg))}` : "—", "average drop", "", "#f59e0b")}
+      ${kst("Level", e.level, e.level > S.level ? `${e.level - S.level} above you` : e.level < S.level ? `${S.level - e.level} below you` : "your level", "", "#3b82f6")}
+      ${kst("HP", fmt(e.hp), d.perCast ? `${fmt(Math.round(d.perCast))} per ${RR.at.hits > 1 ? 'cast' : 'hit'}` : "", "", "#f43f5e")}
+      ${kst("Avoid", e.avoid, `100% at ${e.acc100} ACC`, "", "#06b6d4")}
+      ${kst("Defense", `${e.pdef}<i>/</i>${e.mdef}`, "P.DEF / M.DEF", "", "#94a3b8")}
     </div>
     ${elChips ? `<div class="elchips">${elChips}</div>` : '<div class="note" style="margin:2px 0 10px">No weaknesses or resistances.</div>'}
     ${maps.length ? `<div class="imaps">${maps.slice(0, 3).map(([id, n]) => { const nm = MAP_NAMES[id] || [id, ""]; return `<a class="imap" href="https://meowdb.com/msclassic/maps/${id}" target="_blank" rel="noopener" title="${esc(nm[1] || '')} — open on MeowDB">📍 ${esc(nm[0])} <b>${n}</b></a>`; }).join("")}</div>` : ''}
-    <div class="tabs"><button data-tab="acc" class="${S.tab==='acc'?'on':''}">🎯 Accuracy</button><button data-tab="dmg" class="${S.tab==='dmg'?'on':''}">⚔ Damage</button></div>
+    <div class="tabs sw ${S.tab==='dmg'?'dmg':''}" title="Switch between accuracy and damage"><button data-tab="acc" class="${S.tab==='acc'?'on':''}">🎯 Accuracy</button><span class="swhint">⇄</span><button data-tab="dmg" class="${S.tab==='dmg'?'on':''}">⚔ Damage</button></div>
     ${S.tab === "dmg" ? dmgTab(e) : accTab(e)}
     ${editBox(e)}`;
   bindInspector(e);
@@ -4759,7 +4858,13 @@ function bindInspector(e){
     const t = $("chT"); t.setAttribute("x", Math.min(x + 4, 300)); t.setAttribute("y", 160); t.textContent = `ACC ${a} → ${pct(p)}`;
   });
   svg.addEventListener("mouseleave", () => { $("curveHover").style.display = "none"; });
-  svg.addEventListener("click", ev => { const a = toAcc(ev); S.baseAcc = Math.max(0, a - (totalAcc() - S.baseAcc)); renderAll(); });
+  const commit = a => { S.baseAcc = Math.max(0, a - (totalAcc() - S.baseAcc)); renderAll(); };
+  let drag = false;
+  const moveKnob = ev => { const a = Math.min(toAcc(ev), xmax), p = hitChance(S.level, a, e.level, e.avoid, S.mode);
+    $("cvKnob").setAttribute("transform", `translate(${36 + (a/xmax)*(390-46)},${12 + (1-p)*(180-12-24)})`); $("cvKT").textContent = `${a} → ${pct(p)}`; return a; };
+  svg.addEventListener("pointerdown", ev => { drag = true; svg.setPointerCapture(ev.pointerId); moveKnob(ev); });
+  svg.addEventListener("pointermove", ev => { if (drag) moveKnob(ev); });
+  svg.addEventListener("pointerup", ev => { if (!drag) return; drag = false; commit(moveKnob(ev)); });
 }
 
 /* ---------- render: settings ---------- */
@@ -4780,6 +4885,7 @@ function renderSettings(){
 }
 
 function renderPage(){
+  if (location.hash === "#gear" || location.hash === "#history") setDrawer(false);
   const page = location.hash === "#gear" ? "gear" : location.hash === "#history" ? "hist" : "calc";
   $("pageCalc").classList.toggle("on", page === "calc"); $("pageGear").classList.toggle("on", page === "gear"); $("pageHist").classList.toggle("on", page === "hist");
   $("navCalc").classList.toggle("on", page === "calc"); $("navGear").classList.toggle("on", page === "gear"); $("navHist").classList.toggle("on", page === "hist");
@@ -4848,6 +4954,8 @@ function jumpToRow(row){
 document.addEventListener("click", ev => {
   const sr = ev.target.closest("[data-statwin]");
   if (sr && S.statWin){ ev.preventDefault(); if (sr.dataset.statwin === "level") S.level = S.statWin.level; else S.baseAcc = S.statWin.acc; renderAll(); return; }
+  const mc = ev.target.closest("[data-mclose],[data-mnav]");
+  if (mc){ if (mc.dataset.mclose) setDrawer(false); else mobStep(+mc.dataset.mnav); return; }
   const t = ev.target.closest("[data-step],[data-class],[data-buff],[data-dbuff],[data-pin],[data-jump],[data-quick],[data-tab],[data-close],#tbody tr[data-id],th[data-sort]");
   if (!t) return;
   if (t.dataset.close){ $(t.dataset.close).classList.remove("open"); return; }
@@ -4855,12 +4963,14 @@ document.addEventListener("click", ev => {
   else if (t.dataset.class){ S.bClass = t.dataset.class; if (S.char.cls !== S.bClass && S.bClass !== "beginner") setJob(defaultJobFor(S.bClass)); }   // same job everywhere
   else if (t.dataset.buff) S.buffs[t.dataset.buff] = !S.buffs[t.dataset.buff];
   else if (t.dataset.dbuff) S.dmgBuffs[t.dataset.dbuff] = !S.dmgBuffs[t.dataset.dbuff];
-  else if (t.dataset.tab) S.tab = t.dataset.tab;
+  else if (t.dataset.tab){ const box = t.closest(".tabs"), to = S.tab === t.dataset.tab && box && box.classList.contains("sw") ? (S.tab === "acc" ? "dmg" : "acc") : t.dataset.tab;
+    if (box){ box.classList.toggle("dmg", to === "dmg"); box.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.tab === to)); }
+    setTimeout(() => { S.tab = to; renderAll(); }, 220); return; }
   else if (t.dataset.pin){ ev.stopPropagation(); if (S.pinned[t.dataset.pin]) delete S.pinned[t.dataset.pin]; else S.pinned[t.dataset.pin] = true; }
   else if (t.dataset.quick){ if (t.dataset.quick === "100") S.status = S.status === "100" ? "all" : "100"; else S.elFilter = S.elFilter === t.dataset.quick ? "all" : t.dataset.quick; }
-  else if (t.dataset.jump !== undefined){ if (!t.dataset.jump) return; S.selectedId = t.dataset.jump; renderAll(); const row = document.querySelector(`#tbody tr[data-id="${CSS.escape(S.selectedId)}"]`); if (row) jumpToRow(row); return; }
+  else if (t.dataset.jump !== undefined){ if (!t.dataset.jump) return; S.selectedId = t.dataset.jump; renderAll(); const row = document.querySelector(`#tbody tr[data-id="${CSS.escape(S.selectedId)}"]`); if (row) jumpToRow(row); setDrawer(true); return; }
   else if (t.dataset.sort){ const [k, d] = S.sort.split(":"); const defDir = {hit:-1}[t.dataset.sort] || 1; S.sort = t.dataset.sort + ":" + (k === t.dataset.sort ? -d : defDir); }
-  else if (t.dataset.id){ S.selectedId = t.dataset.id; renderAll(); if (window.innerWidth <= 1180) $("insp").scrollIntoView({behavior:"smooth"}); return; }
+  else if (t.dataset.id){ S.selectedId = t.dataset.id; renderAll(); setDrawer(true); return; }
   renderAll();
 });
 function keepFocus(el){ const pos = el.selectionStart; renderAll(); if (document.activeElement !== el){ el.focus(); try { el.setSelectionRange(pos, pos); } catch(e){} } }
@@ -4962,7 +5072,12 @@ $("welcomeGo").onclick = () => { $("btnImport").click(); };
 $("resetYes").onclick = () => { histForget(S.charName || ""); resetEverything(); };
 $("btnResetFilters").onclick = () => { Object.assign(S, {search:"", region:"all", status:"all", elFilter:"all", exclude:[]}); $("inSearch").value = ""; renderAll(); };
 document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); }));
-document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".modal.open").forEach(m => m.classList.remove("open")); });
+document.addEventListener("keydown", e => { if (e.key === "Escape"){ if (document.querySelector(".modal.open")) document.querySelectorAll(".modal.open").forEach(m => m.classList.remove("open")); else setDrawer(false); } });
+/* monster details drawer: slides over the list */
+var MDRAWER = false;
+function setDrawer(on){ MDRAWER = !!on; document.body.classList.toggle("mdrawer", MDRAWER); }
+function mobStep(d){ const ids = [...document.querySelectorAll("#tbody tr[data-id]")].map(r => r.dataset.id); if (!ids.length) return; let i = ids.indexOf(S.selectedId); i = i < 0 ? 0 : (i + d + ids.length) % ids.length; S.selectedId = ids[i]; renderAll(); const row = document.querySelector(`#tbody tr[data-id="${CSS.escape(S.selectedId)}"]`); if (row) row.scrollIntoView({block:"nearest"}); }
+document.addEventListener("keydown", e => { if (!MDRAWER || e.target.closest("input,select,textarea")) return; if (e.key === "ArrowDown" || e.key === "ArrowUp"){ e.preventDefault(); mobStep(e.key === "ArrowDown" ? 1 : -1); } });
 
 // custom mob
 $("mRegion").innerHTML = ["Maple Island","Victoria Island","Forgotten Hollow","Custom"].map(r => `<option ${r==="Custom"?"selected":""}>${r}</option>`).join("");
