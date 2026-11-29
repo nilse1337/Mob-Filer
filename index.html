@@ -85,12 +85,12 @@ select,.txt{width:100%;height:40px;background:var(--panel2);border:1px solid var
 .toptrain{padding:12px 14px;margin-bottom:14px}.tthead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}.toptrain.collapsed .tthead{margin-bottom:0}
 .kmode button{padding:4px 10px;font-size:12px}
 .ttfold{border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:6px;width:24px;height:24px;cursor:pointer;font-size:12px;padding:0}
-.ttlist{display:grid;gap:6px}.ttrow{display:grid;grid-template-columns:26px 64px 1fr 84px 76px 76px 84px 92px 52px;gap:10px;align-items:center;padding:5px 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);cursor:pointer}
+.ttlist{display:grid;gap:6px}.ttrow{display:grid;grid-template-columns:26px 64px 1fr 84px 76px 76px 84px 92px auto;gap:10px;align-items:center;padding:5px 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);cursor:pointer}
 .ttrow:hover{border-color:var(--line2)}.ttrank{font:800 13px var(--mono);color:var(--accent);text-align:center}.ttname{font-weight:700;min-width:0}.ttname small{display:block;font-weight:500;color:var(--muted);font-size:11px}
 .ttplan{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:5px;font-weight:500;font-size:11.5px;color:var(--muted)}.ttplan b{color:var(--text);font-weight:700}.ttplan .fit{font-weight:700}.fit-good{color:var(--good)}.fit-poor{color:var(--bad)}.fit-ok{color:var(--muted)}
 .ttplan i{font-style:normal;opacity:.75}
 .ttstat{text-align:right;font-family:var(--mono)}.ttstat b{display:block;font-size:13px}.ttstat small{font-size:10px;color:var(--muted)}
-@media (max-width:700px){.ttrow{grid-template-columns:22px 44px 1fr 80px 52px}.ttrow .ttstat:nth-of-type(n+3){display:none}}
+@media (max-width:700px){.ttrow{grid-template-columns:22px 44px 1fr 80px auto}.ttrow .ttstat:nth-of-type(n+3){display:none}}
 .blchip{border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer}.blchip:hover{border-color:var(--good);color:var(--good)}
 .tile:hover{border-color:var(--accent)}
 .tile .v{font:800 18px var(--mono);margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -799,6 +799,11 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 .ttrow > .wkbg{left:15%;border-radius:0 10px 10px 0;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 75%);mask-image:linear-gradient(90deg,transparent 0%,#000 75%)}
 .ttrow > .wkbg i:first-child{border-radius:0;border-left:0}.ttrow > .wkbg i:only-child,.ttrow > .wkbg i:last-child{border-radius:0 10px 10px 0}
 .ttrow:hover > .wkbg{filter:brightness(1.25)}
+/* top 5 hide button: solid dark, red cross; grows when asking "Sure?" */
+.ttrow .blbtn{width:40px;height:30px;border:0;border-radius:9px;background:#0d1119;color:#f87171;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);transition:width .22s cubic-bezier(.2,.85,.25,1),background .15s,color .15s;white-space:nowrap;overflow:hidden}
+.ttrow .blbtn:hover{background:#151b26;color:#ff6b6b}
+.ttrow .blbtn.sure{width:96px;font-size:12.5px;background:#0d1119!important;color:#fff!important;box-shadow:0 0 0 1.5px #ef4444,0 2px 10px rgba(239,68,68,.3)}
+.blbtn .blx{color:#f87171}
 </style>
 </head>
 <body>
@@ -4646,7 +4651,7 @@ document.addEventListener("click", ev => {
   const b = ev.target.closest("[data-bl]");
   if (b){ ev.preventDefault(); ev.stopPropagation();
     // first click asks, second click hides
-    if (!b.classList.contains("sure")){ document.querySelectorAll("[data-bl].sure").forEach(x => { x.classList.remove("sure"); x.textContent = "✕"; }); b.classList.add("sure"); b.textContent = "Sure?"; clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove("sure"); b.textContent = "✕"; }, 3500); return; }
+    if (!b.classList.contains("sure")){ document.querySelectorAll("[data-bl].sure").forEach(x => { x.classList.remove("sure"); x.textContent = "✕"; }); b.classList.add("sure"); b.innerHTML = `<b class="blx">✕</b> Hide it?`; clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove("sure"); b.textContent = "✕"; }, 3500); return; }
     const id = b.dataset.bl, nm = (BYID.get(id) || {}).name || "this monster";
     S.blacklist = [...new Set([...(S.blacklist || []), id])]; renderAll(); renderBlacklist(); hiddenNotice(id, nm); return; }
   const un = ev.target.closest("[data-undohide]");
