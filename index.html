@@ -909,6 +909,7 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 #summary .tile.neutral{--tc:#94a3b8}
 #summary .tile.neutral{border-color:color-mix(in srgb,var(--tc) 50%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 55%,var(--panel)) 0%,color-mix(in srgb,var(--tc) 20%,var(--panel)) 42%,color-mix(in srgb,var(--tc) 8%,var(--panel)) 100%)}
 #summary .tile.neutral .v{color:#e2e8f0}
+.btn.newscan{background:#10b981;border-color:#10b981;color:#06281c;font-weight:800}.btn.newscan:hover{background:#34d399;border-color:#34d399}
 </style>
 </head>
 <body>
@@ -918,6 +919,7 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
   <nav class="nav"><a href="#calc" id="navCalc">🎯 Monsters</a><a href="#gear" id="navGear">🛡 Gear &amp; Upgrades</a><a href="#history" id="navHist">📜 Character history</a></nav>
   <div class="hgear" id="hdrGear" style="display:none"><span class="lbl">Monsters page uses</span><div class="seg" id="viewSwitch"></div><div class="seg" id="genderSwitch" title="Male or female clothes in the suggested set"></div></div>
   <div class="hbtns">
+    <button class="btn newscan" id="btnNewScan" hidden title="Scan your character again — or another character. Keeps everything and the history.">📷 <span class="lbltxt">Make a new scan</span></button>
     <button class="btn primary" id="btnImport">📷 <span class="lbltxt">Import stat window</span></button>
     <button class="btn" id="btnSettings" title="Settings">⚙ <span class="lbltxt">Settings</span></button>
     <button class="btn" id="btnTheme" title="Toggle theme">☀</button>
@@ -1056,7 +1058,7 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
   </section>
 </main>
 <main class="page" id="pageHist">
-  <div class="sechead" data-c="char"><b>Saved character history</b><span class="sh-sub">a snapshot after every import or update — date, level, stats, gear and your character's picture. Click a row for its gear.</span><button class="btn small updbtn" data-update="stat" style="margin-left:auto;align-self:center">📷 Update stat window</button></div>
+  <div class="sechead" data-c="char"><b>Saved character history</b><span class="sh-sub">a snapshot after every import or update — date, level, stats, gear and your character's picture. Click a row for its gear.</span></div>
   <div id="histBody"></div>
 </main>
 
@@ -1147,7 +1149,7 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
     <div class="mhead"><h3>↺ Reset or start over?</h3><button class="btn small" data-close="resetModal" style="margin-left:auto">✕</button></div>
     <p class="note" style="margin:0 0 12px">Pinned ★ monsters, monsters you edited and the theme always stay.</p>
     <div class="ropts">
-      <button class="ropt" id="resetNew"><span class="ri">📷</span><span><b>Make a new scan</b><small>Keep everything (and the history) and scan your character again — or another character.</small></span></button>
+      <button class="ropt" id="resetNew" hidden><span class="ri">📷</span><span><b>Make a new scan</b><small>Keep everything (and the history) and scan your character again — or another character.</small></span></button>
       <button class="ropt" id="resetYes"><span class="ri">↺</span><span><b>Reset this character</b><small>Clears <span id="resetWho">this character</span>: stats, gear, choices, buffs — and its history. Other characters' history stays.</small></span></button>
       <button class="ropt danger" id="resetAll"><span class="ri">🗑</span><span><b>Reset all characters</b><small>Clears everything, including the history of every character. Can't be undone.</small></span></button>
     </div>
@@ -3217,6 +3219,10 @@ async function scanEquipWin(f){
   for (const [slot, [r, c]] of Object.entries(INV_CELLS)){ const fe = invCellFeat(win, r, c); if (fe) cells[slot] = fe; }
   const sig = Object.entries(cells).map(([k, v]) => k + v.sig).join("|");
   if (sig === LIVE.invSig) return;   // same items as last time
+  // a slot shows another item now (you put on something new): forget what we locked / picked / counted for that slot
+  const prevCells = LIVE.invCells || {};
+  for (const [slot, fe] of Object.entries(cells)) if (prevCells[slot] && prevCells[slot] !== fe.sig) forgetSlot(slot);
+  LIVE.invCells = Object.fromEntries(Object.entries(cells).map(([k, v]) => [k, v.sig]));
   LIVE.invSig = sig;
   await mscwIcons();
   const out = {};
@@ -3244,6 +3250,9 @@ function invNameFor(slot, g){
   try { if (fitPenalty(it, g) > 0.45) return null; } catch(e){}
   return iv;
 }
+/* how different two stat sets are: number of stats that differ by more than 1 (a misread is usually one digit of one stat) */
+function stDiff(a, b){ a = a || {}; b = b || {}; let n = 0; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) if (Math.abs((+a[k] || 0) - (+b[k] || 0)) > 1) n++; return n; }
+function forgetSlot(slot){ for (const m of ["hist", "lock", "picked"]) if (LIVE[m]) delete LIVE[m][slot]; }
 function liveTick(){
   if (!LIVE.video || LIVE.busy || LIVE.video.readyState < 2) return;
   const v = LIVE.video, W = v.videoWidth, H = v.videoHeight; if (!W || !H) return;
@@ -3293,7 +3302,10 @@ function liveTick(){
       if (r.slot && S.gear[r.slot]){   // several reads of the same item: keep the stats read most often
         const g = S.gear[r.slot], k = r.slot + "|" + g.sub, now = Date.now();   // not the name: a changing guess must not reset the count
         const h = (LIVE.hist = LIVE.hist || {})[r.slot];
-        const list = h && h.k === k && now - h.t < 30000 ? h.list : [];
+        // clearly different stats = a different item (you changed gear), not a misread: start counting again
+        if (h && h.k === k && h.list.length && stDiff(JSON.parse(h.list[h.list.length - 1]).st, g.st) > 1) forgetSlot(r.slot);
+        const h2 = LIVE.hist[r.slot];
+        const list = h2 && h2.k === k && now - h2.t < 30000 ? h2.list : [];
         list.push(JSON.stringify({st:g.st, slots:g.slots, ex:g.ex || {}, plus:g.plus})); LIVE.hist[r.slot] = {k, t:now, list};
         const cnt = {}; list.forEach(x => cnt[x] = (cnt[x] || 0) + 1);
         const best = Object.entries(cnt).sort((a, b) => b[1] - a[1] || list.lastIndexOf(b[0]) - list.lastIndexOf(a[0]))[0][0];
@@ -3311,7 +3323,8 @@ function liveTick(){
       if (nm) nm.then(() => { const g = S.gear[r.slot]; if (g === g0) LIVE.lock[r.slot] = {k:lk, t:Date.now(), name:g.name || "", alts:g.alts ? g.alts.slice() : null};
         setMsg(); if (IMPW.live && IMPW.step === "gear") renderLive(); });   // a late name still shows up
       if (r.slot) Promise.race([nm, new Promise(ok => setTimeout(ok, 700))]).then(() => {   // never keep the scan waiting on slow pictures
-        const g = S.gear[r.slot], pk = (LIVE.picked || {})[r.slot];
+        const g = S.gear[r.slot]; let pk = (LIVE.picked || {})[r.slot];
+        if (g && pk && pk.st && stDiff(pk.st, g.st) > 1){ forgetSlot(r.slot); pk = null; }   // another item in that slot now
         if (g && pk && pk.sub === g.sub){   // you already told us which item this is: keep it
           const it = ITEMS.find(x => x.name === pk.name); if (it && fitPenalty(it, g) < 0.25){ g.name = pk.name; g.alts = [pk.name]; GSTATS.forEach(([q]) => { const b = it.st[q] || 0; if (b > 0 && (g.st[q] || 0) < b) g.st[q] = b; }); save(); } }
         else if (g && g.alts && g.alts.length > 1 && IMPW.live && IMPW.step === "gear"){ LIVE.mode = "choose"; IMPW.choose = r.slot; }   // not sure: stop and let you pick
@@ -3490,7 +3503,7 @@ document.addEventListener("click", ev => {
   if (nm){ const [k, n] = nm.dataset.impname.split("|"); const g = S.gear[k]; const it = ITEMS.find(x => x.name === n);
     if (g && it){ g.name = n; GSTATS.forEach(([q]) => { const b = it.st[q] || 0; if (b > 0 && (g.st[q] || 0) < b) g.st[q] = b; }); g.alts = [n]; }
     else if (g && !n){ g.name = ""; g.alts = []; }
-    if (g){ (LIVE.picked = LIVE.picked || {})[k] = {name: n, sub: g.sub}; }
+    if (g){ (LIVE.picked = LIVE.picked || {})[k] = {name: n, sub: g.sub, st: JSON.parse(JSON.stringify(g.st || {}))}; }
     if (LIVE.mode === "choose"){ LIVE.mode = "gear"; LIVE.last = ""; IMPW.choose = null; }   // go on scanning
     save(); renderAll(); renderLive(); return; }
   const ie = ev.target.closest("[data-impedit]");
@@ -3795,7 +3808,8 @@ function histUse(id){
   for (const [k, g] of Object.entries(sn.gear || {})){ const it = g.sub === undefined && g.name ? ITEMS.find(i => i.name === g.name) : null; S.gear[k] = Object.assign({}, g, it ? {sub:it.sub} : {}); }
   if (sn.builds) S.builds = JSON.parse(JSON.stringify(sn.builds));
   if (sn.skill) S.skill = sn.skill; if (sn.skillLv) S.skillLv = sn.skillLv;
-  S.charImported = S.charImported || Date.now(); S.importDone = true; S.gearAt = sn.t; S.gearLv = sn.lv; S.histChar = charKey(sn.name);
+  S.charImported = S.charImported || Date.now(); S.importDone = true; S.gearAt = sn.t;
+  { const G = gearSums(), base = {}; MAINST.forEach(k => base[k] = st[k] != null ? st[k] - G[k] : null); S.statRef = {t: Date.now(), base, gear: G}; } S.gearLv = sn.lv; S.histChar = charKey(sn.name);
   S.histChar = S.curSlot = charKey(sn.name); S.curSnap = sn.id; S.histOpen = null;
   save(); renderAll(); renderHistory();
   try { toast(`✓ Switched to ${sn.name || "this character"} · Lv ${sn.lv} on every page`); } catch(e){}
@@ -3814,12 +3828,13 @@ function renderHistory(){
   const tabs = `<div class="htabs">${names.map(n => { const isCur = n === curKey(), ld = isCur && HIST.snaps.find(x => x.id === S.curSnap && charKey(x.name) === n), l = ld || latestOf(n), p = l.pic && HIST.pics[l.pic];
     return `<div class="htab ${n === S.histChar ? 'on' : ''} ${isCur ? 'cur' : ''}" data-histchar="${esc(n)}" role="button" tabindex="0">${p ? `<img src="${p}" alt="">` : '<span class="hnopic">🧍</span>'}<span class="htxt"><b>${esc(l.name || "Unnamed")}</b><small>Lv ${l.lv} · ${esc((JOBS[l.job] || {}).label || l.job)}</small>${isCur ? `<span class="hslot cur">● This is your current slot</span>${ld && ld.id !== latestOf(n).id ? `<span class="hslot old">older snapshot loaded</span>` : ''}` : `<button class="hslot sw" data-histuse="${l.id}" title="Use ${esc(l.name || 'this character')} on every page">⇄ Switch to this slot</button>`}</span></div>`; }).join("")}</div>`;
   const fmtD = t => new Date(t).toLocaleString("en-GB", {day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit"});
+  const loadedSn = HIST.snaps.find(x => x.id === S.curSnap);
   const rows = list.map((s, i) => {
-    const prev = list[i + 1], p = s.pic && HIST.pics[s.pic], J = JOBS[s.job];
-    const chips = HST.filter(([k]) => s.st[k] !== undefined && s.st[k] !== null).map(([k, l]) => { const d = prev && prev.st[k] !== undefined ? s.st[k] - prev.st[k] : 0;
+    const prev = list[i + 1], ref = loadedSn && loadedSn.id !== s.id ? loadedSn : null, p = s.pic && HIST.pics[s.pic], J = JOBS[s.job];
+    const chips = HST.filter(([k]) => s.st[k] !== undefined && s.st[k] !== null).map(([k, l]) => { const d = ref && ref.st[k] !== undefined && ref.st[k] !== null ? s.st[k] - ref.st[k] : 0;
       return `<span class="hchip ${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${l} <b>${s.st[k]}</b>${d ? `<i>${d > 0 ? '+' : ''}${d}</i>` : ''}</span>`; }).join("");
     const gk = Object.keys(s.gear || {}), changed = prev ? gk.filter(k => !prev.gear[k] || prev.gear[k].name !== s.gear[k].name || JSON.stringify(prev.gear[k].st) !== JSON.stringify(s.gear[k].st)) : [];
-    const lvD = prev ? s.lv - prev.lv : 0;
+    const lvD = ref ? s.lv - ref.lv : 0;
     const open = S.histOpen === s.id;
     const gearList = gk.length ? SLOTS.filter(([k]) => s.gear[k]).map(([k, lab]) => { const g = s.gear[k];
       return `<div class="hgear ${changed.includes(k) ? 'new' : ''}"><span class="lbl">${esc(lab)}</span><b>${esc(g.name || "—")}</b><span class="note">${esc(statLine(g.st) || "")}</span>${changed.includes(k) ? '<span class="hnew">new</span>' : ''}</div>`; }).join("") : '<div class="note">No gear in this snapshot.</div>';
@@ -4677,7 +4692,7 @@ function renderKillGoals(){
     <div class="note" style="margin-top:8px">Extra stats on top of your current gear (one stat on its own). "Every time" uses your lowest damage roll, so the kill is guaranteed${magic ? '' : ' when you hit'}.</div>`;
 }
 document.addEventListener("change", ev => { if (ev.target.id === "killMob"){ S.selectedId = ev.target.value; renderAll(); } });
-window.__mf = {histSnapshot, renderHistory, findCharInfo, charInfoPic, readCharInfo, mergeStat, tessStat, tessStart, tessTip, tessText, TESS, scanEquipWin, findEquipWin, LIVE, IMPW, trimTip, fitPenalty, IMGS, loadIconFeat, nameFromIcon, itemIconIdF: itemIconId, tipBest: typeof tipBest === "function" ? tipBest : null, gearFromTip: typeof gearFromTip === "function" ? gearFromTip : null, setJob, renderAll, JOBS, applyStatValues, itemIconId, iconFeat, featDist, findTooltip, readTipCanvas, computeSets, getS:()=>S, ITEMS, SCROLLS, gearModel, valueWith, evalLoadout};
+window.__mf = {histSnapshot, renderHistory, findCharInfo, charInfoPic, readCharInfo, mergeStat, tessStat, tessStart, tessTip, tessText, TESS, scanEquipWin, findEquipWin, LIVE, IMPW, trimTip, fitPenalty, IMGS, loadIconFeat, nameFromIcon, itemIconIdF: itemIconId, tipBest: typeof tipBest === "function" ? tipBest : null, gearFromTip: typeof gearFromTip === "function" ? gearFromTip : null, setJob, renderAll, JOBS, applyStatValues, itemIconId, iconFeat, featDist, findTooltip, readTipCanvas, computeSets, getS:()=>S, syncStatsToGear, gearSums, ITEMS, SCROLLS, gearModel, valueWith, evalLoadout};
 
 /* slow hover tooltips: [data-tip] shows after a short hover, fades out when you leave */
 (() => {
@@ -5251,6 +5266,7 @@ function renderPage(){
 }
 function renderAll(){
   if (!S.gear) S.gear = {}; if (!S.gearFilter) S.gearFilter = "all";
+  try { syncStatsToGear(); } catch(e){ console.warn(e); }
   // the stat window decides the class: a job from another class is switched back
   { const sc = statClass(); if (sc && S.char.cls !== sc) setJob(defaultJobFor(sc)); }
   normSkill();
@@ -5258,8 +5274,9 @@ function renderAll(){
   renderHeaderGear();
   $("btnImport").classList.toggle("glow", !S.charImported);
   { const b = $("btnImport"), done = !!S.charImported; b.classList.toggle("resetbtn", done); b.classList.toggle("primary", !done);
-    b.innerHTML = done ? '↺ <span class="lbltxt">Reset all data</span>' : '📷 <span class="lbltxt">Import stat window</span>';
-    if (done) b.dataset.tip = '<b style="color:#ff6b6b">Reset all data</b><br>Clears your character, gear and choices so you can start over.'; else delete b.dataset.tip; }
+    b.innerHTML = done ? '↺ <span class="lbltxt">Reset data</span>' : '📷 <span class="lbltxt">Import stat window</span>';
+    if (done) b.dataset.tip = '<b style="color:#ff6b6b">Reset data</b><br>Clears your character, gear and choices so you can start over.'; else delete b.dataset.tip;
+    $("btnNewScan").hidden = !done; }
   $("welcome").classList.toggle("on", !S.charImported && !S.charTemplate && !WELCOME_PEEK && !(typeof tourAt !== "undefined" && tourAt >= 0));
   if ($("tourOn")) $("tourOn").checked = S.tour === "on";
   RR = rawRange();
@@ -5370,6 +5387,7 @@ $("btnApplyEst").onclick = () => { S.baseAcc = classAcc(S.bClass, S.level, S.bPr
   $("blTip").dataset.tip = `<b>Hidden suggestions</b><ul><li>Monsters you removed with the ✕ (clicked twice) in "Best EXP per hit".</li><li>They still show in the monster list — only the top 5 suggestions skip them.</li><li>Click a name here to bring it back into the suggestions.</li></ul>`; }
 $("btnResetAll").addEventListener("click", ev => { ev.stopImmediatePropagation(); $("setModal").classList.remove("open"); $("resetModal").classList.add("open"); }, true);
 function resetEverything(){ window.__resetting = true; try { history.scrollRestoration = "manual"; } catch(e){} window.scrollTo(0, 0); S.gear = {}; try { localStorage.removeItem("msacc-gear-img-v1"); } catch(e){} const keep = {pinned:S.pinned, overrides:S.overrides, customMobs:S.customMobs, theme:S.theme}; try { localStorage.setItem(KEY, JSON.stringify(keep)); } catch(e){} location.hash = ""; location.reload(); }   // start clean: every part sets up its own defaults again
+$("btnNewScan").onclick = () => $("resetNew").onclick();
 $("resetNew").onclick = () => { $("resetModal").classList.remove("open"); IMPW.only = null; IMPW.step = "stat"; IMPW.live = false; IMPW.slots = {}; $("impModal").classList.add("open"); try { renderLive(); } catch(e){} };
 $("resetAll").onclick = () => { histClear(); resetEverything(); };
 $("btnResetAll").onclick = () => { $("btnResetAll").classList.remove("sure"); $("btnResetAll").textContent = "Reset everything"; resetEverything(); };
@@ -5379,7 +5397,7 @@ const TOUR = [
   {sel:"#charbar", t:"Your character", x:"This is the character you just imported. Everything below is calculated from it.<ul><li>Level, job, accuracy and skill</li><li>Pick another skill or skill level to compare</li><li><b>More stats &amp; buffs</b>: add potions and buffs</li></ul>"},
   {sel:"#summary", t:"At a glance", x:"The quick answers for your character:<ul><li>How many monsters you hit 100%</li><li>Your next accuracy goal</li><li>The best EXP per hit (click to see the top 5)</li><li>The strongest monster that's weak to your element</li></ul>"},
   {sel:"#layoutMain", t:"Monsters", x:"Every MSCW monster with:<ul><li>Your hit rate and the ACC you still need</li><li>How many hits it takes to kill</li><li>Click one for its details, elements and where to find it</li><li>The 1-, 2-, 3-hit panel shows what you need to kill it faster</li></ul>"},
-  {sel:"#navGear", t:"Gear & Upgrades", x:"Your scanned equipment lives here.<ul><li>The best possible set for your level and build</li><li>The upgrades that add the most damage, with the scrolls you choose</li><li>Starting over? Use the red <b>Reset all data</b> button</li></ul>"}
+  {sel:"#navGear", t:"Gear & Upgrades", x:"Your scanned equipment lives here.<ul><li>The best possible set for your level and build</li><li>The upgrades that add the most damage, with the scrolls you choose</li><li>Starting over? Use the red <b>Reset data</b> button</li></ul>"}
 ];
 let tourAt = -1;
 function tourShow(i){
@@ -5601,6 +5619,32 @@ function applyStatValues(v, job){
   S.level = sw.level; S.baseAcc = sw.acc; S.statWin = sw;
   S.bPrimary = c.cls === "magician" ? (c.int || S.bPrimary) : (c.dex || S.bPrimary); S.bLuk = c.luk || S.bLuk;
   S.charImported = Date.now();
+  // remember what the stat window said, so later gear changes can move the totals (gear sits in the "+N" of each stat)
+  const G = gearSums(), known = Object.keys(S.gear || {}).length > 0, base = {};
+  MAINST.forEach(k => { base[k] = v[k + "Base"] !== undefined ? v[k + "Base"] : known && v[k] !== undefined ? v[k] - G[k] : null; });
+  S.statRef = {t: S.charImported, base, gear: known ? G : null};
+}
+/* ---------- keep the stats in step with the gear ----------
+   The stat window is read first, the gear after (or later): when the items differ from what the stat window
+   counted, the totals are moved so that  total = base + your items, and M.ATK / ACC follow. */
+var MAINST = ["str","dex","int","luk"];
+function gearSums(){ const o = {str:0, dex:0, int:0, luk:0, matk:0, acc:0}; for (const g of Object.values(S.gear || {})) if (g && g.st) for (const k in o) o[k] += +g.st[k] || 0; return o; }
+function syncStatsToGear(){
+  const Rf = S.statRef, c = S.char; if (!Rf || !S.charImported || !Object.keys(S.gear || {}).length) return;
+  const G = gearSums();
+  if (!Rf.gear){ if (!(S.gearAt > Rf.t)) return; Rf.gear = Object.assign({}, G, {matk: G.matk, acc: G.acc}); Rf.first = true; }
+  const d = {}; let any = false; for (const k in G){ d[k] = G[k] - (Rf.gear[k] || 0); if (d[k]) any = true; }
+  const before = {str:c.str, dex:c.dex, int:c.int, luk:c.luk, magic:c.magic, acc:S.baseAcc}, first = Rf.first; Rf.first = false;
+  const prim = () => c.cls === "magician" ? c.int : c.dex, accOld = CLASSES[c.cls] ? classAcc(c.cls, S.level, prim() || 0, c.luk || 0) : 0;
+  if (!any && !first) return;   // nothing new on the gear side: leave hand-made changes alone
+  MAINST.forEach(k => { if (Rf.base[k] != null){ const want = Rf.base[k] + G[k]; if (Number.isFinite(want) && want !== c[k]) c[k] = want; } else if (d[k]) c[k] = (c[k] || 0) + d[k]; });
+  if (d.matk) c.magic = Math.max(0, (c.magic || 0) + d.matk);
+  const accNew = CLASSES[c.cls] ? classAcc(c.cls, S.level, prim() || 0, c.luk || 0) : 0;
+  S.baseAcc = Math.max(0, (S.baseAcc || 0) + d.acc + (accNew - accOld));
+  Rf.gear = G;
+  const ch = [["str","STR"],["dex","DEX"],["int","INT"],["luk","LUK"],["magic","M.ATK"]].filter(([k]) => before[k] !== c[k]).map(([k, l]) => `${l} ${before[k]} → ${c[k]}`);
+  if (before.acc !== S.baseAcc) ch.push(`ACC ${before.acc} → ${S.baseAcc}`);
+  if (ch.length){ save(); try { toast(`${first ? "Stats checked against your items" : "Your gear changed"}: ${ch.join(" · ")}`); } catch(e){} }
 }
 function applyStat(res){ applyStatValues(res.values, detectJob(res.job, res.values).job); }
 function applyImpFields(){
