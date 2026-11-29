@@ -688,6 +688,11 @@ body.mdrawer #pageCalc .rcol{transform:none;opacity:1;pointer-events:auto}
 #mobTable th,#tbody td:not(.mcell){text-align:left}
 .mtool .resetf:not(.dirty){color:var(--muted);border-color:var(--line2);background:var(--panel2)}
 .fpanel #btnExclude{display:none!important}
+
+.mtool #inSearch{padding-right:46px}
+.sclear{position:absolute;right:7px;top:50%;transform:translateY(-50%) scale(.6);width:30px;height:30px;border-radius:50%;border:1px solid color-mix(in srgb,var(--bad) 55%,var(--line2));background:color-mix(in srgb,var(--bad) 18%,var(--panel2));color:#fca5a5;font-size:14px;font-weight:800;line-height:1;cursor:pointer;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
+.msearch.has .sclear{opacity:1;pointer-events:auto;transform:translateY(-50%) scale(1)}
+.sclear:hover{background:var(--bad);color:#fff}
 </style>
 </head>
 <body>
@@ -782,7 +787,7 @@ body.mdrawer #pageCalc .rcol{transform:none;opacity:1;pointer-events:auto}
   <section class="layout" id="layoutMain">
     <div class="panel list">
       <div class="toolbar mtool">
-        <div class="msearch"><input class="txt" id="inSearch" placeholder="Search monster…" autocomplete="off"></div>
+        <div class="msearch"><input class="txt" id="inSearch" placeholder="Search monster…" autocomplete="off"><button type="button" class="sclear" id="btnSearchClear" title="Clear search (Esc)" aria-label="Clear search">✕</button></div>
         <div class="fwrap"><button class="btn fbtn" id="btnFilters" type="button" title="Filters and columns">⚙ <span>Filters</span><b id="fCount"></b></button>
           <div class="fpanel" id="fPanel">
             <div class="fsec"><h4>Filter</h4>
@@ -4704,6 +4709,7 @@ function renderSummary(){
 
 /* ---------- render: list ---------- */
 function renderList(){
+  { const sb = document.querySelector(".msearch"); if (sb) sb.classList.toggle("has", !!S.search); }
   { const on = mobCols().map(c => c[0]); $("colChips").innerHTML = MCOLS.map(([k, l]) => `<button type="button" class="colchip ${on.includes(k) ? 'on' : ''}" data-mcol="${k}">${on.includes(k) ? '✓' : '+'} ${l}</button>`).join("");
     const n = (S.region !== "all") + (S.status !== "all") + (S.elFilter && S.elFilter !== "all") + ((S.exclude || []).length ? 1 : 0);
     $("fCount").textContent = n ? n : ""; $("btnFilters").classList.toggle("on", n > 0); $("btnResetFilters").classList.toggle("dirty", n > 0 || !!S.search); }
@@ -5048,6 +5054,9 @@ $("fRegion").onchange = e => { S.region = e.target.value;
 $("fStatus").onchange = e => { S.status = e.target.value; renderAll(); };
 $("fElement").onchange = e => { S.elFilter = e.target.value; renderAll(); };
 $("inSearch").addEventListener("input", e => { S.search = e.target.value; renderAll(); });
+const clearSearch = () => { S.search = ""; $("inSearch").value = ""; renderAll(); $("inSearch").focus(); };
+$("btnSearchClear").onclick = clearSearch;
+$("inSearch").addEventListener("keydown", e => { if (e.key === "Escape" && $("inSearch").value){ e.stopPropagation(); clearSearch(); } });
 ["inWeakMul","inStrongMul"].forEach((id, i) => $(id).addEventListener("input", e => { const v = parseFloat(e.target.value); if (Number.isFinite(v) && v >= 0){ S[i ? "strongMul" : "weakMul"] = v; renderAll(); } }));
 $("btnSettings").onclick = () => { renderBlacklist(); $("setModal").classList.add("open"); };
 $("btnTheme").onclick = () => { S.theme = S.theme === "light" ? "dark" : "light"; renderAll(); };
