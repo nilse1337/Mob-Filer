@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MS Classic Accuracy Simulator — Fire &amp; Ice Edition</title>
+<title>MS Classic Damage Simulator</title>
 <style>
 :root{
   --bg:#0c0f15;--panel:#131824;--panel2:#1a2030;--line:#252d3e;--line2:#323c52;
@@ -916,12 +916,13 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 .btn.morebtn:hover{background:color-mix(in srgb,var(--accent) 10%,var(--panel2));color:var(--text);border-color:var(--line2);border-top-color:var(--accent)}
 .ttstat.kotwo b{color:#fcd34d}
 .ftoggle{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin:0 0 10px;cursor:pointer;padding:8px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}.ftoggle input{accent-color:var(--accent);width:16px;height:16px}
+.logo svg{display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo">ACC</div>
-  <div class="title"><b>MS Classic Accuracy Simulator</b><span>MSCW</span></div>
+  <div class="logo" title="MS Classic Damage Simulator"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 1.8l1.9 4.6 4.9-1.5-2 4.7 4.6 2.2-4.6 2.2 2 4.7-4.9-1.5L12 22.2l-1.9-4.6-4.9 1.5 2-4.7L2.6 12.2l4.6-2.2-2-4.7 4.9 1.5z" fill="rgba(255,255,255,.34)"/><path d="M21 3v3.6l-9.6 9.6-3.6-3.6L17.4 3z" fill="#fff"/><path d="M5.6 12.2l6.2 6.2-1.3 1.3-6.2-6.2z" fill="#fff"/><path d="M8.1 16.2l-3.6 3.6a1.2 1.2 0 0 1-1.7-1.7l3.6-3.6z" fill="#fff"/></svg></div>
+  <div class="title"><b>MS Classic Damage Simulator</b><span>MSCW</span></div>
   <nav class="nav"><a href="#calc" id="navCalc">🎯 Monsters</a><a href="#gear" id="navGear">🛡 Gear &amp; Upgrades</a><a href="#history" id="navHist">📜 Character history</a></nav>
   <div class="hgear" id="hdrGear" style="display:none"><span class="lbl">Monsters page uses</span><div class="seg" id="viewSwitch"></div><div class="seg" id="genderSwitch" title="Male or female clothes in the suggested set"></div></div>
   <div class="hbtns">
