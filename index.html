@@ -862,6 +862,25 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 #summary .tile .tbtxt .v{font-size:23px;line-height:1.15}
 #summary .tile .tbtxt .s{font-size:14px;margin-top:4px;line-height:1.35}
 #summary .tile .tbody{padding-bottom:34px}
+/* At a glance v7: lower tiles, bigger pictures */
+#summary .tile{padding-top:12px;padding-bottom:12px}
+#summary .tile .tbody{min-height:0;padding:2px 0 0;gap:14px}
+#summary .tile .tbpic,#summary .tile .tbpic .mobpic{width:104px;height:104px}
+#summary .tile .tbpic img{width:100px;height:100px}
+#summary .tile .tbtxt{align-self:center;padding-bottom:26px}
+#summary .tile:has(.tbody) .tf{bottom:12px}
+#summary .tile.t-hit .thchart{margin-top:8px}
+#summary .tile.t-hit .thsvg{min-height:30px}
+#summary .tile.t-hit .tf{margin-top:8px}
+#summary .tile.t-hit{position:relative}
+#summary .tile.t-hit .tf{position:absolute;right:14px;bottom:12px;margin:0}
+#summary .tile.t-hit .thchart{margin-right:118px;width:auto!important;flex:1 1 auto;min-height:34px}
+#summary .tile.t-hit .thchart > *{width:100%}
+#summary .tile .tbtxt{align-self:flex-start;padding-top:6px;padding-bottom:38px}
+#summary .tile .tbpic,#summary .tile .tbpic .mobpic{width:96px;height:96px}
+#summary .tile .tbpic img{width:92px;height:92px}
+#summary .tile .tbpic{align-self:center}
+#tbody .wkchip.ec-neutral{background:rgba(148,163,184,.14);color:#cbd5e1}
 </style>
 </head>
 <body>
@@ -4677,6 +4696,7 @@ function elIcons(m, all, words){
   const mine = myElements(), w = k => k === "fire" ? m.fire === 1 : k === "ice" ? m.ice === 1 : m.el && m.el[k] === 1;
   const I = {fire:["🔥","fire"], ice:["❄","ice"], lightning:["⚡","lightning"], holy:["✨","holy"], poison:["☠","poison"]};
   // all = every weakness (monster list); otherwise only the elements your class can use. Usable ones are bright, the rest dimmed.
+  if (words && !Object.keys(I).some(k => w(k))) return `<span class="wkchip ec-neutral" title="No elemental weakness: every element does normal damage">○ Neutral</span>`;
   if (words) return Object.keys(I).filter(k => w(k)).map(k => `<span class="wkchip ec-${k}" title="Weak to ${I[k][1]}: ×1.25 damage${mine.has(k) ? ' — you can use ' + I[k][1] : ''}">${I[k][0]} ${I[k][1][0].toUpperCase() + I[k][1].slice(1)} weakness</span>`).join("");
   return Object.keys(I).filter(k => w(k) && (all || mine.has(k))).map(k => `<span class="el ${mine.has(k) ? '' : 'dim'}" title="Weak to ${I[k][1]}${mine.has(k) ? ' — you can use ' + I[k][1] : ''}">${I[k][0]}</span>`).join("");
 }
