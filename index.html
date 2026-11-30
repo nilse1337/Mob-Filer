@@ -1071,7 +1071,6 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
       <div class="cb-who"><input id="inName" class="cb-name" placeholder="Your character name" maxlength="16" autocomplete="off" spellcheck="false" title="Your character's name in MapleStory — click to change"><span class="cb-sub" id="cbSub"></span><span class="note" id="accNote"></span></div>
       <div class="cb-actions">
         <span id="saveSlotBox"></span>
-        <button class="btn small updbtn" data-update="gear" title="Scan your equipment again from MapleStory">🛡 Update gear</button>
         <button class="btn small morebtn" id="btnMore">⚙ More stats &amp; buffs ▾</button>
       </div>
     </div>
@@ -5735,7 +5734,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796082850";
+const BUILD_VER = "1796082989";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
