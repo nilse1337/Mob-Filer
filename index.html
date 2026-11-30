@@ -3915,13 +3915,13 @@ function histDirty(){
   const ld = HIST.snaps.find(x => x.id === S.curSnap && charKey(x.name) === k) || [...HIST.snaps].reverse().find(x => charKey(x.name) === k);
   return ld && snapSig(ld) === snapSig(now) ? null : "changed";
 }
-function histSnapshot(why){
+function histSnapshot(why, force){
   if (!hasChar()) return null;
   const snap = snapNow(why);
   // nothing changed since the last snapshot of this character: just move its time
   const prev = [...HIST.snaps].reverse().find(s => charKey(s.name) === charKey(snap.name));
   const sig = snapSig;
-  if (prev && sig(prev) === sig(snap)){ prev.t = snap.t; histSave(); S.curSlot = charKey(snap.name); S.curSnap = prev.id; return prev; }
+  if (!force && prev && sig(prev) === sig(snap)){ prev.t = snap.t; histSave(); S.curSlot = charKey(snap.name); S.curSnap = prev.id; return prev; }
   HIST.snaps.push(snap); if (HIST.snaps.length > 200) HIST.snaps.shift(); histSave(); S.curSlot = charKey(snap.name); S.curSnap = snap.id; return snap;
 }
 /* make a saved character (snapshot) the one every page uses */
@@ -3987,7 +3987,7 @@ document.addEventListener("click", ev => {
   const hc = ev.target.closest("[data-histchar]"); if (hc){ S.histChar = hc.dataset.histchar; S.histOpen = null; save(); renderHistory(); return; }
   const ho = ev.target.closest("[data-histopen]"); if (ho){ S.histOpen = S.histOpen === ho.dataset.histopen ? null : ho.dataset.histopen; save(); renderHistory(); return; }
   const hu = ev.target.closest("[data-histuse]"); if (hu){ histUse(hu.dataset.histuse); return; }
-  const hs = ev.target.closest("[data-histsave]"); if (hs){ const sn = histSnapshot("Saved by hand"); if (sn) S.histChar = charKey(sn.name); save(); renderHistory(); return; }
+  const hs = ev.target.closest("[data-histsave]"); if (hs){ const sn = histSnapshot("Saved by hand", true); if (sn) S.histChar = charKey(sn.name); save(); renderHistory(); return; }
   const hd = ev.target.closest("[data-histdel]"); if (hd){ HIST.snaps = HIST.snaps.filter(s => s.id !== hd.dataset.histdel); histSave(); renderHistory(); return; }
 });
 
@@ -5636,7 +5636,7 @@ function renderSaveSlot(){
   const hb = $("histSaveBar"); if (hb) hb.innerHTML = !hasChar() || !HIST.snaps.length ? '' : `<button class="btn savechar hsbig" data-savechar="1">💾 Save current character to history</button><div class="note">${st === 'new' ? `${esc(S.charName || 'This character')} has no slot in your history yet.` : st ? `${esc(S.charName || 'Your character')} changed since it was last saved.` : `Everything of ${esc(S.charName || 'your character')} is saved.`}</div>`;
   box.innerHTML = st ? `<button class="btn small savechar" data-savechar="1" title="${st === 'new' ? 'This character has no slot in your history yet' : 'Your character changed since it was last saved'}">💾 ${st === 'new' ? 'Save new character' : 'Save current character'}</button>` : '';
 }
-document.addEventListener("click", ev => { if (ev.target.closest("[data-newscan]")){ $("btnNewScan").click(); return; } if (!ev.target.closest("[data-savechar]")) return; const sn = histSnapshot("Saved by hand"); if (sn){ S.histChar = charKey(sn.name); save(); toast(`💾 Saved ${sn.name || 'your character'} · Lv ${sn.lv}`); } renderSaveSlot(); try { renderHistory(); } catch(e){} });
+document.addEventListener("click", ev => { if (ev.target.closest("[data-newscan]")){ $("btnNewScan").click(); return; } if (!ev.target.closest("[data-savechar]")) return; const sn = histSnapshot("Saved by hand", true); if (sn){ S.histChar = charKey(sn.name); save(); toast(`💾 Saved ${sn.name || 'your character'} · Lv ${sn.lv}`); } renderSaveSlot(); try { renderHistory(); } catch(e){} });
 /* click the monster picture in the details to see it big */
 document.addEventListener("click", ev => {
   const z = ev.target.closest("[data-zoompic]");
