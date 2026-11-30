@@ -2912,6 +2912,7 @@ function valueWith(d, model, mob){
   S.char = Object.assign({}, save, {critRate: save.critRate + (d.critRate || 0), critDmg: save.critDmg + (d.critDamage || 0)});
   const out = damageVs(mob, Object.assign({}, RR, r), hit);
   S.char = save;
+  out.acc = acc;
   return out;
 }
 const diff = (a, b) => { const o = {}; GSTATS.forEach(([k]) => { const v = (a[k] || 0) - (b[k] || 0); if (v) o[k] = v; }); return o; };
@@ -4320,6 +4321,14 @@ function evalLoadout(load, model, mob, base){
     d2 = Object.assign({}, d); delete d2.watk;
   }
   const v = valueWith(d2, mdl, mob);
+  // you (almost) can't hit the monster: damage alone would show nothing, so value = damage per hit × (hit chance + 5%).
+  // Accuracy then counts heavily (it's what lets you hit at all) and damage still counts.
+  if (base.hitP != null && base.hitP < 0.05 && RR.sk.type !== "magic"){
+    // the share of your missing ACC this closes counts first (to 1% hit at least), damage per hit only adds a little
+    const goal = Math.max(mob.accMin || 0, (base.acc || 0) + 1), gap = Math.max(1, goal - (base.acc || 0));
+    const accPart = Math.min(1.5, Math.max(0, ((v.acc || 0) - (base.acc || 0)) / gap));
+    const dmgPart = base.avgHit > 0 ? v.avgHit / base.avgHit - 1 : 0;
+    return {d, wsub, v, pct: accPart + (v.hitP - base.hitP) * 5 + dmgPart * 0.15, ko: v.ko, accFocus:true}; }
   return {d, wsub, v, pct: base.perCast > 0 ? v.perCast/base.perCast - 1 : 0, ko: v.ko};
 }
 
@@ -4877,7 +4886,7 @@ function renderSets0(){
   $("colSetHead").innerHTML = colHead("Best possible set", "best item per slot for your level and build, all slots free, with the scrolls you pick", R.withScrolls.pct, R.withScrolls.ko, R.base.ko, "set");
   const ug = S.usefulGrade === undefined ? 60 : S.usefulGrade;
   const segs = (attr, opts, cur, tipf) => `<div class="seg">${opts.map(([v, l]) => `<button data-${attr}="${v}" class="${cur === v ? 'on' : ''}"${tipf ? ` data-tip="${esc(tipf(v))}"` : ''}>${l}</button>`).join("")}</div>`;
-  $("colScrHead").innerHTML = `<div class="colhead uhead"><div><h3>Most useful upgrades</h3><div class="note">${S.gearView === "set" ? '<b style="color:var(--accent)">on top of the Best possible set</b> · ' : ''}vs <b>${esc(R.mob.name)}</b>${R.base.hitP != null && R.base.hitP < 0.999 ? ` · you hit it ${(R.base.hitP*100).toFixed(0)}%, so ACC counts too` : ''} <button type="button" class="pickmob" data-pickmob="1" title="Pick another monster for these upgrades">🎯 Select a different monster</button></div>
+  $("colScrHead").innerHTML = `<div class="colhead uhead"><div><h3>Most useful upgrades</h3><div class="note">${S.gearView === "set" ? '<b style="color:var(--accent)">on top of the Best possible set</b> · ' : ''}vs <b>${esc(R.mob.name)}</b>${R.base.hitP != null && R.base.hitP < 0.05 ? ` · <b style="color:var(--bad)">you can't hit it yet (${(R.base.hitP*100).toFixed(R.base.hitP > 0 ? 1 : 0)}%)</b> — ACC comes first: the % is the share of the ${Math.max(1, Math.round((R.mob.accMin || 0) - (R.base.acc || 0)))} ACC you're missing that an upgrade covers` : R.base.hitP != null && R.base.hitP < 0.999 ? ` · you hit it ${(R.base.hitP*100).toFixed(0)}%, so ACC counts too` : ''} <button type="button" class="pickmob" data-pickmob="1" title="Pick another monster for these upgrades">🎯 Select a different monster</button></div>
     <div class="utool">
       <div class="uopt"><span class="ulbl">Goal</span>${segs("ugoal", GOALS.map(([k, l]) => [k, goalLabel(k, l)]), S.usefulGoal || 'damage', goalTip)}</div>
       <div class="uopt"><span class="ulbl">Scrolls</span>${segs("ugrade", [[0,"None"],[100,"100%"],[60,"60%"],[10,"10%"]], ug, g => g ? `Count ${g}% scrolls, as if every one works` : 'Leave scrolls out')}</div>
@@ -5577,7 +5586,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796080042";
+const BUILD_VER = "1796080590";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
