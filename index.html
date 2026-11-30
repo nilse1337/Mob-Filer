@@ -966,6 +966,8 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 .sf-legal{margin-top:10px;font-size:11.5px;line-height:1.5;opacity:.8}
 .huse{display:flex;justify-content:flex-end}.huse .hslot{margin:0}.huse .hloaded{margin:0;padding:4px 9px;font-size:11px}
 .hwhen b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hview{display:flex;justify-content:flex-end;margin:-6px 0 10px}.hview .seg button{padding:5px 12px;font-size:12.5px}
+.hlist.flat{gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}.hlist.flat .hrow{border:0;border-radius:0;border-bottom:1px solid var(--line);background:transparent}.hlist.flat .hrow:last-child{border-bottom:0}
 </style>
 </head>
 <body>
@@ -3840,9 +3842,9 @@ function randomTemplate(){
   const G = BUILDS[grp], bk = R(G.list).k;
   // base stats: 25 AP at level 1 + 5 per level, the job's minimum first
   const total = 25 + 5 * (lv - 1), need = secReq(lv);
-  const min = {warrior:{str:35}, magician:{int:20}, bowman:{dex:25}, thief:{dex:25}}[cls];
+  const min = {warrior:{str:35}, magician:{int:20}, bowman:{dex:25}, thief:{dex:bk === "none" ? DEX_FLOOR : 25}}[cls];
   const base = {str:4, dex:4, int:4, luk:4};
-  let sec = bk === "std" ? need + ri(0, 6) : bk === "low" ? Math.round(need * 0.55) : bk === "str" ? 25 : 4;
+  let sec = bk === "std" ? need + ri(0, 6) : bk === "low" ? Math.round(need * 0.55) : bk === "str" ? 25 : grp === "assassin" || grp === "bandit" ? DEX_FLOOR : 4;
   base[G.stat] = Math.max(sec, min[G.stat] || 4);
   if (bk === "str") base.str = Math.min(lv + ri(0, 20), Math.floor(total * 0.35));   // STR bandit: STR for STR daggers
   base[G.main] = total - Object.keys(base).filter(k => k !== G.main).reduce((a, k) => a + base[k], 0);
@@ -3952,8 +3954,14 @@ function renderHistory(){
   const box = $("histBody"); if (!box) return;
   const names = [...new Set(HIST.snaps.map(s => charKey(s.name)))];
   if (!HIST.snaps.length){ box.innerHTML = `<div class="hempty"><div style="font-size:34px">📜</div><b>No history yet</b><div class="note">Every time you import or update your stats or gear, a snapshot is saved here — with the date, your stats, your gear and a picture of your character.</div>${hasChar() ? `<button class="btn savechar hsbig" data-histsave="1" style="margin-top:12px">💾 Save current character to history</button>` : `<button class="btn primary" data-newscan="1" style="margin-top:12px">📷 Make a new scan</button>`}</div>`; return; }
-  // one flat list: every saved character / snapshot is a row, newest first — switch with one click
-  const list = [...HIST.snaps].sort((a, b) => b.t - a.t || HIST.snaps.indexOf(b) - HIST.snaps.indexOf(a));
+  const flat = S.histView === "list";   // "list" = one list of every row · default = a slot per character
+  const all = [...HIST.snaps].sort((a, b) => b.t - a.t || HIST.snaps.indexOf(b) - HIST.snaps.indexOf(a));
+  if (!S.histChar || !names.includes(S.histChar)) S.histChar = names.includes(curKey()) ? curKey() : names[names.length - 1];
+  const latestOf = n => all.find(s => charKey(s.name) === n);
+  const viewSw = `<div class="hview"><div class="seg">${[["slots","👤 Per character"],["list","☰ One list"]].map(([k, l]) => `<button data-histview="${k}" class="${(flat ? 'list' : 'slots') === k ? 'on' : ''}">${l}</button>`).join("")}</div></div>`;
+  const tabs = flat ? '' : `<div class="htabs">${names.map(n => { const isCur = n === curKey(), ld = isCur && HIST.snaps.find(x => x.id === S.curSnap && charKey(x.name) === n), l = ld || latestOf(n), p = l.pic && HIST.pics[l.pic];
+    return `<div class="htab ${n === S.histChar ? 'on' : ''} ${isCur ? 'cur' : ''}" data-histchar="${esc(n)}" role="button" tabindex="0">${p ? `<img src="${p}" alt="">` : '<span class="hnopic">🧍</span>'}<span class="htxt"><b>${esc(l.name || "Unnamed")}</b><small>Lv ${l.lv} · ${esc((JOBS[l.job] || {}).label || l.job)}</small>${isCur ? `<span class="hslot cur">● This is your current slot</span>` : `<button class="hslot sw" data-histuse="${l.id}" title="Use ${esc(l.name || 'this character')} on every page">⇄ Switch to this slot</button>`}</span></div>`; }).join("")}</div>`;
+  const list = flat ? all : all.filter(s => charKey(s.name) === S.histChar);
   const prevOf = s => list.slice(list.indexOf(s) + 1).find(x => charKey(x.name) === charKey(s.name));
   const fmtD = t => new Date(t).toLocaleString("en-GB", {day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit"});
   const loadedSn = HIST.snaps.find(x => x.id === S.curSnap);
@@ -3978,10 +3986,11 @@ function renderHistory(){
       </div>
       ${open ? `<div class="hdetail">${gearList}<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn small" data-histdel="${s.id}">✕ Delete this snapshot</button></div></div>` : ''}
     </div>`; }).join("");
-  box.innerHTML = `<div class="hlist">${rows}</div>`;
+  box.innerHTML = viewSw + tabs + `<div class="hlist ${flat ? 'flat' : ''}">${rows}</div>`;
 }
 document.addEventListener("click", ev => {
   const hu0 = ev.target.closest("[data-histuse]"); if (hu0){ histUse(hu0.dataset.histuse); return; }
+  const hv = ev.target.closest("[data-histview]"); if (hv){ S.histView = hv.dataset.histview; S.histOpen = null; save(); renderHistory(); return; }
   const hc = ev.target.closest("[data-histchar]"); if (hc){ S.histChar = hc.dataset.histchar; S.histOpen = null; save(); renderHistory(); return; }
   const ho = ev.target.closest("[data-histopen]"); if (ho){ S.histOpen = S.histOpen === ho.dataset.histopen ? null : ho.dataset.histopen; save(); renderHistory(); return; }
   const hu = ev.target.closest("[data-histuse]"); if (hu){ histUse(hu.dataset.histuse); return; }
@@ -4008,12 +4017,14 @@ const BUILDS = {
   assassin: {stat:"dex", main:"luk", list:[
     {k:"std", l:"Standard (DEX for gear)", d:"DEX kept around the gear requirement (≈ level − 10) for claws and thief gear; the rest in LUK."},
     {k:"low", l:"Low DEX", d:"DEX only for the gear you want; more LUK."},
-    {k:"none", l:"DEXless", d:"DEX at the 25 needed for the job: everything else in LUK. Gear with a higher DEX requirement needs DEX on other gear."}]},
+    {k:"none", l:"DEXless", d:"5 LUK every level: base DEX stays at the starting 5 (MSCW has no DEX requirement for the Thief job). DEX for claws and armour only comes from gear and scrolls."}]},
   bandit: {stat:"dex", main:"luk", list:[
     {k:"std", l:"Standard LUK", d:"DEX around the gear requirement (≈ level − 10), the rest in LUK."},
-    {k:"str", l:"STR bandit", d:"Just enough STR to equip STR-based daggers, DEX kept very low (near the 25 base), all remaining AP in LUK for maximum damage."},
-    {k:"low", l:"Low DEX", d:"DEX only for the gear you want; more LUK."}]}
+    {k:"str", l:"STR bandit", d:"Just enough STR to equip STR daggers (Cass, Sai, Serpent's Coil, Golden River), DEX kept low, all remaining AP in LUK."},
+    {k:"low", l:"Low DEX", d:"DEX only for the gear you want; more LUK."},
+    {k:"none", l:"DEXless", d:"5 LUK every level: base DEX stays at the starting 5 and STR stays low. Every DEX requirement (daggers, thief armour) has to come from gear and scrolls. Note: unlike an Assassin's Lucky Seven, a Bandit's Double Stab and Savage Blow use the normal damage formula, where DEX counts too — so DEXless usually hits a bit weaker and has less accuracy."}]}
 };
+const DEX_FLOOR = 5;   // MSCW thieves start at 5 DEX and need no DEX to job advance
 function buildGroup(){
   const c = S.char.cls; if (c === "thief") return /BANDIT/i.test(jobOf().sub || "") ? "bandit" : "assassin";
   return BUILDS[c] ? c : null;
@@ -4025,8 +4036,9 @@ function baseStats(){
 function detectBuild(){
   const gk = buildGroup(); if (!gk) return null;
   const G = BUILDS[gk], b = baseStats(), need = secReq(S.level), have = b[G.stat];
+  if (gk === "bandit" && b.dex <= DEX_FLOOR + 3 && b.str <= 12) return "none";   // DEXless bandit: DEX left at the start value, no STR either
   if (gk === "bandit" && b.str > b.dex + 10 && b.dex <= 40) return "str";
-  const floor = gk === "assassin" || gk === "bandit" ? 25 : 5;
+  const floor = gk === "assassin" ? DEX_FLOOR + 3 : 5;
   if (have <= floor && gk !== "bandit") return "none";
   return have >= need - 3 ? "std" : "low";
 }
@@ -4035,13 +4047,13 @@ function buildCard(){
   const G = BUILDS[gk], auto = detectBuild(), cur = (S.builds && S.builds[gk]) || auto;
   const B = G.list.find(x => x.k === cur) || G.list[0], b = baseStats(), need = secReq(S.level), up = G.stat.toUpperCase();
   const tip = cur === "std" ? (b[G.stat] < need ? `Put <b>${need - b[G.stat]}</b> more AP in ${up} to reach ≈ ${need} for Lv ${S.level} gear; everything else in ${G.main.toUpperCase()}.` : `${up} ${b[G.stat]} covers gear up to Lv ${b[G.stat] + 10}. Put new AP in ${G.main.toUpperCase()} and add ${up} only when you need it for the next gear (≈ 1 per level).`)
-    : cur === "none" ? `Keep ${up} at ${gk === "assassin" ? 25 : 4}; all AP in ${G.main.toUpperCase()}.`
-    : cur === "str" ? `Keep DEX at 25; raise STR only to the next STR dagger's requirement (≈ ${need} at Lv ${S.level}, you have ${b.str}); everything else in LUK.`
+    : cur === "none" ? `Keep base ${up} at ${gk === "assassin" || gk === "bandit" ? DEX_FLOOR : 4}; all AP in ${G.main.toUpperCase()}. Gear ${up}: ${(S.char[G.stat] || 0) - b[G.stat]}.`
+    : cur === "str" ? `Keep DEX low; raise STR only to the next STR dagger's requirement (≈ ${need} at Lv ${S.level}, you have ${b.str}); everything else in LUK.`
     : `Your base ${up} is ${b[G.stat]}: enough for gear up to about Lv ${b[G.stat] + 10}. All other AP in ${G.main.toUpperCase()}.`;
   return `<div class="buildcard"><div class="bhead"><b>🧭 ${esc(CLASS_LABEL[S.char.cls] || "")}${gk === "bandit" ? " · Bandit" : gk === "assassin" && S.char.cls === "thief" ? " · Assassin / claw" : ""} build</b>
       <div class="seg">${G.list.map(x => `<button data-build="${gk}:${x.k}" class="${cur===x.k?'on':''}">${x.l}${x.k === auto ? ' <small>(detected)</small>' : ''}</button>`).join("")}</div></div>
     <div class="note">${B.d}</div>
-    <div class="note">${cur === "str" ? `Suggestions use your current stats (STR ${S.char.str}, DEX ${S.char.dex}, LUK ${S.char.luk}) and only swap gear that adds damage, so LUK gear wins over DEX gear.` : cur === "std" ? `Suggestions count ${up} as ≈ ${Math.max(b[G.stat], need)} (gear level), so they can include items you reach by adding ${up}.` : cur === "none" ? `Suggestions only include items you can wear with ${up} at ${gk === "assassin" ? 25 : 4} (plus ${up} from gear).` : `Suggestions use your current ${up} (${b[G.stat]} base).`}</div>
+    <div class="note">${cur === "str" ? `Suggestions use your current stats (STR ${S.char.str}, DEX ${S.char.dex}, LUK ${S.char.luk}) and only swap gear that adds damage, so LUK gear wins over DEX gear.` : cur === "std" ? `Suggestions count ${up} as ≈ ${Math.max(b[G.stat], need)} (gear level), so they can include items you reach by adding ${up}.` : cur === "none" ? `Suggestions only include items you can wear with ${up} at ${gk === "assassin" || gk === "bandit" ? DEX_FLOOR : 4} (plus ${up} from gear).` : `Suggestions use your current ${up} (${b[G.stat]} base).`}</div>
     <div class="note">Base stats (stat window minus gear): STR ${b.str} · DEX ${b.dex} · INT ${b.int} · LUK ${b.luk}. ${tip}</div></div>`;
 }
 document.addEventListener("click", ev => {
@@ -4059,7 +4071,7 @@ function wearChar(){
   const G = BUILDS[cb.gk], k = G.stat, c = Object.assign({}, S.char), b = baseStats(), gearPart = (S.char[k] || 0) - b[k];
   if (cb.k === "std") c[k] = Math.max(b[k], secReq(S.level)) + gearPart;
   // STR bandit: your current stats (STR already raised for the daggers you use, the rest is LUK)
-  else if (cb.k === "none") c[k] = (cb.gk === "assassin" ? 25 : 4) + gearPart;
+  else if (cb.k === "none") c[k] = (cb.gk === "assassin" || cb.gk === "bandit" ? DEX_FLOOR : 4) + gearPart;
   return c;
 }
 
@@ -4069,7 +4081,7 @@ const BUILD_SHOW = {
   warrior:{std:["Black Dragon Robe","Jeweled Katar","Metal Gear"], low:["Blood Fitted Mail","Lion’s Fang"], none:["Blue Sauna Robe","Brown Bamboo Hat"]},
   bowman:{std:["Blue Lumati","Olympus"], low:["Red Lumati","Rower"], none:["Blue Sauna Robe","Brown Bamboo Hat"]},
   assassin:{std:["Purple Avenger","Steel Slain"], low:["Dark Avenger","Dark Avarice"], none:["Red Sauna Robe","Brown Bamboo Hat","Steel Guards"]},
-  bandit:{std:["Shinkita","Purple Avenger"], str:["Sai","Bazlud","Red Avenger"], low:["Korean Fan","Dark Avenger"]}
+  bandit:{std:["Shinkita","Purple Avenger"], str:["Sai","Bazlud","Red Avenger"], low:["Korean Fan","Dark Avenger"], none:["Korean Fan","Red Sauna Robe","Brown Bamboo Hat"]}
 };
 
 /* ================= THROWING AMMO() (claw users) ================= */
