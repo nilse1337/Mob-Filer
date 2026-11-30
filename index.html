@@ -971,6 +971,7 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 .updtoast{position:fixed;top:14px;right:14px;z-index:10050;display:flex;align-items:center;gap:12px;max-width:min(420px,calc(100vw - 28px));padding:12px 12px 12px 14px;border-radius:14px;background:#0f1522;border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line2));box-shadow:0 14px 40px rgba(0,0,0,.5);opacity:0;transform:translateY(-10px);transition:opacity .3s,transform .3s}
 .updtoast.on{opacity:1;transform:none}.updtoast .ui{font-size:22px}.updtoast b{display:block;font-size:13.5px}.updtoast small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 .updtoast .btn{white-space:nowrap}.updx{background:none;border:0;color:var(--muted);cursor:pointer;font-size:14px;padding:4px}.updx:hover{color:var(--text)}
+.pickmob{display:inline-flex;align-items:center;gap:5px;margin-left:8px;padding:3px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 50%,var(--line2));background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--text);font:inherit;font-size:12px;font-weight:700;cursor:pointer;vertical-align:middle}.pickmob:hover{background:color-mix(in srgb,var(--accent) 22%,transparent)}
 </style>
 </head>
 <body>
@@ -4809,7 +4810,7 @@ function renderSets0(){
   $("colSetHead").innerHTML = colHead("Best possible set", "best item per slot for your level and build, all slots free, with the scrolls you pick", R.withScrolls.pct, R.withScrolls.ko, R.base.ko, "set");
   const ug = S.usefulGrade === undefined ? 60 : S.usefulGrade;
   const segs = (attr, opts, cur, tipf) => `<div class="seg">${opts.map(([v, l]) => `<button data-${attr}="${v}" class="${cur === v ? 'on' : ''}"${tipf ? ` data-tip="${esc(tipf(v))}"` : ''}>${l}</button>`).join("")}</div>`;
-  $("colScrHead").innerHTML = `<div class="colhead uhead"><div><h3>Most useful upgrades</h3><div class="note">${S.gearView === "set" ? '<b style="color:var(--accent)">on top of the Best possible set</b> · ' : ''}vs <b>${esc(R.mob.name)}</b>${R.base.hitP != null && R.base.hitP < 0.999 ? ` · you hit it ${(R.base.hitP*100).toFixed(0)}%, so ACC counts too` : ''} · <span class="dim">change the monster in the 1-, 2-, 3-hit panel</span></div>
+  $("colScrHead").innerHTML = `<div class="colhead uhead"><div><h3>Most useful upgrades</h3><div class="note">${S.gearView === "set" ? '<b style="color:var(--accent)">on top of the Best possible set</b> · ' : ''}vs <b>${esc(R.mob.name)}</b>${R.base.hitP != null && R.base.hitP < 0.999 ? ` · you hit it ${(R.base.hitP*100).toFixed(0)}%, so ACC counts too` : ''} <button type="button" class="pickmob" data-pickmob="1" title="Go to the Monsters page and click the monster you want">🎯 Select a different monster</button></div>
     <div class="utool">
       <div class="uopt"><span class="ulbl">Goal</span>${segs("ugoal", GOALS.map(([k, l]) => [k, goalLabel(k, l)]), S.usefulGoal || 'damage', goalTip)}</div>
       <div class="uopt"><span class="ulbl">Scrolls</span>${segs("ugrade", [[0,"None"],[100,"100%"],[60,"60%"],[10,"10%"]], ug, g => g ? `Count ${g}% scrolls, as if every one works` : 'Leave scrolls out')}</div>
@@ -4931,6 +4932,14 @@ window.__mf = {histSnapshot, renderHistory, findCharInfo, charInfoPic, readCharI
   });
   document.addEventListener("scroll", hide, true);
 })();
+
+/* "Select a different monster": open the Monsters page at the list, ready to search */
+document.addEventListener("click", ev => {
+  if (!ev.target.closest("[data-pickmob]")) return;
+  location.hash = "#calc";
+  setTimeout(() => { const t = $("mobTable"), q = $("inSearch"); if (t) t.scrollIntoView({behavior:"smooth", block:"center"}); if (q) setTimeout(() => q.focus({preventScroll:true}), 400);
+    try { toast("🎯 Click a monster in the list — Gear & Upgrades will use it"); } catch(e){} }, 60);
+});
 
 
 const TIP_EXPH = `<b>EXP / Mob — how it's ranked</b><ul><li>Only the monster's <b>EXP per kill</b> counts: the most EXP first.</li><li>Ties: the one you kill in fewer hits wins.</li><li>Pick <b>EXP / Hit</b> to also weigh how fast you kill it.</li></ul>`;
@@ -5493,7 +5502,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796076257";
+const BUILD_VER = "1796076972";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
