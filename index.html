@@ -984,9 +984,9 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
   <nav class="nav"><a href="#calc" id="navCalc">🎯 Monsters</a><a href="#gear" id="navGear">🛡 Gear &amp; Upgrades</a><a href="#history" id="navHist">📜 Character history</a></nav>
   <div class="hgear" id="hdrGear" style="display:none"><span class="lbl">Monsters page uses</span><div class="seg" id="viewSwitch"></div><div class="seg" id="genderSwitch" title="Male or female clothes in the suggested set"></div></div>
   <div class="hbtns">
+    <div class="worldsel" id="worldSel" title="World select"></div>
     <button class="btn newscan" id="btnNewScan" data-tip="<b>Make a new scan</b><br>Scan your character again — or another one.<br>💾 Your current character is saved to your history first, so nothing gets lost.">📷 <span class="lbltxt">Make a new scan</span></button>
     <button class="btn resetbtn" id="btnImport">↺ <span class="lbltxt">Reset data</span></button>
-    <div class="worldsel" id="worldSel" title="World select"></div>
     <button class="btn" id="btnSettings" title="Settings">⚙ <span class="lbltxt">Settings</span></button>
     <button class="btn" id="btnTheme" title="Toggle theme">☀</button>
   </div>
@@ -5513,7 +5513,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796077602";
+const BUILD_VER = "1796077628";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
