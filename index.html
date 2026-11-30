@@ -982,6 +982,8 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 .mprow:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel2))}.mprow.on{border-color:var(--accent)}
 .mppic{width:40px;height:34px;display:grid;place-items:center}.mppic img{max-width:40px;max-height:34px}
 .mpname{font-weight:700}.mplv,.mpko{font-size:12px;color:var(--muted);white-space:nowrap}.mphit{font-size:12px;font-weight:700;white-space:nowrap}
+.ushift{margin:8px 0 6px;padding:10px 12px;border-radius:10px;border:1px solid color-mix(in srgb,#f59e0b 45%,var(--line));background:color-mix(in srgb,#f59e0b 9%,var(--panel2));font-size:12.5px;line-height:1.45;color:var(--text)}.ushift b{color:#fcd34d}
+.gauto{font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#fcd34d;border:1px solid #f59e0b88;border-radius:5px;padding:0 4px;margin-left:4px}
 </style>
 </head>
 <body>
@@ -4790,9 +4792,26 @@ const scShort = sc => `${sc.n}× ${esc(sc.sc.target)} ${esc(sc.sc.stat)} ${sc.ra
 function splitLine(x){
   return x.sc && x.raw != null && !x.rebuy && x.kind === "item" ? `<span class="usplit"><span class="tg">item ${x.raw >= 0 ? '+' : '−'}${Math.abs(x.raw*100).toFixed(1)}%</span> · <span class="to">scrolls +${((x.g - x.raw)*100).toFixed(1)}%</span></span>` : '';
 }
+/* the goal that can actually help right now: no point in damage, attack, crit or main stat when you can't hit the monster,
+   and no point in accuracy when you already hit it 100% */
+function effectiveGoal(R){
+  const want = S.usefulGoal || "damage", magic = RR.sk.type === "magic", h = R.base.hitP;
+  const lbl = k => goalLabel(k, (GOALS.find(g => g[0] === k) || [k, k])[1]);
+  if (!magic && h != null && h < 0.05 && want !== "accuracy"){
+    const miss = Math.max(1, Math.round((R.mob.accMin || 0) - (R.base.acc || 0)));
+    return {goal:"accuracy", note:`<b>${esc(lbl(want))} won't help yet:</b> you can't hit ${esc(R.mob.name)} (${(h*100).toFixed(h > 0 ? 1 : 0)}%). First you need about <b>+${miss} ACC</b> — so these are the best <b>Accuracy</b> upgrades. The % shows how much of that missing ACC each one covers.`};
+  }
+  if (!magic && want === "accuracy" && h != null && h >= 0.999)
+    return {goal:"damage", note:`<b>Accuracy won't help:</b> you already hit ${esc(R.mob.name)} 100%. These are the best <b>Damage</b> upgrades instead.`};
+  return {goal:want, note:""};
+}
 function usefulColumn(R){
-  const onSet = S.gearView === "set";
-  const L = onSet ? usefulOnSet(R) : usefulList(R), goal = S.usefulGoal || "damage";
+  const onSet = S.gearView === "set", eg = effectiveGoal(R), keep = S.usefulGoal;
+  S.usefulGoal = eg.goal; let L; try { L = onSet ? usefulOnSet(R) : usefulList(R); } finally { S.usefulGoal = keep; }
+  const goal = eg.goal, shift = eg.note ? `<div class="ushift">⚠ ${eg.note}</div>` : '';
+  return shift + usefulColumn0(R, L, goal, onSet);
+}
+function usefulColumn0(R, L, goal, onSet){
   if (!L.length && onSet) return `<div class="empty">Nothing beats the best possible set for this goal — try another goal or scroll % above.</div>`;
   if (!L.length) return `<div class="empty">${(S.usefulGrade === 0) ? "Without scrolls no item beats what you wear now. Pick a scroll % above to see what scrolling adds." : "Nothing found that adds damage right now."}</div>`;
   const max = Math.max(...L.map(x => x.g));
@@ -4886,9 +4905,9 @@ function renderSets0(){
   $("colSetHead").innerHTML = colHead("Best possible set", "best item per slot for your level and build, all slots free, with the scrolls you pick", R.withScrolls.pct, R.withScrolls.ko, R.base.ko, "set");
   const ug = S.usefulGrade === undefined ? 60 : S.usefulGrade;
   const segs = (attr, opts, cur, tipf) => `<div class="seg">${opts.map(([v, l]) => `<button data-${attr}="${v}" class="${cur === v ? 'on' : ''}"${tipf ? ` data-tip="${esc(tipf(v))}"` : ''}>${l}</button>`).join("")}</div>`;
-  $("colScrHead").innerHTML = `<div class="colhead uhead"><div><h3>Most useful upgrades</h3><div class="note">${S.gearView === "set" ? '<b style="color:var(--accent)">on top of the Best possible set</b> · ' : ''}vs <b>${esc(R.mob.name)}</b>${R.base.hitP != null && R.base.hitP < 0.05 ? ` · <b style="color:var(--bad)">you can't hit it yet (${(R.base.hitP*100).toFixed(R.base.hitP > 0 ? 1 : 0)}%)</b> — ACC comes first: the % is the share of the ${Math.max(1, Math.round((R.mob.accMin || 0) - (R.base.acc || 0)))} ACC you're missing that an upgrade covers` : R.base.hitP != null && R.base.hitP < 0.999 ? ` · you hit it ${(R.base.hitP*100).toFixed(0)}%, so ACC counts too` : ''} <button type="button" class="pickmob" data-pickmob="1" title="Pick another monster for these upgrades">🎯 Select a different monster</button></div>
+  $("colScrHead").innerHTML = `<div class="colhead uhead"><div><h3>Most useful upgrades</h3><div class="note">${S.gearView === "set" ? '<b style="color:var(--accent)">on top of the Best possible set</b> · ' : ''}vs <b>${esc(R.mob.name)}</b>${R.base.hitP != null && R.base.hitP < 0.05 ? ` · <b style="color:var(--bad)">you can't hit it yet (${(R.base.hitP*100).toFixed(R.base.hitP > 0 ? 1 : 0)}%)</b>` : R.base.hitP != null && R.base.hitP < 0.999 ? ` · you hit it ${(R.base.hitP*100).toFixed(0)}%, so ACC counts too` : ''} <button type="button" class="pickmob" data-pickmob="1" title="Pick another monster for these upgrades">🎯 Select a different monster</button></div>
     <div class="utool">
-      <div class="uopt"><span class="ulbl">Goal</span>${segs("ugoal", GOALS.map(([k, l]) => [k, goalLabel(k, l)]), S.usefulGoal || 'damage', goalTip)}</div>
+      <div class="uopt"><span class="ulbl">Goal</span>${segs("ugoal", GOALS.map(([k, l]) => [k, goalLabel(k, l) + (effectiveGoal(R).goal === k && k !== (S.usefulGoal || 'damage') ? ' <small class="gauto">auto</small>' : '')]), S.usefulGoal || 'damage', goalTip)}</div>
       <div class="uopt"><span class="ulbl">Scrolls</span>${segs("ugrade", [[0,"None"],[100,"100%"],[60,"60%"],[10,"10%"]], ug, g => g ? `Count ${g}% scrolls, as if every one works` : 'Leave scrolls out')}</div>
       <div class="uopt"><span class="ulbl">New items</span>${segs("unew", [[1,"Yes"],[0,"No"]], S.usefulNew === false ? 0 : 1)}</div>
     </div>
@@ -5586,7 +5605,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796080590";
+const BUILD_VER = "1796080820";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
