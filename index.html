@@ -507,13 +507,13 @@ html.touring,html.touring body{overflow:hidden}
 .htab.on{border-color:var(--c-char);background:color-mix(in srgb,var(--c-char) 14%,var(--panel2))}.htab img{width:34px;height:40px;object-fit:contain;image-rendering:pixelated}.htab small{display:block;color:var(--muted);font-size:11.5px}
 .hlist{display:flex;flex-direction:column;gap:8px}
 .hrow{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}.hrow.open{border-color:color-mix(in srgb,var(--c-char) 50%,var(--line))}
-.hmain{display:grid;grid-template-columns:64px 190px 150px 1fr 80px 104px 18px;gap:12px;align-items:center;padding:8px 14px 8px 8px;cursor:pointer}.hmain:hover{background:var(--panel2)}
+.hmain{display:grid;grid-template-columns:28px 64px 190px 150px 1fr 80px 104px 44px 18px;gap:12px;align-items:center;padding:8px 14px 8px 8px;cursor:pointer}.hmain:hover{background:var(--panel2)}
 .hpic{width:64px;height:72px;border-radius:10px;display:grid;place-items:center;background:radial-gradient(circle at 50% 65%,color-mix(in srgb,var(--c-char) 20%,var(--panel2)),var(--panel2));overflow:hidden;font-size:28px}.hpic img{max-width:100%;max-height:100%;image-rendering:pixelated}
 .hwhen b{display:block;font-size:14px}.hlv b{display:inline-block;font-size:14px}.hwhen small,.hlv small,.hgsum small{display:block;color:var(--muted);font-size:12px}.hlv i.up{font-style:normal;color:var(--good);font-weight:800;margin-left:6px;font-size:12px}
 .hchips{display:flex;flex-wrap:wrap;gap:5px}.hchip{font-size:12px;padding:3px 7px;border-radius:7px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}.hchip b{color:var(--text)}.hchip i{font-style:normal;margin-left:4px;font-weight:800}.hchip.up i{color:var(--good)}.hchip.down i{color:#f87171}
 .hgsum{text-align:right}.hgsum b{font-size:15px}.hgsum small.up{color:var(--good)}.hcaret{color:var(--muted)}
 .hdetail{padding:6px 14px 12px 84px;border-top:1px solid var(--line)}.hgear{display:flex;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px dashed var(--line)}.hgear .lbl{width:70px;color:var(--muted);font-size:12px}.hgear.new b{color:var(--good)}.hnew{font-size:11px;font-weight:800;color:#111;background:var(--good);border-radius:5px;padding:1px 6px}
-@media (max-width:900px){.hmain{grid-template-columns:56px 1fr 1fr auto;}.hchips{grid-column:1/-1}.hgsum,.hcaret{display:none}}
+@media (max-width:900px){.hmain{grid-template-columns:28px 56px 1fr 1fr auto auto;}.hchips{grid-column:1/-1}.hgsum,.hcaret{display:none}}
 
 /* ---- Your character: identity on top, then two labelled groups ---- */
 .cb-top{display:flex;align-items:center;gap:14px;margin:-2px 0 12px}
@@ -1010,6 +1010,14 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 .hchip.rng b{color:#fcd34d}
 .huse .hslot.sw,.htab .hslot.sw{opacity:0;transition:opacity .15s}.hrow:hover .huse .hslot.sw,.htab:hover .hslot.sw,.htab:focus-within .hslot.sw{opacity:1}
 @media (max-width:900px){.hicons,.hpanbar,.hpanels{padding-left:14px}}
+.hfav{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;font-size:18px;line-height:1;cursor:pointer;color:color-mix(in srgb,var(--text) 35%,transparent);transition:color .15s,transform .15s}.hfav:hover{color:var(--accent2);transform:scale(1.1)}.hfav.on{color:var(--accent2)}
+.hrow .hdel{justify-self:end;width:36px;height:28px;border:0;border-radius:9px;background:#0d1119;color:#f87171;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);transition:width .22s cubic-bezier(.2,.85,.25,1),background .15s,color .15s;white-space:nowrap;overflow:hidden}
+.hrow .hdel:hover{background:#151b26;color:#ff6b6b}.hrow .hdel.sure{width:86px;font-size:12px;color:#fff!important;background:#0d1119!important;box-shadow:0 0 0 1.5px #ef4444,0 2px 10px rgba(239,68,68,.3)}
+.hmain{column-gap:10px}.hdel.sure{position:relative;z-index:2}
+.savetoast{position:fixed;left:50%;bottom:18px;z-index:9990;display:flex;align-items:center;gap:12px;max-width:min(640px,calc(100vw - 24px));padding:10px 10px 10px 14px;border-radius:14px;background:#0f1522;border:1px solid color-mix(in srgb,#10b981 55%,var(--line2));box-shadow:0 14px 40px rgba(0,0,0,.5);transform:translate(-50%,140%);opacity:0;transition:transform .35s cubic-bezier(.2,.85,.25,1),opacity .3s;pointer-events:none}
+.savetoast.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}.savetoast .sti{font-size:20px}.savetoast b{display:block;font-size:13.5px}.savetoast small{display:block;color:var(--muted);font-size:12px}
+.savetoast .btn{white-space:nowrap}.stx{background:none;border:0;color:var(--muted);cursor:pointer;font-size:14px;padding:4px 6px}.stx:hover{color:var(--text)}
+#toast{z-index:9995}body:has(.savetoast.on) #toast{bottom:92px}
 </style>
 </head>
 <body>
@@ -1206,6 +1214,7 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
   <input class="txt" id="mpSearch" placeholder="Search monster…" autocomplete="off" style="width:100%;margin-bottom:10px">
   <div class="mplist" id="mpList"></div>
 </div></div>
+<div id="saveToast" class="savetoast" role="status"></div>
 <div id="toast"></div>
 <button id="toTop" class="totop" title="Back to the top" aria-label="Back to the top">▲</button>
 <div class="modal" id="lightbox"><div class="panel" style="width:auto;max-width:92vw;padding:10px;text-align:center"><img id="lightImg" alt="" style="max-width:88vw;max-height:84vh;image-rendering:auto;border-radius:6px"><div><button class="btn small" data-close="lightbox" style="margin-top:8px">Close</button></div></div></div>
@@ -4068,7 +4077,8 @@ function renderHistory(){
   const viewSw = `<div class="hview"><div class="seg" title="How much each row shows">${[["simple","Simple"],["advanced","Advanced"]].map(([k, l]) => `<button data-histdetail="${k}" class="${(adv ? 'advanced' : 'simple') === k ? 'on' : ''}">${l}</button>`).join("")}</div><div class="seg">${[["slots","👤 Per character"],["list","☰ One list"]].map(([k, l]) => `<button data-histview="${k}" class="${(flat ? 'list' : 'slots') === k ? 'on' : ''}">${l}</button>`).join("")}</div></div>`;
   const tabs = flat ? '' : `<div class="htabs">${names.map(n => { const isCur = n === curKey(), ld = isCur && HIST.snaps.find(x => x.id === S.curSnap && skey(x) === n), l = ld || latestOf(n), p = l.pic && HIST.pics[l.pic];
     return `<div class="htab ${n === S.histChar ? 'on' : ''} ${isCur ? 'cur' : ''}" data-histchar="${esc(n)}" role="button" tabindex="0">${p ? `<img src="${p}" alt="">` : '<span class="hnopic">🧍</span>'}<span class="htxt"><b>${esc(l.name || "Unnamed")}</b><small>Lv ${l.lv} · ${esc((JOBS[l.job] || {}).label || l.job)}${l.build ? ` · ${esc(l.build)}` : ''}</small>${isCur ? `<span class="hslot cur">● This is your current slot</span>` : `<button class="hslot sw" data-histuse="${l.id}" title="Use ${esc(l.name || 'this character')} on every page">⇄ Switch to this slot</button>`}</span></div>`; }).join("")}</div>`;
-  const list = flat ? all : all.filter(s => skey(s) === S.histChar);
+  const favOf = s => !!(S.histFav && S.histFav[s.id]);
+  const list = (flat ? all : all.filter(s => skey(s) === S.histChar)).slice().sort((a, b) => favOf(b) - favOf(a));   // ★ favourites on top
   const prevOf = s => list.slice(list.indexOf(s) + 1).find(x => skey(x) === skey(s));
   const fmtD = t => new Date(t).toLocaleString("en-GB", {day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit"});
   const loadedSn = HIST.snaps.find(x => x.id === S.curSnap);
@@ -4084,12 +4094,14 @@ function renderHistory(){
       return `<div class="hgear ${changed.includes(k) ? 'new' : ''}"><span class="lbl">${esc(lab)}</span><b>${esc(g.name || "—")}</b><span class="note">${esc(statLine(g.st) || "")}</span>${changed.includes(k) ? '<span class="hnew">new</span>' : ''}</div>`; }).join("") : '<div class="note">No gear in this snapshot.</div>';
     return `<div class="hrow ${open ? 'open' : ''}">
       <div class="hmain" data-histopen="${s.id}">
+        <span class="hfav ${favOf(s) ? 'on' : ''}" data-histfav="${s.id}" title="${favOf(s) ? 'Remove from favourites' : 'Favourite: keep it at the top'}">★</span>
         <div class="hpic">${p ? `<img src="${p}" alt="">` : '<span>🧍</span>'}</div>
         <div class="hwhen"><b>${esc(s.name || "Unnamed")}</b><small>${fmtD(s.t)}${s.why ? ' · ' + esc(s.why) : ''}</small></div>
         <div class="hlv"><b>Lv ${s.lv}</b>${lvD ? `<i class="${lvD > 0 ? 'up' : 'down'}">${lvD > 0 ? '+' : ''}${lvD}</i>` : ''}<small>${esc(J ? J.label : s.job)}${s.fame != null ? ` · Fame ${s.fame}` : ''}</small>${s.build ? `<span class="hbuild ${prev && prev.build && prev.build !== s.build ? 'chg' : ''}" title="${prev && prev.build && prev.build !== s.build ? esc(`Build changed: ${prev.build} → ${s.build}`) : 'Build'}">🧭 ${esc(s.build)}${prev && prev.build && prev.build !== s.build ? ' <i>changed</i>' : ''}</span>` : ''}</div>
         <div class="hchips">${rng}${chips}</div>
         <div class="hgsum"><b>${gk.length}</b> items${changed.length ? `<small class="up">${changed.length} changed</small>` : '<small>&nbsp;</small>'}</div>
-        <div class="huse">${s.id === S.curSnap ? '<span class="hloaded">● Loaded</span>' : `<button class="hslot sw" data-histuse="${s.id}" title="Use this character on every page">⇄ Use this</button>`}</div>
+        <div class="huse">${s.id === S.curSnap ? '<span class="hloaded">● Selected</span>' : `<button class="hslot sw" data-histuse="${s.id}" title="Use this character on every page">⇄ Use this</button>`}</div>
+        <button class="blbtn hdel" data-histdel2="${s.id}" title="Delete this snapshot">✕</button>
         <span class="hcaret">${open ? '▴' : '▾'}</span>
       </div>
       ${adv ? histPanels(s, ref, prev) : histIcons(s, changed)}
@@ -4102,6 +4114,10 @@ document.addEventListener("click", ev => {
   const hv = ev.target.closest("[data-histview]"); if (hv){ S.histView = hv.dataset.histview; S.histOpen = null; save(); renderHistory(); return; }
   const hd2 = ev.target.closest("[data-histdetail]"); if (hd2){ S.histDetail = hd2.dataset.histdetail; save(); renderHistory(); return; }
   const hp = ev.target.closest("[data-histpanel]"); if (hp){ const [id, k] = hp.dataset.histpanel.split(":"); S.histPanels = S.histPanels || {}; const o = S.histPanels[id] = S.histPanels[id] || {}; o[k] = !o[k]; save(); renderHistory(); return; }
+  const hf = ev.target.closest("[data-histfav]"); if (hf){ S.histFav = S.histFav || {}; if (S.histFav[hf.dataset.histfav]) delete S.histFav[hf.dataset.histfav]; else S.histFav[hf.dataset.histfav] = 1; save(); renderHistory(); return; }
+  const hx = ev.target.closest("[data-histdel2]"); if (hx){   // two clicks: ✕ → "✕ Delete?" → gone
+    if (!hx.classList.contains("sure")){ document.querySelectorAll("[data-histdel2].sure").forEach(x => { x.classList.remove("sure"); x.textContent = "✕"; }); hx.classList.add("sure"); hx.innerHTML = '<b class="blx">✕</b> Delete?'; clearTimeout(hx._t); hx._t = setTimeout(() => { hx.classList.remove("sure"); hx.textContent = "✕"; }, 3500); return; }
+    const id = hx.dataset.histdel2; HIST.snaps = HIST.snaps.filter(s => s.id !== id); if (S.histFav) delete S.histFav[id]; histSave(); save(); renderHistory(); try { renderSaveSlot(); } catch(e){} return; }
   const hc = ev.target.closest("[data-histchar]"); if (hc){ S.histChar = hc.dataset.histchar; S.histOpen = null; save(); renderHistory(); return; }
   const ho = ev.target.closest("[data-histopen]"); if (ho){ S.histOpen = S.histOpen === ho.dataset.histopen ? null : ho.dataset.histopen; save(); renderHistory(); return; }
   const hu = ev.target.closest("[data-histuse]"); if (hu){ histUse(hu.dataset.histuse); return; }
@@ -5697,7 +5713,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796082180";
+const BUILD_VER = "1796082368";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
@@ -5916,9 +5932,18 @@ document.addEventListener("click", ev => { const b = ev.target.closest("[data-sf
 document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); }));
 document.addEventListener("keydown", e => { if (e.key === "Escape"){ if (document.querySelector(".modal.open")) document.querySelectorAll(".modal.open").forEach(m => m.classList.remove("open")); else setDrawer(false); } });
 /* "Save current character" / "Save new character" appears in Your character whenever something changed */
+let SAVE_DISMISS = null;
+document.addEventListener("click", ev => { if (!ev.target.closest("[data-savedismiss]")) return; SAVE_DISMISS = $("saveToast").dataset.sig || null; $("saveToast").classList.remove("on"); });
 function renderSaveSlot(){
   const box = $("saveSlotBox"); if (!box) return; let st = null; try { st = histDirty(); } catch(e){}
-  const hb = $("histSaveBar"); if (hb) hb.innerHTML = !hasChar() || !HIST.snaps.length ? '' : `<button class="btn savechar hsbig" data-savechar="1">💾 Save current character to history</button><div class="note">${st === 'new' ? `${esc(S.charName || 'This character')} has no slot in your history yet.` : st ? `${esc(S.charName || 'Your character')} changed since it was last saved.` : `Everything of ${esc(S.charName || 'your character')} is saved.`}</div>`;
+  const hb = $("histSaveBar"); if (hb) hb.innerHTML = "";
+  // something changed: a toast at the bottom that stays until you save or close it (closing hides it until the next change)
+  let sig = ""; try { sig = st ? snapSig(snapNow("")) : ""; } catch(e){}
+  const tt = $("saveToast");
+  if (st && hasChar() && sig !== SAVE_DISMISS){
+    tt.innerHTML = `<span class="sti">💾</span><div><b>${st === 'new' ? `${esc(S.charName || 'This character')} isn't in your history yet` : `${esc(S.charName || 'Your character')} changed`}</b><small>${st === 'new' ? 'Save it to get a slot in your character history.' : 'Save it to keep this version in your character history.'}</small></div><button class="btn savechar" data-savechar="1">💾 Save current character to history</button><button class="stx" data-savedismiss="1" title="Not now" aria-label="Close">✕</button>`;
+    tt.dataset.sig = sig; if (!tt.classList.contains("on")) requestAnimationFrame(() => tt.classList.add("on"));
+  } else tt.classList.remove("on");
   box.innerHTML = st ? `<button class="btn small savechar" data-savechar="1" title="${st === 'new' ? 'This character has no slot in your history yet' : 'Your character changed since it was last saved'}">💾 ${st === 'new' ? 'Save new character' : 'Save current character'}</button>` : '';
 }
 document.addEventListener("click", ev => { if (ev.target.closest("[data-newscan]")){ $("btnNewScan").click(); return; } if (!ev.target.closest("[data-savechar]")) return; const sn = histSnapshot("Saved by hand", true); if (sn){ S.histChar = skey(sn); save(); toast(`💾 Saved ${sn.name || 'your character'} · Lv ${sn.lv}`); } renderSaveSlot(); try { renderHistory(); } catch(e){} });
