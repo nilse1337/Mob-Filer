@@ -3913,7 +3913,18 @@ function histSave(){ try { localStorage.setItem(HIST_KEY, JSON.stringify(HIST));
 const picKey = d => { let h = 0; for (let i = 0; i < d.length; i += 7) h = (h * 31 + d.charCodeAt(i)) | 0; return "p" + (h >>> 0).toString(36) + d.length.toString(36); };
 const charKey = n => (n || "").trim().toLowerCase() || "?";
 const hasChar = () => !!(S.charImported || S.charTemplate);   // a scanned character or a random template
-const curKey = () => S.curSlot || charKey(S.charName);
+/* one slot per character: name + job line (a character keeps its name and its job line; 1st job joins the line it grew into) */
+const JOB_LINE = {crusader:"fighter", whiteknight:"page", dragonknight:"spearman", fpmage:"fpwizard", ilmage:"ilwizard", priest:"cleric", ranger:"hunter", sniper:"crossbowman", hermit:"assassin", chiefbandit:"bandit"};
+function rawKey(s){ const j = JOBS[s.job]; const line = !j ? (s.job || "") : (j.sub ? (JOB_LINE[s.job] || s.job) : j.cls); return charKey(s.name) + "|" + line; }
+function skey(s){
+  const k = rawKey(s), j = JOBS[s.job];
+  if (j && !j.sub){   // 1st job (or beginner): belongs to the one later line with the same name, if there is exactly one
+    const lines = [...new Set(HIST.snaps.filter(x => charKey(x.name) === charKey(s.name) && JOBS[x.job] && JOBS[x.job].sub && JOBS[x.job].cls === j.cls).map(rawKey))];
+    if (lines.length === 1) return lines[0];
+  }
+  return k;
+}
+const curKey = () => skey({name:S.charName, job:S.char.job});
 /* the current character as a snapshot (not saved) — also used to see if anything changed since the loaded one */
 function snapNow(why){
   const c = S.char, gear = {};
@@ -3927,19 +3938,19 @@ const snapSig = s => JSON.stringify([s.lv, s.job, s.fame, s.st, s.gear, s.pic]);
 /* is there something to save? "new" = this character has no slot yet, "changed" = it differs from its loaded snapshot */
 function histDirty(){
   if (!hasChar()) return null;
-  const now = snapNow(""), k = charKey(now.name);
-  if (!HIST.snaps.some(x => charKey(x.name) === k)) return "new";
-  const ld = HIST.snaps.find(x => x.id === S.curSnap && charKey(x.name) === k) || [...HIST.snaps].reverse().find(x => charKey(x.name) === k);
+  const now = snapNow(""), k = skey(now);
+  if (!HIST.snaps.some(x => skey(x) === k)) return "new";
+  const ld = HIST.snaps.find(x => x.id === S.curSnap && skey(x) === k) || [...HIST.snaps].reverse().find(x => skey(x) === k);
   return ld && snapSig(ld) === snapSig(now) ? null : "changed";
 }
 function histSnapshot(why, force){
   if (!hasChar()) return null;
   const snap = snapNow(why);
   // nothing changed since the last snapshot of this character: just move its time
-  const prev = [...HIST.snaps].reverse().find(s => charKey(s.name) === charKey(snap.name));
+  const prev = [...HIST.snaps].reverse().find(s => skey(s) === skey(snap));
   const sig = snapSig;
-  if (!force && prev && sig(prev) === sig(snap)){ prev.t = snap.t; histSave(); S.curSlot = charKey(snap.name); S.curSnap = prev.id; return prev; }
-  HIST.snaps.push(snap); if (HIST.snaps.length > 200) HIST.snaps.shift(); histSave(); S.curSlot = charKey(snap.name); S.curSnap = snap.id; return snap;
+  if (!force && prev && sig(prev) === sig(snap)){ prev.t = snap.t; histSave(); S.curSlot = skey(snap); S.curSnap = prev.id; return prev; }
+  HIST.snaps.push(snap); if (HIST.snaps.length > 200) HIST.snaps.shift(); histSave(); S.curSlot = skey(snap); S.curSnap = snap.id; return snap;
 }
 /* make a saved character (snapshot) the one every page uses */
 function histUse(id){
@@ -3955,8 +3966,8 @@ function histUse(id){
   if (sn.builds) S.builds = JSON.parse(JSON.stringify(sn.builds));
   if (sn.skill) S.skill = sn.skill; if (sn.skillLv) S.skillLv = sn.skillLv;
   S.charImported = S.charImported || Date.now(); S.importDone = true; S.gearAt = sn.t;
-  { const G = gearSums(), base = {}; MAINST.forEach(k => base[k] = st[k] != null ? st[k] - G[k] : null); S.statRef = {t: Date.now(), base, gear: G}; } S.gearLv = sn.lv; S.histChar = charKey(sn.name);
-  S.histChar = S.curSlot = charKey(sn.name); S.curSnap = sn.id; S.histOpen = null;
+  { const G = gearSums(), base = {}; MAINST.forEach(k => base[k] = st[k] != null ? st[k] - G[k] : null); S.statRef = {t: Date.now(), base, gear: G}; } S.gearLv = sn.lv; S.histChar = skey(sn);
+  S.histChar = S.curSlot = skey(sn); S.curSnap = sn.id; S.histOpen = null;
   save(); renderAll(); renderHistory();
   try { toast(`✓ Switched to ${sn.name || "this character"} · Lv ${sn.lv} on every page`); } catch(e){}
 }
@@ -3965,17 +3976,17 @@ function histClear(){ HIST = {snaps:[], pics:{}}; histSave(); }
 const HST = [["str","STR"],["dex","DEX"],["int","INT"],["luk","LUK"],["acc","ACC"],["magic","Magic"],["critRate","Crit %"],["critDmg","Crit dmg %"]];
 function renderHistory(){
   const box = $("histBody"); if (!box) return;
-  const names = [...new Set(HIST.snaps.map(s => charKey(s.name)))];
+  const names = [...new Set([...HIST.snaps].sort((a, b) => a.t - b.t).map(s => skey(s)))];
   if (!HIST.snaps.length){ box.innerHTML = `<div class="hempty"><div style="font-size:34px">📜</div><b>No history yet</b><div class="note">Every time you import or update your stats or gear, a snapshot is saved here — with the date, your stats, your gear and a picture of your character.</div>${hasChar() ? `<button class="btn savechar hsbig" data-histsave="1" style="margin-top:12px">💾 Save current character to history</button>` : `<button class="btn primary" data-newscan="1" style="margin-top:12px">📷 Make a new scan</button>`}</div>`; return; }
   const flat = S.histView === "list";   // "list" = one list of every row · default = a slot per character
   const all = [...HIST.snaps].sort((a, b) => b.t - a.t || HIST.snaps.indexOf(b) - HIST.snaps.indexOf(a));
   if (!S.histChar || !names.includes(S.histChar)) S.histChar = names.includes(curKey()) ? curKey() : names[names.length - 1];
-  const latestOf = n => all.find(s => charKey(s.name) === n);
+  const latestOf = n => all.find(s => skey(s) === n);
   const viewSw = `<div class="hview"><div class="seg">${[["slots","👤 Per character"],["list","☰ One list"]].map(([k, l]) => `<button data-histview="${k}" class="${(flat ? 'list' : 'slots') === k ? 'on' : ''}">${l}</button>`).join("")}</div></div>`;
-  const tabs = flat ? '' : `<div class="htabs">${names.map(n => { const isCur = n === curKey(), ld = isCur && HIST.snaps.find(x => x.id === S.curSnap && charKey(x.name) === n), l = ld || latestOf(n), p = l.pic && HIST.pics[l.pic];
+  const tabs = flat ? '' : `<div class="htabs">${names.map(n => { const isCur = n === curKey(), ld = isCur && HIST.snaps.find(x => x.id === S.curSnap && skey(x) === n), l = ld || latestOf(n), p = l.pic && HIST.pics[l.pic];
     return `<div class="htab ${n === S.histChar ? 'on' : ''} ${isCur ? 'cur' : ''}" data-histchar="${esc(n)}" role="button" tabindex="0">${p ? `<img src="${p}" alt="">` : '<span class="hnopic">🧍</span>'}<span class="htxt"><b>${esc(l.name || "Unnamed")}</b><small>Lv ${l.lv} · ${esc((JOBS[l.job] || {}).label || l.job)}</small>${isCur ? `<span class="hslot cur">● This is your current slot</span>` : `<button class="hslot sw" data-histuse="${l.id}" title="Use ${esc(l.name || 'this character')} on every page">⇄ Switch to this slot</button>`}</span></div>`; }).join("")}</div>`;
-  const list = flat ? all : all.filter(s => charKey(s.name) === S.histChar);
-  const prevOf = s => list.slice(list.indexOf(s) + 1).find(x => charKey(x.name) === charKey(s.name));
+  const list = flat ? all : all.filter(s => skey(s) === S.histChar);
+  const prevOf = s => list.slice(list.indexOf(s) + 1).find(x => skey(x) === skey(s));
   const fmtD = t => new Date(t).toLocaleString("en-GB", {day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit"});
   const loadedSn = HIST.snaps.find(x => x.id === S.curSnap);
   const rows = list.map((s, i) => {
@@ -4007,7 +4018,7 @@ document.addEventListener("click", ev => {
   const hc = ev.target.closest("[data-histchar]"); if (hc){ S.histChar = hc.dataset.histchar; S.histOpen = null; save(); renderHistory(); return; }
   const ho = ev.target.closest("[data-histopen]"); if (ho){ S.histOpen = S.histOpen === ho.dataset.histopen ? null : ho.dataset.histopen; save(); renderHistory(); return; }
   const hu = ev.target.closest("[data-histuse]"); if (hu){ histUse(hu.dataset.histuse); return; }
-  const hs = ev.target.closest("[data-histsave]"); if (hs){ const sn = histSnapshot("Saved by hand", true); if (sn) S.histChar = charKey(sn.name); save(); renderHistory(); return; }
+  const hs = ev.target.closest("[data-histsave]"); if (hs){ const sn = histSnapshot("Saved by hand", true); if (sn) S.histChar = skey(sn); save(); renderHistory(); return; }
   const hd = ev.target.closest("[data-histdel]"); if (hd){ HIST.snaps = HIST.snaps.filter(s => s.id !== hd.dataset.histdel); histSave(); renderHistory(); return; }
 });
 
@@ -5513,7 +5524,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796077628";
+const BUILD_VER = "1796077864";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
@@ -5736,7 +5747,7 @@ function renderSaveSlot(){
   const hb = $("histSaveBar"); if (hb) hb.innerHTML = !hasChar() || !HIST.snaps.length ? '' : `<button class="btn savechar hsbig" data-savechar="1">💾 Save current character to history</button><div class="note">${st === 'new' ? `${esc(S.charName || 'This character')} has no slot in your history yet.` : st ? `${esc(S.charName || 'Your character')} changed since it was last saved.` : `Everything of ${esc(S.charName || 'your character')} is saved.`}</div>`;
   box.innerHTML = st ? `<button class="btn small savechar" data-savechar="1" title="${st === 'new' ? 'This character has no slot in your history yet' : 'Your character changed since it was last saved'}">💾 ${st === 'new' ? 'Save new character' : 'Save current character'}</button>` : '';
 }
-document.addEventListener("click", ev => { if (ev.target.closest("[data-newscan]")){ $("btnNewScan").click(); return; } if (!ev.target.closest("[data-savechar]")) return; const sn = histSnapshot("Saved by hand", true); if (sn){ S.histChar = charKey(sn.name); save(); toast(`💾 Saved ${sn.name || 'your character'} · Lv ${sn.lv}`); } renderSaveSlot(); try { renderHistory(); } catch(e){} });
+document.addEventListener("click", ev => { if (ev.target.closest("[data-newscan]")){ $("btnNewScan").click(); return; } if (!ev.target.closest("[data-savechar]")) return; const sn = histSnapshot("Saved by hand", true); if (sn){ S.histChar = skey(sn); save(); toast(`💾 Saved ${sn.name || 'your character'} · Lv ${sn.lv}`); } renderSaveSlot(); try { renderHistory(); } catch(e){} });
 /* click the monster picture in the details to see it big */
 document.addEventListener("click", ev => {
   const z = ev.target.closest("[data-zoompic]");
