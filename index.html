@@ -2018,7 +2018,18 @@ function damageVs(mob, rr, hit){
   const ko = perCast > 0 ? Math.ceil(mob.hp / perCast) : Infinity;
   const best = critHi > 0 ? Math.ceil(mob.hp / (critHi*rr.at.hits)) : Infinity;
   const worst = lo > 0 ? Math.ceil(mob.hp / (lo*rr.at.hits)) : Infinity;
-  return {def, defF, em, ls, lo, hi, critHi, avgHit, perCast, ko, best, worst, hitP, c, cm:1 + d, k, hp:mob.hp, lines:rr.at.hits};
+  const out = {def, defF, em, ls, lo, hi, critHi, avgHit, perCast, ko, best, worst, hitP, c, cm:1 + d, k, hp:mob.hp, lines:rr.at.hits};
+  out.koAvg = ko; out.ko = reliableKo(out);   // count on a number of hits only when it kills at least 80% of the time
+  return out;
+}
+/* fewest hits that kill at least 80% of the time (from the kill odds); a lower count with less than 80% isn't reliable */
+const KO_CACHE = new Map();
+function reliableKo(dm){
+  if (!Number.isFinite(dm.ko) || dm.ko > 40 || !(dm.hi > 0)) return dm.ko;
+  const key = [dm.hp, dm.lo, dm.hi, dm.c, dm.cm, dm.hitP, dm.lines].join(",");
+  if (KO_CACHE.has(key)) return KO_CACHE.get(key);
+  let r = dm.ko; try { const od = killOdds(dm); if (od){ let cum = 0; for (let n = 1; n <= 99; n++){ cum += od(n); if (cum >= 0.8 - 1e-9){ r = n; break; } } } } catch(e){}
+  if (KO_CACHE.size > 5000) KO_CACHE.clear(); KO_CACHE.set(key, r); return r;
 }
 /* chance to kill in exactly n casts (simulated: random damage in the range, crits, misses) */
 function killOdds(dm){
@@ -4946,10 +4957,10 @@ function renderSummary(){
   const KOC = new Map();
   const koInfo = e => { if (KOC.has(e.id)) return KOC.get(e.id); const d = e.dmg; let r = {n:d.ko, txt:Number.isFinite(d.ko) ? String(d.ko) : '∞', tip:''};
     if (Number.isFinite(d.ko) && d.ko <= 40){ let od = null; try { od = killOdds(d); } catch(x){}
-      if (od){ let b = 1; while (b < 60 && od(b) < 0.02) b++; const p = od(b), q = od(b + 1), pc = v => Math.round(v * 100) + '%';
-        r = p >= 0.8 || q < 0.02 ? {n:b, txt:String(b), tip:`${b} hit${b > 1 ? 's' : ''}: ${pc(p)}`}
-          : q >= 0.8 ? {n:b + 1, txt:String(b + 1), tip:`${b + 1} hits: ${pc(q)} (${b}: ${pc(p)})`}
-          : {n:b, txt:`${b}–${b + 1}`, two:true, tip:`${b} hit${b > 1 ? 's' : ''} (${pc(p)}) – ${b + 1} (${pc(q)})`}; } }
+      if (od){ let b = 1; while (b < 60 && od(b) < 0.02) b++; const n = d.ko, p = od(b), pc = v => Math.round(v * 100) + '%';
+        // n = fewest hits that kill 80%+ of the time; when a lower count still has a real chance (20%+), both are shown
+        r = b < n && p >= 0.2 ? {n, txt:`${b}–${n}`, two:true, lowN:b, tip:`${b} hit${b > 1 ? 's' : ''} (${pc(p)}) – ${n} (${pc(od(n))}); counted as ${n}`}
+          : {n, txt:String(n), tip:`${n} hit${n > 1 ? 's' : ''}: ${pc(od(n))}${b < n ? ` (${b}: ${pc(p)})` : ''}`}; } }
     KOC.set(e.id, r); return r; };
   const koCell = (e) => koInfo(e);
   const kof = e => km === "low" ? koInfo(e).n : km === "high" ? (e.dmg.hi > 0 ? Math.ceil(e.hp / (e.dmg.hi * RR.at.hits)) : Infinity) : e.dmg.ko;
@@ -4958,8 +4969,8 @@ function renderSummary(){
   const blNames = new Set(all.filter(e => bl.has(e.id)).map(e => baseName(e.name)));
   const noFly = jobOf().cls === "warrior";
   const okMob = e => !e.isPQ && !e.isBoss && !/\((?:[^)]*PQ|[^)]*Job Test)\)/i.test(e.name) && !(noFly && e.isFly) && !bl.has(e.id) && !blNames.has(baseName(e.name)) && (e.raw >= 1 || RR.type === "magic") && Number.isFinite(kof(e));
-  const hk = S.hitsKill || 0, hkOk = e => { if (!hk) return true; const two = km === 'low' && koInfo(e).two, hi = two ? e._ko + 1 : e._ko;   // a '2–3' monster shows up under 2 hits and under 3 hits
-    return hk >= 3 ? hi >= 3 : (e._ko === hk || hi === hk); };
+  const hk = S.hitsKill || 0, hkOk = e => { if (!hk) return true; const ki = km === 'low' ? koInfo(e) : null, two = ki && ki.two, lo = two ? ki.lowN : e._ko, hi = e._ko;   // a '2–3' monster shows up under 2 hits and under 3 hits
+    return hk >= 3 ? hi >= 3 : (lo === hk || hi === hk); };
   let pool = all.filter(e => okMob(e) && e.level <= S.level + 15);   // lower levels count too: a low monster you kill fast can give the most EXP per hit
   pool.forEach(e => { e._ko = kof(e); e._low = e.level < S.level - 15; });
   pool = pool.filter(hkOk);
