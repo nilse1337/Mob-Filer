@@ -991,6 +991,25 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 .gpx{position:absolute;top:6px;right:8px;background:none;border:0;color:var(--muted);cursor:pointer;font-size:13px}.gpx:hover{color:var(--text)}
 #goalRow .seg button{position:relative}.gadv{position:absolute;left:50%;top:-9px;transform:translateX(-50%);font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0b0f17;background:#34d399;border-radius:5px;padding:1px 5px;line-height:1.3;white-space:nowrap;pointer-events:none}
 #goalRow{margin-top:6px}
+.hview{gap:8px}
+.hicons{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px 84px}
+.hgi{width:34px;height:34px;display:grid;place-items:center;border-radius:8px;background:var(--panel2);border:1px solid var(--line);cursor:default}.hgi img{max-width:28px;max-height:28px;image-rendering:pixelated}.hgi.new{border-color:color-mix(in srgb,var(--good) 60%,var(--line))}
+.hgemo{font-size:15px;opacity:.7}
+.hpanbar{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px 84px}
+.hpbtn{padding:5px 11px;border-radius:999px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font:inherit;font-size:12px;font-weight:700;cursor:pointer}.hpbtn:hover{border-color:var(--accent)}.hpbtn.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--panel2))}
+.hpanels{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;padding:0 14px 14px 84px}
+.hpanel{border:1px solid var(--line2);border-radius:12px;background:color-mix(in srgb,var(--panel2) 80%,transparent);padding:10px 12px}
+.hpanel h5{margin:0 0 8px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.hsgrid{display:grid;grid-template-columns:1fr;gap:8px}.hsgrid > div{display:grid;gap:2px;padding-bottom:6px;border-bottom:1px dashed var(--line)}.hsgrid > div:last-child{border:0;padding:0}
+.hsr{display:flex;justify-content:space-between;gap:10px;font-size:12.5px}.hsr span{color:var(--muted)}.hsr b{font-weight:700;text-align:right}.hsr i{font-style:normal;font-size:11px;margin-left:5px}.hsr i.up{color:var(--good)}.hsr i.down{color:var(--bad)}
+.hegrid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.hec{position:relative;aspect-ratio:1;border-radius:8px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center}.hec.has{background:var(--panel2)}.hec.new{border-color:color-mix(in srgb,var(--good) 60%,var(--line))}
+.hec img{max-width:70%;max-height:70%;image-rendering:pixelated}.hecl{position:absolute;top:2px;left:4px;font-size:8.5px;font-weight:700;color:var(--muted);text-transform:uppercase}.hecs{position:absolute;bottom:2px;right:4px;font-size:9.5px;font-weight:800;color:var(--good)}
+.hegl{display:grid;gap:3px;margin-top:8px;font-size:12px;max-height:260px;overflow:auto}.hegl div{display:grid;grid-template-columns:62px 1fr;gap:0 8px}.hegl span{color:var(--muted)}.hegl small{grid-column:2;color:var(--muted);font-size:11px}
+.hinfo{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:start}.hipic{width:64px;height:64px;border-radius:10px;background:var(--panel);display:grid;place-items:center;overflow:hidden}.hipic img{max-width:100%;max-height:100%}.hinfo > div:last-child{display:grid;gap:2px}
+.hchip.rng b{color:#fcd34d}
+.huse .hslot.sw,.htab .hslot.sw{opacity:0;transition:opacity .15s}.hrow:hover .huse .hslot.sw,.htab:hover .hslot.sw,.htab:focus-within .hslot.sw{opacity:1}
+@media (max-width:900px){.hicons,.hpanbar,.hpanels{padding-left:14px}}
 </style>
 </head>
 <body>
@@ -4045,7 +4064,8 @@ function renderHistory(){
   const all = [...HIST.snaps].sort((a, b) => b.t - a.t || HIST.snaps.indexOf(b) - HIST.snaps.indexOf(a));
   if (!S.histChar || !names.includes(S.histChar)) S.histChar = names.includes(curKey()) ? curKey() : names[names.length - 1];
   const latestOf = n => all.find(s => skey(s) === n);
-  const viewSw = `<div class="hview"><div class="seg">${[["slots","👤 Per character"],["list","☰ One list"]].map(([k, l]) => `<button data-histview="${k}" class="${(flat ? 'list' : 'slots') === k ? 'on' : ''}">${l}</button>`).join("")}</div></div>`;
+  const adv = S.histDetail === "advanced";
+  const viewSw = `<div class="hview"><div class="seg" title="How much each row shows">${[["simple","Simple"],["advanced","Advanced"]].map(([k, l]) => `<button data-histdetail="${k}" class="${(adv ? 'advanced' : 'simple') === k ? 'on' : ''}">${l}</button>`).join("")}</div><div class="seg">${[["slots","👤 Per character"],["list","☰ One list"]].map(([k, l]) => `<button data-histview="${k}" class="${(flat ? 'list' : 'slots') === k ? 'on' : ''}">${l}</button>`).join("")}</div></div>`;
   const tabs = flat ? '' : `<div class="htabs">${names.map(n => { const isCur = n === curKey(), ld = isCur && HIST.snaps.find(x => x.id === S.curSnap && skey(x) === n), l = ld || latestOf(n), p = l.pic && HIST.pics[l.pic];
     return `<div class="htab ${n === S.histChar ? 'on' : ''} ${isCur ? 'cur' : ''}" data-histchar="${esc(n)}" role="button" tabindex="0">${p ? `<img src="${p}" alt="">` : '<span class="hnopic">🧍</span>'}<span class="htxt"><b>${esc(l.name || "Unnamed")}</b><small>Lv ${l.lv} · ${esc((JOBS[l.job] || {}).label || l.job)}${l.build ? ` · ${esc(l.build)}` : ''}</small>${isCur ? `<span class="hslot cur">● This is your current slot</span>` : `<button class="hslot sw" data-histuse="${l.id}" title="Use ${esc(l.name || 'this character')} on every page">⇄ Switch to this slot</button>`}</span></div>`; }).join("")}</div>`;
   const list = flat ? all : all.filter(s => skey(s) === S.histChar);
@@ -4056,6 +4076,7 @@ function renderHistory(){
     const prev = prevOf(s), ref = loadedSn && loadedSn.id !== s.id ? loadedSn : null, p = s.pic && HIST.pics[s.pic], J = JOBS[s.job];
     const chips = HST.filter(([k]) => s.st[k] !== undefined && s.st[k] !== null).map(([k, l]) => { const d = ref && ref.st[k] !== undefined && ref.st[k] !== null ? s.st[k] - ref.st[k] : 0;
       return `<span class="hchip ${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${l} <b>${s.st[k]}</b>${d ? `<i>${d > 0 ? '+' : ''}${d}</i>` : ''}</span>`; }).join("");
+    const rng = s.st.atkMax ? (() => { const d = ref && ref.st.atkMax ? s.st.atkMax - ref.st.atkMax : 0; return `<span class="hchip rng ${d > 0 ? 'up' : d < 0 ? 'down' : ''}" title="Attack range (stat window)">Range <b>${fmt(s.st.atkMin || 0)}–${fmt(s.st.atkMax)}</b>${d ? `<i>${d > 0 ? '+' : ''}${fmt(d)}</i>` : ''}</span>`; })() : '';
     const gk = Object.keys(s.gear || {}), changed = prev ? gk.filter(k => !prev.gear[k] || prev.gear[k].name !== s.gear[k].name || JSON.stringify(prev.gear[k].st) !== JSON.stringify(s.gear[k].st)) : [];
     const lvD = ref ? s.lv - ref.lv : 0;
     const open = S.histOpen === s.id;
@@ -4066,11 +4087,12 @@ function renderHistory(){
         <div class="hpic">${p ? `<img src="${p}" alt="">` : '<span>🧍</span>'}</div>
         <div class="hwhen"><b>${esc(s.name || "Unnamed")}</b><small>${fmtD(s.t)}${s.why ? ' · ' + esc(s.why) : ''}</small></div>
         <div class="hlv"><b>Lv ${s.lv}</b>${lvD ? `<i class="${lvD > 0 ? 'up' : 'down'}">${lvD > 0 ? '+' : ''}${lvD}</i>` : ''}<small>${esc(J ? J.label : s.job)}${s.fame != null ? ` · Fame ${s.fame}` : ''}</small>${s.build ? `<span class="hbuild ${prev && prev.build && prev.build !== s.build ? 'chg' : ''}" title="${prev && prev.build && prev.build !== s.build ? esc(`Build changed: ${prev.build} → ${s.build}`) : 'Build'}">🧭 ${esc(s.build)}${prev && prev.build && prev.build !== s.build ? ' <i>changed</i>' : ''}</span>` : ''}</div>
-        <div class="hchips">${chips}</div>
+        <div class="hchips">${rng}${chips}</div>
         <div class="hgsum"><b>${gk.length}</b> items${changed.length ? `<small class="up">${changed.length} changed</small>` : '<small>&nbsp;</small>'}</div>
         <div class="huse">${s.id === S.curSnap ? '<span class="hloaded">● Loaded</span>' : `<button class="hslot sw" data-histuse="${s.id}" title="Use this character on every page">⇄ Use this</button>`}</div>
         <span class="hcaret">${open ? '▴' : '▾'}</span>
       </div>
+      ${adv ? histPanels(s, ref, prev) : histIcons(s, changed)}
       ${open ? `<div class="hdetail">${gearList}<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn small" data-histdel="${s.id}">✕ Delete this snapshot</button></div></div>` : ''}
     </div>`; }).join("");
   box.innerHTML = viewSw + tabs + `<div class="hlist ${flat ? 'flat' : ''}">${rows}</div>`;
@@ -4078,12 +4100,41 @@ function renderHistory(){
 document.addEventListener("click", ev => {
   const hu0 = ev.target.closest("[data-histuse]"); if (hu0){ histUse(hu0.dataset.histuse); return; }
   const hv = ev.target.closest("[data-histview]"); if (hv){ S.histView = hv.dataset.histview; S.histOpen = null; save(); renderHistory(); return; }
+  const hd2 = ev.target.closest("[data-histdetail]"); if (hd2){ S.histDetail = hd2.dataset.histdetail; save(); renderHistory(); return; }
+  const hp = ev.target.closest("[data-histpanel]"); if (hp){ const [id, k] = hp.dataset.histpanel.split(":"); S.histPanels = S.histPanels || {}; const o = S.histPanels[id] = S.histPanels[id] || {}; o[k] = !o[k]; save(); renderHistory(); return; }
   const hc = ev.target.closest("[data-histchar]"); if (hc){ S.histChar = hc.dataset.histchar; S.histOpen = null; save(); renderHistory(); return; }
   const ho = ev.target.closest("[data-histopen]"); if (ho){ S.histOpen = S.histOpen === ho.dataset.histopen ? null : ho.dataset.histopen; save(); renderHistory(); return; }
   const hu = ev.target.closest("[data-histuse]"); if (hu){ histUse(hu.dataset.histuse); return; }
   const hs = ev.target.closest("[data-histsave]"); if (hs){ const sn = histSnapshot("Saved by hand", true); if (sn) S.histChar = skey(sn); save(); renderHistory(); return; }
   const hd = ev.target.closest("[data-histdel]"); if (hd){ HIST.snaps = HIST.snaps.filter(s => s.id !== hd.dataset.histdel); histSave(); renderHistory(); return; }
 });
+
+/* ---------- history rows: Simple = item icons with stats on hover · Advanced = stats / equipment / info panels ---------- */
+const histGearTip = (lab, g) => `<b>${esc(g.name || lab)}</b><br>${esc(lab)}${statLine(g.st) ? '<br>' + esc(statLine(g.st)) : ''}${g.slots != null ? `<br><span style="color:var(--muted)">${g.slots} upgrade slot${g.slots === 1 ? '' : 's'} left</span>` : ''}`;
+const histGearIcon = (k, g) => { const lab = (SLOTS.find(x => x[0] === k) || [k, k, "•"]); const ic = g && g.name ? iconImg(itemIconId(g.name), "") : ""; return ic || `<span class="hgemo">${lab[2]}</span>`; };
+function histIcons(s, changed){
+  const gk = SLOTS.filter(([k]) => s.gear && s.gear[k]);
+  if (!gk.length) return '';
+  return `<div class="hicons">${gk.map(([k, lab]) => `<span class="hgi ${changed.includes(k) ? 'new' : ''}" data-tip="${esc(histGearTip(lab, s.gear[k]))}">${histGearIcon(k, s.gear[k])}</span>`).join("")}</div>`;
+}
+function histPanels(s, ref, prev){
+  const o = (S.histPanels || {})[s.id] || {}, J = JOBS[s.job], st = s.st || {};
+  const btn = (k, l) => `<button type="button" class="hpbtn ${o[k] ? 'on' : ''}" data-histpanel="${s.id}:${k}">${o[k] ? '▾' : '▸'} ${l}</button>`;
+  const dv = (k) => { if (!ref || ref.st[k] == null || st[k] == null) return ''; const d = st[k] - ref.st[k]; return d ? `<i class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '+' : ''}${fmt(d)}</i>` : ''; };
+  const row = (l, v, k) => `<div class="hsr"><span>${l}</span><b>${v}${k ? dv(k) : ''}</b></div>`;
+  const stats = `<div class="hpanel"><h5>📊 Character stats</h5><div class="hsgrid">
+      <div>${row("Level", s.lv)}${row("Job", esc(J ? J.label : s.job || "—"))}${row("Fame", s.fame != null ? s.fame : "—")}</div>
+      <div>${row("STR", st.str ?? "—", "str")}${row("DEX", st.dex ?? "—", "dex")}${row("INT", st.int ?? "—", "int")}${row("LUK", st.luk ?? "—", "luk")}</div>
+      <div>${row("Attack range", st.atkMax ? `${fmt(st.atkMin || 0)} ~ ${fmt(st.atkMax)}` : "—", "atkMax")}${row("Magic", st.magic ?? "—", "magic")}${row("Accuracy", st.acc ?? "—", "acc")}${row("Crit rate", st.critRate != null ? st.critRate + "%" : "—")}${row("Crit damage", st.critDmg != null ? st.critDmg + "%" : "—")}</div></div></div>`;
+  const cell = (k) => { const g = s.gear && s.gear[k], lab = (SLOTS.find(x => x[0] === k) || [k, k])[1], ch = prev && g && (!prev.gear[k] || prev.gear[k].name !== g.name);
+    return `<div class="hec ${g ? 'has' : ''} ${ch ? 'new' : ''}" ${g ? `data-tip="${esc(histGearTip(lab, g))}"` : ''}><span class="hecl">${esc(lab)}</span>${g ? histGearIcon(k, g) : ''}${g && g.slots != null ? `<span class="hecs">${g.slots}</span>` : ''}</div>`; };
+  const equip = `<div class="hpanel"><h5>🎒 Equipment inventory</h5><div class="hegrid">${SLOTS.map(([k]) => cell(k)).join("")}</div>
+      <div class="hegl">${SLOTS.filter(([k]) => s.gear && s.gear[k]).map(([k, lab]) => `<div><span>${esc(lab)}</span><b>${esc(s.gear[k].name || "—")}</b><small>${esc(statLine(s.gear[k].st) || "")}</small></div>`).join("") || '<div class="note">No gear in this snapshot.</div>'}</div></div>`;
+  const p = s.pic && HIST.pics[s.pic], sk = s.skill ? (SKILLS.find(x => x.k === s.skill) || {}).name : null;
+  const info = `<div class="hpanel"><h5>🪪 Character info</h5><div class="hinfo"><div class="hipic">${p ? `<img src="${p}" alt="">` : '<span>🧍</span>'}</div><div>
+      ${row("Name", esc(s.name || "Unnamed"))}${row("Level", s.lv)}${row("Job", esc(J ? J.label : s.job || "—"))}${s.build ? row("Build", esc(s.build)) : ''}${s.fame != null ? row("Fame", s.fame) : ''}${sk ? row("Skill", esc(sk) + (s.skillLv ? ` · Lv ${s.skillLv}` : '')) : ''}${row("Saved", new Date(s.t).toLocaleString("en-GB", {day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit"}) + (s.why ? ` · ${esc(s.why)}` : ''))}</div></div></div>`;
+  return `<div class="hpanbar">${btn("stats", "Character stats")}${btn("equip", "Equipment inventory")}${btn("info", "Character info")}</div>${o.stats || o.equip || o.info ? `<div class="hpanels">${o.stats ? stats : ''}${o.equip ? equip : ''}${o.info ? info : ''}</div>` : ''}`;
+}
 
 /* ================= CLASS BUILDS (detected from base stats, shown only for your class) ================= */
 // gear stat requirement in Victoria Island ≈ level − 10 for the secondary stat (e.g. Lv 50 mage hat: LUK 40)
@@ -5338,7 +5389,7 @@ function renderSummary(){
       : (() => { // no element: the highest monster you can still hit at all (even at a low hit chance), and what you do to it
           const nb = all.filter(e => e.hit > 0.005 && !e.isBoss && !e.isPQ && !isSpecialMob(e)).sort((a, b) => b.level - a.level || b.hit - a.hit)[0];
           const pc = nb ? Math.round(nb.hit * 100) : 0, d = nb && nb.dmg;
-          const sub = nb ? `Lv ${nb.level} · you hit it <b>${pc}%</b> of the time · <b>${fmt(Math.round(d.lo))}–${fmt(Math.round(d.hi))}</b> damage per hit<br><span class="tnote">The highest monster you can still hit, even at your lowest hit chance. Your skill has no element, so this is normal damage.</span>` : "No monster you can hit yet";
+          const sub = nb ? `Lv ${nb.level} · you hit it <b>${pc}%</b> of the time · <b>${fmt(Math.round(d.lo))}–${fmt(Math.round(d.hi))}</b> damage per hit` : "No monster you can hit yet";
           return tile(`neutral`, nb ? `data-jump="${nb.id}"` : '', "⚪", "Highest monster you can hit", nb ? vname(nb) : '—', sub, '', '', nb || null); })());
   const top = pool.slice(0, 5);
   const wkOf = m => ["fire","ice","lightning","holy","poison"].filter(k => k === "fire" ? m.fire === 1 : k === "ice" ? m.ice === 1 : !!(m.el && m.el[k] === 1));
@@ -5646,7 +5697,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796081615";
+const BUILD_VER = "1796082180";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
