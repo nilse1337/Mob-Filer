@@ -5018,12 +5018,12 @@ function renderSummary(){
         const chips = [
           `<span class="pchip map" ${T(`<b>${esc(m.map)}</b> · ${esc(m.street)}<br>The map with the most ${esc(e.name)} (MeowDB).${url ? '<br>Click to open it on MeowDB.' : ''}`)}>📍 ${url ? `<a class="maplink" href="${url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(m.map)}</a>` : esc(m.map)}</span>`,
           `<span class="pchip" ${T(`<b>${m.n} ${esc(e.name)}</b> spawn on this map${m.total > m.n ? ` (${m.total} monsters in total)` : ''}.`)}>👾 ${m.n}</span>`,
-          rate ? `<span class="pchip ${rate > 1 ? 'good' : 'slow'}" ${T(`<b>Respawn speed ×${rate}</b><br>Monsters on this map come back ${rate > 1 ? Math.round((rate - 1)*100) + '% faster' : Math.round((1 - rate)*100) + '% slower'} than on a normal map.`)}>⏱ ${rate > 1 ? 'fast' : 'slow'} respawn</span>` : '',
+          rate && rate < 1 ? `<span class="pchip ${rate > 1 ? 'good' : 'slow'}" ${T(`<b>Respawn speed ×${rate}</b><br>Monsters on this map come back ${rate > 1 ? Math.round((rate - 1)*100) + '% faster' : Math.round((1 - rate)*100) + '% slower'} than on a normal map.`)}>⏱ ${rate > 1 ? 'fast' : 'slow'} respawn</span>` : '',
           // (party size chip removed: keep the top 5 short)
         ].filter(Boolean).join('');
         const conds = cond.map(([l, x]) => `<span class="tcond ${l}">${esc(x)}</span>`).join('');
         const chip = (cls, sign, x) => `<span class="pchip ${cls}">${sign} ${esc(x)}</span>`;   // self-explanatory: no tooltip, normal mouse
-        const pc = [...t.pro.map(x => chip("good", "+", x)), ...t.con.map(x => chip("bad", "−", x))].join('');
+        const pc = t.con.map(x => chip("bad", "−", x)).join('');   // only the warnings; the green "+" chips are gone
         const mates = t.mates.length ? `<span class="pchip mate" ${T(`<b>Good party partners</b><ul>${t.mates.map(([c, w]) => `<li><b>${esc(c)}</b>${w ? ' — ' + esc(w) : ''}</li>`).join('')}</ul>`)}>🤝 ${t.mates.map(([c]) => esc(c.replace(/ \(.*\)$/, ''))).join(', ')}</span>` : '';
         return `<span class="ttplan"><span class="tpl">${chips}${conds}</span>${pc || mates ? `<span class="tpl">${pc}${mates}</span>` : ''}</span>`; })()}</span>
       ${(() => { const mz = e._mz, mph = e._mph, est = mz.est ? '~' : '';
