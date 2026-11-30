@@ -3917,9 +3917,17 @@ const hasChar = () => !!(S.charImported || S.charTemplate);   // a scanned chara
 /* one slot per character: name + job line (a character keeps its name and its job line; 1st job joins the line it grew into) */
 const JOB_LINE = {crusader:"fighter", whiteknight:"page", dragonknight:"spearman", fpmage:"fpwizard", ilmage:"ilwizard", priest:"cleric", ranger:"hunter", sniper:"crossbowman", hermit:"assassin", chiefbandit:"bandit"};
 function rawKey(s){ const j = JOBS[s.job]; const line = !j ? (s.job || "") : (j.sub ? (JOB_LINE[s.job] || s.job) : j.cls); return charKey(s.name) + "|" + line; }
+/* the highest level a character can reach from lv in ms of playing — generous, so a fast player is never split up
+   (hours per level: < 10: 3 min · < 30: 12 min · < 50: 30 min · < 70: 1 h · 70+: 2 h), plus one level of slack */
+function maxLevelAfter(lv, ms){
+  let h = ms / 3600e3, l = lv;
+  while (l < 200){ const cost = l < 10 ? 0.05 : l < 30 ? 0.2 : l < 50 ? 0.5 : l < 70 ? 1 : 2; if (h < cost) break; h -= cost; l++; }
+  return l + 1;
+}
 /* can snapshot b be the same character later on than a? same name, level never goes down, job only moves forward in its line */
 function sameCharLater(a, b){
   if (charKey(a.name) !== charKey(b.name) || (b.lv || 0) < (a.lv || 0)) return false;
+  if ((b.lv || 0) > maxLevelAfter(a.lv || 1, Math.max(0, (b.t || 0) - (a.t || 0)))) return false;   // can't level that fast
   const ja = JOBS[a.job], jb = JOBS[b.job]; if (!ja || !jb) return a.job === b.job;
   if (ja.cls === "beginner") return true;                                  // beginner → any job
   if (ja.cls !== jb.cls) return false;
@@ -5549,7 +5557,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796079417";
+const BUILD_VER = "1796079491";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
