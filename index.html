@@ -1018,6 +1018,15 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 .savetoast.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}.savetoast .sti{font-size:20px}.savetoast b{display:block;font-size:13.5px}.savetoast small{display:block;color:var(--muted);font-size:12px}
 .savetoast .btn{white-space:nowrap}.stx{background:none;border:0;color:var(--muted);cursor:pointer;font-size:14px;padding:4px 6px}.stx:hover{color:var(--text)}
 #toast{z-index:9995}body:has(.savetoast.on) #toast{bottom:92px}
+/* compact history panels: sized to their content instead of stretching */
+.hpanels{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px}
+.hpanel{flex:none;width:auto;padding:8px 10px}
+.hpanel h5{margin:0 0 6px}
+.hsr{display:grid;grid-template-columns:84px auto;justify-content:start;gap:8px;font-size:12px;line-height:1.35}.hsr b{text-align:left}
+.hsgrid{gap:5px}.hsgrid > div{padding-bottom:5px}
+.hegrid{grid-template-columns:repeat(5,46px);gap:4px}.hec .hecl{font-size:7px;letter-spacing:0;left:3px}.hec{width:44px;height:44px;aspect-ratio:auto}
+.hegl{max-width:260px}.hegl div{grid-template-columns:56px auto}
+.hinfo{grid-template-columns:56px auto;gap:8px}.hipic{width:56px;height:56px}
 </style>
 </head>
 <body>
@@ -5713,7 +5722,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796082368";
+const BUILD_VER = "1796082451";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
