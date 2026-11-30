@@ -955,6 +955,9 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 .ualt .uside{flex-direction:row;align-items:center;gap:8px}
 .pzchip.none{color:var(--muted);background:var(--panel2);border-color:var(--line2)}
 #scrollList .ualts{grid-column:1/-1}
+.histsave{display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px 0 16px;text-align:center}.histsave:empty{display:none}
+.histsave .savechar.hsbig{padding:10px 20px;font-size:14.5px}
+.histok{display:inline-block;padding:7px 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--good) 40%,transparent);background:color-mix(in srgb,var(--good) 10%,transparent);color:var(--good);font-size:13px;font-weight:700}
 </style>
 </head>
 <body>
@@ -964,8 +967,8 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
   <nav class="nav"><a href="#calc" id="navCalc">🎯 Monsters</a><a href="#gear" id="navGear">🛡 Gear &amp; Upgrades</a><a href="#history" id="navHist">📜 Character history</a></nav>
   <div class="hgear" id="hdrGear" style="display:none"><span class="lbl">Monsters page uses</span><div class="seg" id="viewSwitch"></div><div class="seg" id="genderSwitch" title="Male or female clothes in the suggested set"></div></div>
   <div class="hbtns">
-    <button class="btn newscan" id="btnNewScan" hidden data-tip="<b>Make a new scan</b><br>Scan your character again — or another one.<br>💾 Your current character is saved to your history first, so nothing gets lost.">📷 <span class="lbltxt">Make a new scan</span></button>
-    <button class="btn primary" id="btnImport">📷 <span class="lbltxt">Import stat window</span></button>
+    <button class="btn newscan" id="btnNewScan" data-tip="<b>Make a new scan</b><br>Scan your character again — or another one.<br>💾 Your current character is saved to your history first, so nothing gets lost.">📷 <span class="lbltxt">Make a new scan</span></button>
+    <button class="btn resetbtn" id="btnImport">↺ <span class="lbltxt">Reset data</span></button>
     <button class="btn" id="btnSettings" title="Settings">⚙ <span class="lbltxt">Settings</span></button>
     <button class="btn" id="btnTheme" title="Toggle theme">☀</button>
   </div>
@@ -1105,6 +1108,7 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 </main>
 <main class="page" id="pageHist">
   <div class="sechead" data-c="char"><b>Saved character history</b><span class="sh-sub">a snapshot after every import or update — date, level, stats, gear and your character's picture. Click a row for its gear.</span></div>
+  <div id="histSaveBar" class="histsave"></div>
   <div id="histBody"></div>
 </main>
 
@@ -3843,7 +3847,7 @@ function randomTemplate(){
 }
 document.addEventListener("click", ev => {
   if (ev.target.closest("[data-randomchar]")) randomTemplate();
-  if (ev.target.closest("[data-openimport]")) $("btnImport").click();
+  if (ev.target.closest("[data-openimport]")) $("btnNewScan").click();
 });
 
 /* ---------- Character history: a snapshot after every import / update, kept apart from the character so a reset can keep it ---------- */
@@ -5410,11 +5414,7 @@ function renderAll(){
   normSkill();
   const page = renderPage();
   renderHeaderGear();
-  $("btnImport").classList.toggle("glow", !S.charImported);
-  { const b = $("btnImport"), done = !!S.charImported; b.classList.toggle("resetbtn", done); b.classList.toggle("primary", !done);
-    b.innerHTML = done ? '↺ <span class="lbltxt">Reset data</span>' : '📷 <span class="lbltxt">Import stat window</span>';
-    if (done) b.dataset.tip = '<b style="color:#ff6b6b">Reset data</b><br>Clears your character, gear and choices so you can start over.'; else delete b.dataset.tip;
-    $("btnNewScan").hidden = !done; }
+  $("btnImport").dataset.tip = '<b style="color:#ff6b6b">Reset data</b><br>Clears your character, gear and choices so you can start over. Your saved character history stays.';   // the two header buttons always stay the same
   $("welcome").classList.toggle("on", !S.charImported && !S.charTemplate && !WELCOME_PEEK && !(typeof tourAt !== "undefined" && tourAt >= 0));
   if ($("tourOn")) $("tourOn").checked = S.tour === "on";
   RR = rawRange();
@@ -5580,7 +5580,7 @@ function tourAfterImport(){ S.importDone = Date.now(); save(); if (!tourPending(
 setTimeout(() => { if (S.importDone && tourPending() && !$("setModal").classList.contains("open") && !$("impModal").classList.contains("open")) tourShow(0); }, 400);
 var WELCOME_PEEK = false;
 $("welcomeClose").onclick = () => { WELCOME_PEEK = true; $("welcome").classList.remove("on"); };
-$("welcomeGo").onclick = () => { $("btnImport").click(); };
+$("welcomeGo").onclick = () => { $("btnNewScan").click(); };
 $("resetYes").onclick = () => { try { if (histDirty()) histSnapshot("Saved before a reset"); } catch(e){} resetEverything(); };   // the history is never touched here: only "Reset all characters" clears it
 $("btnFilters").onclick = ev => { ev.stopPropagation(); $("fPanel").classList.toggle("open"); };
 document.addEventListener("click", ev => { if ($("fPanel").classList.contains("open") && !ev.composedPath().some(n => n.classList && n.classList.contains("fwrap"))) $("fPanel").classList.remove("open"); });
@@ -5593,6 +5593,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape"){ if (documen
 /* "Save current character" / "Save new character" appears in Your character whenever something changed */
 function renderSaveSlot(){
   const box = $("saveSlotBox"); if (!box) return; let st = null; try { st = histDirty(); } catch(e){}
+  const hb = $("histSaveBar"); if (hb) hb.innerHTML = !S.charImported ? '' : st ? `<button class="btn savechar hsbig" data-savechar="1">💾 ${st === 'new' ? `Save ${esc(S.charName || 'this character')} as a new history slot` : 'Save these changes to your history'}</button><div class="note">${st === 'new' ? 'This character has no slot in your history yet.' : `${esc(S.charName || 'Your character')} changed since it was last saved — this adds a new snapshot.`}</div>` : `<span class="histok">✓ All changes to ${esc(S.charName || 'your character')} are saved</span>`;
   box.innerHTML = st ? `<button class="btn small savechar" data-savechar="1" title="${st === 'new' ? 'This character has no slot in your history yet' : 'Your character changed since it was last saved'}">💾 ${st === 'new' ? 'Save new character' : 'Save current character'}</button>` : '';
 }
 document.addEventListener("click", ev => { if (!ev.target.closest("[data-savechar]")) return; const sn = histSnapshot("Saved by hand"); if (sn){ S.histChar = charKey(sn.name); save(); toast(`💾 Saved ${sn.name || 'your character'} · Lv ${sn.lv}`); } renderSaveSlot(); try { renderHistory(); } catch(e){} });
@@ -5633,7 +5634,7 @@ function guessClass(v){
   const best = Object.entries(st).sort((a,b) => b[1]-a[1])[0];
   return (v.level||0) < 10 && best[1] < 40 ? "beginner" : best[0];
 }
-$("btnImport").onclick = () => { IMPW.only = null; if (S.charImported){ $("resetModal").classList.add("open"); return; } if (!LIVE.stream) IMPW.live = false; $("impModal").classList.add("open"); try { renderLive(); } catch(e){} };
+$("btnImport").onclick = () => { IMPW.only = null; $("resetModal").classList.add("open"); };
 $("impFile").addEventListener("change", e => { const f = e.target.files[0]; if (f) loadImage(f); e.target.value = ""; });
 const drop = $("drop");
 ["dragenter","dragover"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
