@@ -959,6 +959,11 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 .savechar.hsbig{padding:10px 20px;font-size:14.5px}
 .histok{display:inline-block;padding:7px 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--good) 40%,transparent);background:color-mix(in srgb,var(--good) 10%,transparent);color:var(--good);font-size:13px;font-weight:700}
 .tile .tnote{display:block;margin-top:4px;font-size:11.5px;opacity:.75;line-height:1.35}
+.sitefoot{max-width:1400px;margin:10px auto 0;padding:22px 24px 30px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+.sf-row{display:flex;align-items:center;justify-content:space-between;gap:10px 20px;flex-wrap:wrap}
+.sf-brand{font-weight:800;color:var(--text)}
+.sf-links{display:flex;gap:6px 18px;flex-wrap:wrap}.sf-links button{background:none;border:0;padding:0;font:inherit;color:var(--muted);cursor:pointer}.sf-links button:hover{color:var(--accent)}.sf-list{margin:0;padding-left:18px;color:var(--muted);font-size:13px;line-height:1.6}.sf-list b{color:var(--text)}
+.sf-legal{margin-top:10px;font-size:11.5px;line-height:1.5;opacity:.8}
 </style>
 </head>
 <body>
@@ -1113,6 +1118,33 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
   <div id="histBody"></div>
 </main>
 
+<footer class="sitefoot">
+  <div class="sf-row">
+    <span class="sf-brand">MS Classic Damage Simulator</span>
+    <nav class="sf-links">
+      <button type="button" data-sfpop="sfContact">✉ Contact</button>
+      <button type="button" data-sfpop="sfAbout">About &amp; credits</button>
+      <button type="button" data-sfpop="sfLegal">Disclaimer</button>
+    </nav>
+  </div>
+  <div class="sf-legal">© <span id="sfYear">2026</span> MS Classic Damage Simulator · Fan-made tool, not affiliated with Nexon. MapleStory is a trademark of Nexon.</div>
+</footer>
+<div class="modal" id="sfContact"><div class="panel" style="max-width:460px">
+  <div class="mhead"><h3>✉ Contact</h3><button class="btn small" data-close="sfContact" style="margin-left:auto">✕</button></div>
+  <p class="note" style="margin:0 0 10px">Found a bug, a wrong number or a monster that's missing? Or have an idea for the tool? Let us know.</p>
+  <p class="note" style="margin:0 0 14px">Please add what you were doing, your job and level, and a screenshot if you can.</p>
+  <a class="btn primary" style="text-decoration:none" href="https://github.com/nilse1337/Mob-Filer/issues/new" target="_blank" rel="noopener">Report it on GitHub</a>
+</div></div>
+<div class="modal" id="sfAbout"><div class="panel" style="max-width:480px">
+  <div class="mhead"><h3>About &amp; credits</h3><button class="btn small" data-close="sfAbout" style="margin-left:auto">✕</button></div>
+  <p class="note" style="margin:0 0 10px">MS Classic Damage Simulator works out your accuracy, damage and best upgrades against every monster in MapleStory Classic World — from your own stat window and gear.</p>
+  <ul class="sf-list"><li><b>Monster, map and item data</b> — MeowDB</li><li><b>Usual Free Market prices</b> — Cozy Markets</li><li>Everything runs in your browser. Your character and history stay on your own device.</li></ul>
+</div></div>
+<div class="modal" id="sfLegal"><div class="panel" style="max-width:480px">
+  <div class="mhead"><h3>Disclaimer</h3><button class="btn small" data-close="sfLegal" style="margin-left:auto">✕</button></div>
+  <p class="note" style="margin:0 0 10px">This is a free, fan-made tool. It is not affiliated with or endorsed by Nexon. MapleStory and all related names and images belong to Nexon.</p>
+  <p class="note" style="margin:0">All numbers are estimates based on known formulas and community data. The game can differ, so use them as a guide.</p>
+</div></div>
 <div id="toast"></div>
 <button id="toTop" class="totop" title="Back to the top" aria-label="Back to the top">▲</button>
 <div class="modal" id="lightbox"><div class="panel" style="width:auto;max-width:92vw;padding:10px;text-align:center"><img id="lightImg" alt="" style="max-width:88vw;max-height:84vh;image-rendering:auto;border-radius:6px"><div><button class="btn small" data-close="lightbox" style="margin-top:8px">Close</button></div></div></div>
@@ -5403,6 +5435,7 @@ function renderSettings(){
   document.body.classList.toggle("light", S.theme === "light"); $("btnTheme").textContent = S.theme === "light" ? "☾" : "☀";
 }
 
+try { document.getElementById("sfYear").textContent = new Date().getFullYear(); } catch(e){}
 function renderPage(){
   if (location.hash === "#gear" || location.hash === "#history") setDrawer(false);
   const page = location.hash === "#gear" ? "gear" : location.hash === "#history" ? "hist" : "calc";
@@ -5594,6 +5627,7 @@ document.addEventListener("click", ev => { const c = ev.target.closest("[data-mc
 $("btnColDef").onclick = () => { S.mobCols = [...MCOL_DEF]; renderAll(); };
 $("fSpecial").onchange = e => { S.showSpecial = e.target.checked; renderAll(); };
 $("btnResetFilters").onclick = () => { Object.assign(S, {search:"", region:"all", status:"all", elFilter:"all", exclude:[], showSpecial:false}); $("inSearch").value = ""; renderAll(); };
+document.addEventListener("click", ev => { const b = ev.target.closest("[data-sfpop]"); if (b) $(b.dataset.sfpop).classList.add("open"); });
 document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); }));
 document.addEventListener("keydown", e => { if (e.key === "Escape"){ if (document.querySelector(".modal.open")) document.querySelectorAll(".modal.open").forEach(m => m.classList.remove("open")); else setDrawer(false); } });
 /* "Save current character" / "Save new character" appears in Your character whenever something changed */
