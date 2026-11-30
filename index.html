@@ -989,6 +989,8 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 .goalpop.on{opacity:1;transform:none}.goalpop b{color:#fca5a5}.goalpop .btn{margin-top:10px}
 .goalpop::after{content:"";position:absolute;left:90px;top:100%;border:7px solid transparent;border-top-color:color-mix(in srgb,var(--bad) 55%,var(--line2))}
 .gpx{position:absolute;top:6px;right:8px;background:none;border:0;color:var(--muted);cursor:pointer;font-size:13px}.gpx:hover{color:var(--text)}
+#goalRow .seg button{position:relative}.gadv{position:absolute;left:50%;top:-9px;transform:translateX(-50%);font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0b0f17;background:#34d399;border-radius:5px;padding:1px 5px;line-height:1.3;white-space:nowrap;pointer-events:none}
+#goalRow{margin-top:6px}
 </style>
 </head>
 <body>
@@ -4347,6 +4349,8 @@ function evalLoadout(load, model, mob, base){
     return {d, wsub, v, pct: accPart + (v.hitP - base.hitP) * 5 + dmgPart * 0.15, ko: v.ko, accFocus:true}; }
   return {d, wsub, v, pct: base.perCast > 0 ? v.perCast/base.perCast - 1 : 0, ko: v.ko};
 }
+/* damage per hit only (hit chance left out): what the Damage goal ranks by */
+const perHitPct = (e, base) => base.avgHit > 0 ? e.v.avgHit / base.avgHit - 1 : 0;
 
 /* best wearable item per slot (current item counts as a candidate) */
 function computeSets(){
@@ -4571,7 +4575,8 @@ function usefulList(R){
   const model = R.model, mob = R.mob, base = R.base, out = [], grade = S.usefulGrade === undefined ? 60 : S.usefulGrade;
   const goal = S.usefulGoal || "damage", magic = RR.sk.type === "magic";
   let lastHit = null;
-  const gainOf = load => { const e = evalLoadout(load, model, mob, base); lastHit = e.v.hitP; return e.pct; };
+  // every goal except Accuracy: damage per hit only, so accuracy upgrades only show up under the Accuracy goal
+  const gainOf = load => { const e = evalLoadout(load, model, mob, base); lastHit = e.v.hitP; return goal !== "accuracy" ? perHitPct(e, base) : e.pct; };
   const prim = () => magic ? "int" : WEAPON_MODEL(S.gear.weapon ? S.gear.weapon.sub : defaultWeapon()).P;
   // how much a change helps the chosen goal (higher = better); damage % is shown for every goal
   const metric = (slot, fromSt, toSt, sub, extra) => {
@@ -4808,7 +4813,9 @@ function splitLine(x){
 }
 /* the goal that can actually help right now: no point in damage, attack, crit or main stat when you can't hit the monster,
    and no point in accuracy when you already hit it 100% */
-let LAST_EG = null;   // last shown monster + goal, for the "this goal can't help" pop-up
+let LAST_EG = null;
+/* the goal we'd advise against this monster: Accuracy while you miss it more than 5% of the time, otherwise Damage */
+function adviceGoal(R){ const h = R.base.hitP; return RR.sk.type !== "magic" && h != null && h < 0.95 ? "accuracy" : "damage"; }   // last shown monster + goal, for the "this goal can't help" pop-up
 function effectiveGoal(R){
   const want = S.usefulGoal || "damage", magic = RR.sk.type === "magic", h = R.base.hitP;
   const lbl = k => goalLabel(k, (GOALS.find(g => g[0] === k) || [k, k])[1]);
@@ -4919,9 +4926,9 @@ function renderSets0(){
   $("colSetHead").innerHTML = colHead("Best possible set", "best item per slot for your level and build, all slots free, with the scrolls you pick", R.withScrolls.pct, R.withScrolls.ko, R.base.ko, "set");
   const ug = S.usefulGrade === undefined ? 60 : S.usefulGrade;
   const segs = (attr, opts, cur, tipf) => `<div class="seg">${opts.map(([v, l]) => `<button data-${attr}="${v}" class="${cur === v ? 'on' : ''}"${tipf ? ` data-tip="${esc(tipf(v))}"` : ''}>${l}</button>`).join("")}</div>`;
-  $("colScrHead").innerHTML = `<div class="colhead uhead"><div><h3>Most useful upgrades</h3><div class="note">${S.gearView === "set" ? '<b style="color:var(--accent)">on top of the Best possible set</b> · ' : ''}vs <b>${esc(R.mob.name)}</b>${R.base.hitP != null && R.base.hitP < 0.05 ? ` · <b style="color:var(--bad)">you can't hit it yet (${(R.base.hitP*100).toFixed(R.base.hitP > 0 ? 1 : 0)}%)</b>` : R.base.hitP != null && R.base.hitP < 0.999 ? ` · you hit it ${(R.base.hitP*100).toFixed(0)}%, so ACC counts too` : ''} <button type="button" class="pickmob" data-pickmob="1" title="Pick another monster for these upgrades">🎯 Select a different monster</button></div>
+  $("colScrHead").innerHTML = `<div class="colhead uhead"><div><h3>Most useful upgrades</h3><div class="note">${S.gearView === "set" ? '<b style="color:var(--accent)">on top of the Best possible set</b> · ' : ''}vs <b>${esc(R.mob.name)}</b>${R.base.hitP != null && R.base.hitP < 0.05 ? ` · <b style="color:var(--bad)">you can't hit it yet (${(R.base.hitP*100).toFixed(R.base.hitP > 0 ? 1 : 0)}%)</b>` : R.base.hitP != null && R.base.hitP < 0.999 ? ` · you hit it ${(R.base.hitP*100).toFixed(0)}%` : ''} <button type="button" class="pickmob" data-pickmob="1" title="Pick another monster for these upgrades">🎯 Select a different monster</button></div>
     <div class="utool">
-      <div class="uopt" id="goalRow"><span class="ulbl">Goal</span>${segs("ugoal", GOALS.map(([k, l]) => [k, goalLabel(k, l)]), (LAST_EG = {R, eg:effectiveGoal(R)}).eg.goal, goalTip)}</div>
+      <div class="uopt" id="goalRow"><span class="ulbl">Goal</span>${segs("ugoal", GOALS.map(([k, l]) => [k, goalLabel(k, l) + (k === adviceGoal(R) ? '<span class="gadv">Advice</span>' : '')]), (LAST_EG = {R, eg:effectiveGoal(R)}).eg.goal, goalTip)}</div>
       <div class="uopt"><span class="ulbl">Scrolls</span>${segs("ugrade", [[0,"None"],[100,"100%"],[60,"60%"],[10,"10%"]], ug, g => g ? `Count ${g}% scrolls, as if every one works` : 'Leave scrolls out')}</div>
       <div class="uopt"><span class="ulbl">New items</span>${segs("unew", [[1,"Yes"],[0,"No"]], S.usefulNew === false ? 0 : 1)}</div>
     </div>
@@ -5639,7 +5646,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796081370";
+const BUILD_VER = "1796081615";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
