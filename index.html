@@ -1196,7 +1196,7 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
     <p class="note" style="margin:0 0 12px">Pinned ★ monsters, monsters you edited and the theme always stay.</p>
     <div class="ropts">
       <button class="ropt" id="resetNew" hidden><span class="ri">📷</span><span><b>Make a new scan</b><small>Keep everything (and the history) and scan your character again — or another character.</small></span></button>
-      <button class="ropt" id="resetYes"><span class="ri">↺</span><span><b>Reset this character</b><small>Clears <span id="resetWho">this character</span>: stats, gear, choices, buffs — and its history. Other characters' history stays.</small></span></button>
+      <button class="ropt" id="resetYes"><span class="ri">↺</span><span><b>Reset this character</b><small>Clears <span id="resetWho">this character</span> from the tool: stats, gear, choices, buffs. Your saved character history stays — every character, this one too.</small></span></button>
       <button class="ropt danger" id="resetAll"><span class="ri">🗑</span><span><b>Reset all characters</b><small>Clears everything, including the history of every character. Can't be undone.</small></span></button>
     </div>
   </div>
@@ -5581,7 +5581,7 @@ setTimeout(() => { if (S.importDone && tourPending() && !$("setModal").classList
 var WELCOME_PEEK = false;
 $("welcomeClose").onclick = () => { WELCOME_PEEK = true; $("welcome").classList.remove("on"); };
 $("welcomeGo").onclick = () => { $("btnImport").click(); };
-$("resetYes").onclick = () => { histForget(S.charName || ""); resetEverything(); };
+$("resetYes").onclick = () => { try { if (histDirty()) histSnapshot("Saved before a reset"); } catch(e){} resetEverything(); };   // the history is never touched here: only "Reset all characters" clears it
 $("btnFilters").onclick = ev => { ev.stopPropagation(); $("fPanel").classList.toggle("open"); };
 document.addEventListener("click", ev => { if ($("fPanel").classList.contains("open") && !ev.composedPath().some(n => n.classList && n.classList.contains("fwrap"))) $("fPanel").classList.remove("open"); });
 document.addEventListener("click", ev => { const c = ev.target.closest("[data-mcol]"); if (!c) return; const k = c.dataset.mcol; let on = Array.isArray(S.mobCols) ? [...S.mobCols] : [...MCOL_DEF]; on = on.includes(k) ? on.filter(x => x !== k) : [...on, k]; S.mobCols = on; renderAll(); });
