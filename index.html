@@ -975,6 +975,7 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 .worldsel{display:inline-flex;gap:2px;padding:3px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2)}.worldsel:empty{display:none}
 .worldsel button{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;opacity:.5;transition:all .15s}.worldsel button i{width:8px;height:8px;border-radius:50%;background:var(--wc)}
 .worldsel button:hover{opacity:.8;filter:none}.worldsel button.on{opacity:1;filter:none;background:color-mix(in srgb,var(--wc) 22%,transparent);box-shadow:inset 0 0 0 1.5px var(--wc)}
+.hbuild{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;color:#c4b5fd;background:rgba(139,92,246,.14);padding:2px 7px;border-radius:6px;white-space:nowrap}.hbuild.chg{color:#fcd34d;background:rgba(245,158,11,.16)}.hbuild i{font-style:normal;opacity:.8;margin-left:3px}
 </style>
 </head>
 <body>
@@ -3953,10 +3954,12 @@ function snapNow(why){
   for (const [k, g] of Object.entries(S.gear || {})) if (g) gear[k] = JSON.parse(JSON.stringify(g));
   let pic = ""; if (S.charPic){ pic = picKey(S.charPic); HIST.pics[pic] = S.charPic; }
   const snap = {id:Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t:Date.now(), why:why || "", name:S.charName || "", pic, lv:S.level, job:c.job, fame:S.fame,
-    st:{str:c.str, dex:c.dex, int:c.int, luk:c.luk, acc:S.baseAcc, atkMin:c.atkMin, atkMax:c.atkMax, magic:c.magic, critRate:c.critRate, critDmg:c.critDmg}, gear, builds:S.builds ? JSON.parse(JSON.stringify(S.builds)) : null, skill:S.skill, skillLv:S.skillLv};
+    st:{str:c.str, dex:c.dex, int:c.int, luk:c.luk, acc:S.baseAcc, atkMin:c.atkMin, atkMax:c.atkMax, magic:c.magic, critRate:c.critRate, critDmg:c.critDmg}, gear, builds:S.builds ? JSON.parse(JSON.stringify(S.builds)) : null, build:curBuildLabel(), skill:S.skill, skillLv:S.skillLv};
   return snap;
 }
-const snapSig = s => JSON.stringify([s.lv, s.job, s.fame, s.st, s.gear, s.pic]);
+const snapSig = s => JSON.stringify([s.lv, s.job, s.fame, s.st, s.gear, s.pic, s.build || null]);
+/* the build in use right now (picked or detected), as its label — e.g. "STR bandit" */
+function curBuildLabel(){ try { const cb = currentBuild(); if (!cb) return null; const it = BUILDS[cb.gk].list.find(x => x.k === cb.k); return it ? it.l : null; } catch(e){ return null; } }
 /* is there something to save? "new" = this character has no slot yet, "changed" = it differs from its loaded snapshot */
 function histDirty(){
   if (!hasChar()) return null;
@@ -4006,7 +4009,7 @@ function renderHistory(){
   const latestOf = n => all.find(s => skey(s) === n);
   const viewSw = `<div class="hview"><div class="seg">${[["slots","👤 Per character"],["list","☰ One list"]].map(([k, l]) => `<button data-histview="${k}" class="${(flat ? 'list' : 'slots') === k ? 'on' : ''}">${l}</button>`).join("")}</div></div>`;
   const tabs = flat ? '' : `<div class="htabs">${names.map(n => { const isCur = n === curKey(), ld = isCur && HIST.snaps.find(x => x.id === S.curSnap && skey(x) === n), l = ld || latestOf(n), p = l.pic && HIST.pics[l.pic];
-    return `<div class="htab ${n === S.histChar ? 'on' : ''} ${isCur ? 'cur' : ''}" data-histchar="${esc(n)}" role="button" tabindex="0">${p ? `<img src="${p}" alt="">` : '<span class="hnopic">🧍</span>'}<span class="htxt"><b>${esc(l.name || "Unnamed")}</b><small>Lv ${l.lv} · ${esc((JOBS[l.job] || {}).label || l.job)}</small>${isCur ? `<span class="hslot cur">● This is your current slot</span>` : `<button class="hslot sw" data-histuse="${l.id}" title="Use ${esc(l.name || 'this character')} on every page">⇄ Switch to this slot</button>`}</span></div>`; }).join("")}</div>`;
+    return `<div class="htab ${n === S.histChar ? 'on' : ''} ${isCur ? 'cur' : ''}" data-histchar="${esc(n)}" role="button" tabindex="0">${p ? `<img src="${p}" alt="">` : '<span class="hnopic">🧍</span>'}<span class="htxt"><b>${esc(l.name || "Unnamed")}</b><small>Lv ${l.lv} · ${esc((JOBS[l.job] || {}).label || l.job)}${l.build ? ` · ${esc(l.build)}` : ''}</small>${isCur ? `<span class="hslot cur">● This is your current slot</span>` : `<button class="hslot sw" data-histuse="${l.id}" title="Use ${esc(l.name || 'this character')} on every page">⇄ Switch to this slot</button>`}</span></div>`; }).join("")}</div>`;
   const list = flat ? all : all.filter(s => skey(s) === S.histChar);
   const prevOf = s => list.slice(list.indexOf(s) + 1).find(x => skey(x) === skey(s));
   const fmtD = t => new Date(t).toLocaleString("en-GB", {day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit"});
@@ -4024,7 +4027,7 @@ function renderHistory(){
       <div class="hmain" data-histopen="${s.id}">
         <div class="hpic">${p ? `<img src="${p}" alt="">` : '<span>🧍</span>'}</div>
         <div class="hwhen"><b>${esc(s.name || "Unnamed")}</b><small>${fmtD(s.t)}${s.why ? ' · ' + esc(s.why) : ''}</small></div>
-        <div class="hlv"><b>Lv ${s.lv}</b>${lvD ? `<i class="${lvD > 0 ? 'up' : 'down'}">${lvD > 0 ? '+' : ''}${lvD}</i>` : ''}<small>${esc(J ? J.label : s.job)}${s.fame != null ? ` · Fame ${s.fame}` : ''}</small></div>
+        <div class="hlv"><b>Lv ${s.lv}</b>${lvD ? `<i class="${lvD > 0 ? 'up' : 'down'}">${lvD > 0 ? '+' : ''}${lvD}</i>` : ''}<small>${esc(J ? J.label : s.job)}${s.fame != null ? ` · Fame ${s.fame}` : ''}</small>${s.build ? `<span class="hbuild ${prev && prev.build && prev.build !== s.build ? 'chg' : ''}" title="${prev && prev.build && prev.build !== s.build ? esc(`Build changed: ${prev.build} → ${s.build}`) : 'Build'}">🧭 ${esc(s.build)}${prev && prev.build && prev.build !== s.build ? ' <i>changed</i>' : ''}</span>` : ''}</div>
         <div class="hchips">${chips}</div>
         <div class="hgsum"><b>${gk.length}</b> items${changed.length ? `<small class="up">${changed.length} changed</small>` : '<small>&nbsp;</small>'}</div>
         <div class="huse">${s.id === S.curSnap ? '<span class="hloaded">● Loaded</span>' : `<button class="hslot sw" data-histuse="${s.id}" title="Use this character on every page">⇄ Use this</button>`}</div>
@@ -5546,7 +5549,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796079077";
+const BUILD_VER = "1796079417";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
