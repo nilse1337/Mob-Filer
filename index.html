@@ -943,7 +943,7 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 .utool .uopt{display:flex;align-items:center;gap:8px}.utool .ulbl{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .utool .seg button{padding:5px 11px;font-size:12.5px}
 .ufoot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
-.ufoot .pzbar{margin:0;padding:5px 10px;border-radius:999px}.ufoot .pzbar .note{margin:0}
+.ufoot .pzbar{margin:0;padding:0;border:0;background:none;border-radius:0}.ufoot .pzbar .note{margin:0}
 #scrollList .urow{grid-template-columns:22px 40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 4px}
 .uic{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--panel2)}.uic img{max-width:34px;max-height:34px;image-rendering:pixelated}.uic .iicon{margin:0}
 .utitle{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14.5px}
@@ -5502,7 +5502,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796076972";
+const BUILD_VER = "1796077171";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
