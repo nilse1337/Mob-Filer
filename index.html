@@ -956,7 +956,7 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 .pzchip.none{color:var(--muted);background:var(--panel2);border-color:var(--line2)}
 #scrollList .ualts{grid-column:1/-1}
 .histsave{display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px 0 16px;text-align:center}.histsave:empty{display:none}
-.histsave .savechar.hsbig{padding:10px 20px;font-size:14.5px}
+.savechar.hsbig{padding:10px 20px;font-size:14.5px}
 .histok{display:inline-block;padding:7px 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--good) 40%,transparent);background:color-mix(in srgb,var(--good) 10%,transparent);color:var(--good);font-size:13px;font-weight:700}
 </style>
 </head>
@@ -3840,9 +3840,10 @@ function randomTemplate(){
   c.atkMax = Math.round(W * (1 + (P * wm.W + Q) / 100)); c.atkMin = Math.round(W * (0.8 + (P * m * wm.W + Q) / 100));
   c.magic = Math.floor(c.int / 2) + (gs.matk || 0);
   S.baseAcc = accFromStatWindow(cls, lv, c);
-  S.builds = Object.assign({}, S.builds, {[grp]: bk}); S.statWin = null; S.charTemplate = Date.now(); S.gearSel = null;
+  S.builds = Object.assign({}, S.builds, {[grp]: bk}); S.statWin = null; S.charTemplate = Date.now(); S.gearSel = null; S.charName = "Random template"; S.charPic = null; S.charLook = null;
   Object.keys(IMGS).forEach(k => delete IMGS[k]); saveImgs();
   renderAll();
+  setTimeout(() => { try { histSnapshot(`Random template · ${jobOf().label}`); renderSaveSlot(); renderHistory(); } catch(e){} }, 0);   // every random character gets a row in the history
   toast(`🎲 Example character: ${jobOf().label}, Lv ${lv}${BUILDS[grp] ? ' · ' + G.list.find(x => x.k === bk).l : ''}. Import your own stats any time.`);
 }
 document.addEventListener("click", ev => {
@@ -3861,6 +3862,7 @@ function histSave(){ try { localStorage.setItem(HIST_KEY, JSON.stringify(HIST));
   try { localStorage.setItem(HIST_KEY, JSON.stringify(HIST)); } catch(e2){} } }
 const picKey = d => { let h = 0; for (let i = 0; i < d.length; i += 7) h = (h * 31 + d.charCodeAt(i)) | 0; return "p" + (h >>> 0).toString(36) + d.length.toString(36); };
 const charKey = n => (n || "").trim().toLowerCase() || "?";
+const hasChar = () => !!(S.charImported || S.charTemplate);   // a scanned character or a random template
 const curKey = () => S.curSlot || charKey(S.charName);
 /* the current character as a snapshot (not saved) — also used to see if anything changed since the loaded one */
 function snapNow(why){
@@ -3874,14 +3876,14 @@ function snapNow(why){
 const snapSig = s => JSON.stringify([s.lv, s.job, s.fame, s.st, s.gear, s.pic]);
 /* is there something to save? "new" = this character has no slot yet, "changed" = it differs from its loaded snapshot */
 function histDirty(){
-  if (!S.charImported) return null;
+  if (!hasChar()) return null;
   const now = snapNow(""), k = charKey(now.name);
   if (!HIST.snaps.some(x => charKey(x.name) === k)) return "new";
   const ld = HIST.snaps.find(x => x.id === S.curSnap && charKey(x.name) === k) || [...HIST.snaps].reverse().find(x => charKey(x.name) === k);
   return ld && snapSig(ld) === snapSig(now) ? null : "changed";
 }
 function histSnapshot(why){
-  if (!S.charImported) return null;
+  if (!hasChar()) return null;
   const snap = snapNow(why);
   // nothing changed since the last snapshot of this character: just move its time
   const prev = [...HIST.snaps].reverse().find(s => charKey(s.name) === charKey(snap.name));
@@ -3914,7 +3916,7 @@ const HST = [["str","STR"],["dex","DEX"],["int","INT"],["luk","LUK"],["acc","ACC
 function renderHistory(){
   const box = $("histBody"); if (!box) return;
   const names = [...new Set(HIST.snaps.map(s => charKey(s.name)))];
-  if (!HIST.snaps.length){ box.innerHTML = `<div class="hempty"><div style="font-size:34px">📜</div><b>No history yet</b><div class="note">Every time you import or update your stats or gear, a snapshot is saved here — with the date, your stats, your gear and a picture of your character.</div><button class="btn primary" data-update="stat" style="margin-top:12px">📷 Update stat window</button></div>`; return; }
+  if (!HIST.snaps.length){ box.innerHTML = `<div class="hempty"><div style="font-size:34px">📜</div><b>No history yet</b><div class="note">Every time you import or update your stats or gear, a snapshot is saved here — with the date, your stats, your gear and a picture of your character.</div>${hasChar() ? `<button class="btn savechar hsbig" data-histsave="1" style="margin-top:12px">💾 Save current character to history</button>` : `<button class="btn primary" data-newscan="1" style="margin-top:12px">📷 Make a new scan</button>`}</div>`; return; }
   if (!S.histChar || !names.includes(S.histChar)) S.histChar = names.includes(curKey()) ? curKey() : names[names.length - 1];
   const list = HIST.snaps.filter(s => charKey(s.name) === S.histChar).sort((a, b) => b.t - a.t || HIST.snaps.indexOf(b) - HIST.snaps.indexOf(a));
   const latestOf = n => HIST.snaps.filter(s => charKey(s.name) === n).sort((a, b) => b.t - a.t || HIST.snaps.indexOf(b) - HIST.snaps.indexOf(a))[0];
@@ -3944,7 +3946,7 @@ function renderHistory(){
       ${open ? `<div class="hdetail">${gearList}<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn small" data-histdel="${s.id}">✕ Delete this snapshot</button><button class="btn small primary" data-histuse="${s.id}">↺ Load this snapshot</button></div></div>` : ''}
     </div>`; }).join("");
   const cur = curKey() === S.histChar, saved = names.includes(curKey()), latest = list[0];
-  const bar = !saved && S.charImported ? `<div class="hbar"><span class="note">Your current character${S.charName ? ` (${esc(S.charName)})` : ''} isn't in a saved slot yet.</span><button class="btn small primary" data-histsave="1">💾 Save it as a slot</button></div>` : `${cur ? '' : `<div class="hbar"><span class="note">You're looking at another slot. The other pages still use ${esc(S.charName || 'your current character')}.</span>${latest ? `<button class="btn small primary" data-histuse="${latest.id}">⇄ Switch to this slot</button>` : ''}</div>`}`;
+  const bar = !saved && hasChar() ? `<div class="hbar"><span class="note">Your current character${S.charName ? ` (${esc(S.charName)})` : ''} isn't in a saved slot yet.</span><button class="btn small primary" data-histsave="1">💾 Save it as a slot</button></div>` : `${cur ? '' : `<div class="hbar"><span class="note">You're looking at another slot. The other pages still use ${esc(S.charName || 'your current character')}.</span>${latest ? `<button class="btn small primary" data-histuse="${latest.id}">⇄ Switch to this slot</button>` : ''}</div>`}`;
   box.innerHTML = tabs + bar + `<div class="hlist">${rows}</div>`;
 }
 document.addEventListener("click", ev => {
@@ -5593,10 +5595,10 @@ document.addEventListener("keydown", e => { if (e.key === "Escape"){ if (documen
 /* "Save current character" / "Save new character" appears in Your character whenever something changed */
 function renderSaveSlot(){
   const box = $("saveSlotBox"); if (!box) return; let st = null; try { st = histDirty(); } catch(e){}
-  const hb = $("histSaveBar"); if (hb) hb.innerHTML = !S.charImported ? '' : st ? `<button class="btn savechar hsbig" data-savechar="1">💾 ${st === 'new' ? `Save ${esc(S.charName || 'this character')} as a new history slot` : 'Save these changes to your history'}</button><div class="note">${st === 'new' ? 'This character has no slot in your history yet.' : `${esc(S.charName || 'Your character')} changed since it was last saved — this adds a new snapshot.`}</div>` : `<span class="histok">✓ All changes to ${esc(S.charName || 'your character')} are saved</span>`;
+  const hb = $("histSaveBar"); if (hb) hb.innerHTML = !hasChar() || !HIST.snaps.length ? '' : st ? `<button class="btn savechar hsbig" data-savechar="1">💾 ${st === 'new' ? `Save ${esc(S.charName || 'this character')} as a new history slot` : 'Save these changes to your history'}</button><div class="note">${st === 'new' ? 'This character has no slot in your history yet.' : `${esc(S.charName || 'Your character')} changed since it was last saved — this adds a new snapshot.`}</div>` : `<span class="histok">✓ All changes to ${esc(S.charName || 'your character')} are saved</span>`;
   box.innerHTML = st ? `<button class="btn small savechar" data-savechar="1" title="${st === 'new' ? 'This character has no slot in your history yet' : 'Your character changed since it was last saved'}">💾 ${st === 'new' ? 'Save new character' : 'Save current character'}</button>` : '';
 }
-document.addEventListener("click", ev => { if (!ev.target.closest("[data-savechar]")) return; const sn = histSnapshot("Saved by hand"); if (sn){ S.histChar = charKey(sn.name); save(); toast(`💾 Saved ${sn.name || 'your character'} · Lv ${sn.lv}`); } renderSaveSlot(); try { renderHistory(); } catch(e){} });
+document.addEventListener("click", ev => { if (ev.target.closest("[data-newscan]")){ $("btnNewScan").click(); return; } if (!ev.target.closest("[data-savechar]")) return; const sn = histSnapshot("Saved by hand"); if (sn){ S.histChar = charKey(sn.name); save(); toast(`💾 Saved ${sn.name || 'your character'} · Lv ${sn.lv}`); } renderSaveSlot(); try { renderHistory(); } catch(e){} });
 /* click the monster picture in the details to see it big */
 document.addEventListener("click", ev => {
   const z = ev.target.closest("[data-zoompic]");
