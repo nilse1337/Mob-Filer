@@ -925,6 +925,7 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 .imapmob{display:inline-grid;place-items:center;width:20px;height:18px;margin-left:2px;vertical-align:middle}.imapmob .mobpic{width:20px;height:18px;display:grid;place-items:center}.imapmob img{max-width:20px;max-height:18px;object-fit:contain}.imapmob .mobpic.none{display:none}
 .pchip.pspawn{position:relative;margin-left:12px}.pchip.pspawn::before{content:"";position:absolute;left:-18px;width:18px;top:50%;height:1.5px;transform:translateY(-50%);background:rgba(255,255,255,.28);pointer-events:none}
 .tipmap{display:block;height:180px;width:auto;max-width:300px;object-fit:contain;border-radius:8px;margin:2px auto 8px;image-rendering:pixelated;background:#0b0f17;padding:4px}
+.imap .imapn{display:inline-flex;align-items:center;gap:3px;margin-left:4px;padding-left:7px;border-left:1px solid rgba(255,255,255,.18);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -5259,7 +5260,7 @@ function renderInspector(){
       ${kst("Defense", `${e.pdef}<i>/</i>${e.mdef}`, "P.DEF / M.DEF", "", "#94a3b8")}
     </div>
     ${elChips ? `<div class="elchips">${elChips}</div>` : '<div class="note" style="margin:2px 0 10px">No weaknesses or resistances.</div>'}
-    ${maps.length ? `<div class="imaps">${maps.slice(0, 3).map(([id, n]) => { const nm = MAP_NAMES[id] || [id, ""]; return `<a class="imap" href="https://meowdb.com/msclassic/maps/${id}" target="_blank" rel="noopener" title="${esc(nm[1] || '')} — ${n} ${esc(e.name)} on this map — open on MeowDB">📍 ${esc(nm[0])} <b>${n}</b><span class="imapmob">${mobPic(e)}</span></a>`; }).join("")}</div>` : ''}
+    ${maps.length ? `<div class="imaps">${maps.slice(0, 3).map(([id, n]) => { const nm = MAP_NAMES[id] || [id, ""]; return `<a class="imap" href="https://meowdb.com/msclassic/maps/${id}" target="_blank" rel="noopener" title="${esc(nm[1] || '')} — ${n} ${esc(e.name)} on this map — open on MeowDB">📍 ${esc(nm[0])} <span class="imapn">👾 <b>${n}</b></span></a>`; }).join("")}</div>` : ''}
     <div class="tabs sw ${S.tab==='dmg'?'dmg':''}" title="Switch between accuracy and damage"><button data-tab="acc" class="${S.tab==='acc'?'on':''}">🎯 Accuracy</button><span class="swhint">⇄</span><button data-tab="dmg" class="${S.tab==='dmg'?'on':''}">⚔ Damage</button></div>
     ${S.tab === "dmg" ? dmgTab(e) : accTab(e)}
     ${editBox(e)}`;
