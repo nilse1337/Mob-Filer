@@ -984,6 +984,11 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 .mpname{font-weight:700}.mplv,.mpko{font-size:12px;color:var(--muted);white-space:nowrap}.mphit{font-size:12px;font-weight:700;white-space:nowrap}
 .ushift{margin:8px 0 6px;padding:10px 12px;border-radius:10px;border:1px solid color-mix(in srgb,#f59e0b 45%,var(--line));background:color-mix(in srgb,#f59e0b 9%,var(--panel2));font-size:12.5px;line-height:1.45;color:var(--text)}.ushift b{color:#fcd34d}
 .gauto{font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#fcd34d;border:1px solid #f59e0b88;border-radius:5px;padding:0 4px;margin-left:4px}
+#goalRow{position:relative}
+.goalpop{position:absolute;left:0;bottom:calc(100% + 10px);z-index:30;width:min(400px,90vw);padding:12px 14px 12px;border-radius:12px;background:#0f1522;border:1px solid color-mix(in srgb,var(--bad) 55%,var(--line2));box-shadow:0 12px 30px rgba(0,0,0,.5);font-size:12.5px;line-height:1.45;color:var(--text);opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s}
+.goalpop.on{opacity:1;transform:none}.goalpop b{color:#fca5a5}.goalpop .btn{margin-top:10px}
+.goalpop::after{content:"";position:absolute;left:90px;top:100%;border:7px solid transparent;border-top-color:color-mix(in srgb,var(--bad) 55%,var(--line2))}
+.gpx{position:absolute;top:6px;right:8px;background:none;border:0;color:var(--muted);cursor:pointer;font-size:13px}.gpx:hover{color:var(--text)}
 </style>
 </head>
 <body>
@@ -1170,11 +1175,6 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
   <div class="mhead"><h3>🎯 Select a monster</h3><button class="btn small" data-close="mobPick" style="margin-left:auto">✕</button></div>
   <input class="txt" id="mpSearch" placeholder="Search monster…" autocomplete="off" style="width:100%;margin-bottom:10px">
   <div class="mplist" id="mpList"></div>
-</div></div>
-<div class="modal" id="goalBlock"><div class="panel" style="max-width:440px">
-  <div class="mhead"><h3 id="gbTitle">You can't hit this monster</h3><button class="btn small" data-close="goalBlock" style="margin-left:auto">✕</button></div>
-  <p class="note" id="gbText" style="margin:0 0 14px;line-height:1.5"></p>
-  <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn" id="gbKeep">Show Accuracy upgrades</button><button class="btn primary" id="gbPick">🎯 Select a different monster</button></div>
 </div></div>
 <div id="toast"></div>
 <button id="toTop" class="totop" title="Back to the top" aria-label="Back to the top">▲</button>
@@ -4814,8 +4814,7 @@ function effectiveGoal(R){
 function usefulColumn(R){
   const onSet = S.gearView === "set", eg = effectiveGoal(R), keep = S.usefulGoal;
   S.usefulGoal = eg.goal; let L; try { L = onSet ? usefulOnSet(R) : usefulList(R); } finally { S.usefulGoal = keep; }
-  const goal = eg.goal, shift = eg.note ? `<div class="ushift">⚠ ${eg.note}</div>` : '';
-  return shift + usefulColumn0(R, L, goal, onSet);
+  return usefulColumn0(R, L, eg.goal, onSet);
 }
 function usefulColumn0(R, L, goal, onSet){
   if (!L.length && onSet) return `<div class="empty">Nothing beats the best possible set for this goal — try another goal or scroll % above.</div>`;
@@ -4913,7 +4912,7 @@ function renderSets0(){
   const segs = (attr, opts, cur, tipf) => `<div class="seg">${opts.map(([v, l]) => `<button data-${attr}="${v}" class="${cur === v ? 'on' : ''}"${tipf ? ` data-tip="${esc(tipf(v))}"` : ''}>${l}</button>`).join("")}</div>`;
   $("colScrHead").innerHTML = `<div class="colhead uhead"><div><h3>Most useful upgrades</h3><div class="note">${S.gearView === "set" ? '<b style="color:var(--accent)">on top of the Best possible set</b> · ' : ''}vs <b>${esc(R.mob.name)}</b>${R.base.hitP != null && R.base.hitP < 0.05 ? ` · <b style="color:var(--bad)">you can't hit it yet (${(R.base.hitP*100).toFixed(R.base.hitP > 0 ? 1 : 0)}%)</b>` : R.base.hitP != null && R.base.hitP < 0.999 ? ` · you hit it ${(R.base.hitP*100).toFixed(0)}%, so ACC counts too` : ''} <button type="button" class="pickmob" data-pickmob="1" title="Pick another monster for these upgrades">🎯 Select a different monster</button></div>
     <div class="utool">
-      <div class="uopt"><span class="ulbl">Goal</span>${segs("ugoal", GOALS.map(([k, l]) => [k, goalLabel(k, l)]), (LAST_EG = {R, eg:effectiveGoal(R)}).eg.goal, goalTip)}</div>
+      <div class="uopt" id="goalRow"><span class="ulbl">Goal</span>${segs("ugoal", GOALS.map(([k, l]) => [k, goalLabel(k, l)]), (LAST_EG = {R, eg:effectiveGoal(R)}).eg.goal, goalTip)}</div>
       <div class="uopt"><span class="ulbl">Scrolls</span>${segs("ugrade", [[0,"None"],[100,"100%"],[60,"60%"],[10,"10%"]], ug, g => g ? `Count ${g}% scrolls, as if every one works` : 'Leave scrolls out')}</div>
       <div class="uopt"><span class="ulbl">New items</span>${segs("unew", [[1,"Yes"],[0,"No"]], S.usefulNew === false ? 0 : 1)}</div>
     </div>
@@ -5054,20 +5053,21 @@ document.addEventListener("click", ev => {
 document.addEventListener("input", ev => { if (ev.target.id === "mpSearch") renderMobPick(); });
 document.addEventListener("keydown", ev => { if (ev.target.id === "mpSearch" && ev.key === "Enter"){ const f = $("mpList").querySelector("[data-mppick]"); if (f) f.click(); } });
 
-/* pop-up when a goal can't help against the selected monster */
+/* small pop-up above the goal bar when a goal can't help against the selected monster */
 function goalBlocked(k, R){
-  const nm = esc(R.mob.name), lbl = esc(goalLabel(k, (GOALS.find(g => g[0] === k) || [k, k])[1])), h = R.base.hitP || 0;
-  const cant = k !== "accuracy";
-  $("gbTitle").textContent = cant ? `You can't hit ${R.mob.name}` : `You already hit ${R.mob.name} 100%`;
-  $("gbText").innerHTML = cant
-    ? `Improving <b>${lbl}</b> has no meaning while you can't hit <b>${nm}</b> (${(h*100).toFixed(h > 0 ? 1 : 0)}% hit). You first need about <b>+${Math.max(1, Math.round((R.mob.accMin || 0) - (R.base.acc || 0)))} ACC</b>.<br><br>Select a monster you can hit, or keep looking at the Accuracy upgrades.`
-    : `More <b>Accuracy</b> adds nothing against <b>${nm}</b>: you never miss it. Select a harder monster, or keep looking at the Damage upgrades.`;
-  $("gbKeep").textContent = cant ? "Show Accuracy upgrades" : "Show Damage upgrades";
-  $("goalBlock").classList.add("open");
+  const row = $("goalRow"); if (!row) return;
+  const nm = esc(R.mob.name), lbl = esc(goalLabel(k, (GOALS.find(g => g[0] === k) || [k, k])[1])), h = R.base.hitP || 0, cant = k !== "accuracy";
+  const txt = cant
+    ? `<b>Improving ${lbl} has no meaning</b> while you can't hit ${nm} (${(h*100).toFixed(h > 0 ? 1 : 0)}% hit). You first need about <b>+${Math.max(1, Math.round((R.mob.accMin || 0) - (R.base.acc || 0)))} ACC</b>, so Accuracy stays selected.`
+    : `<b>More Accuracy adds nothing:</b> you already hit ${nm} 100%, so Damage stays selected.`;
+  let pop = $("goalPop"); if (pop) pop.remove();
+  row.insertAdjacentHTML("beforeend", `<div class="goalpop" id="goalPop" role="dialog"><button class="gpx" data-gpclose="1" aria-label="Close">✕</button><div>${txt}</div><button type="button" class="btn primary small" data-gppick="1">🎯 Select a different monster</button></div>`);
+  requestAnimationFrame(() => { const p = $("goalPop"); if (p) p.classList.add("on"); });
 }
 document.addEventListener("click", ev => {
-  if (ev.target.closest("#gbPick")){ $("goalBlock").classList.remove("open"); const b = document.querySelector("[data-pickmob]"); if (b) b.click(); return; }
-  if (ev.target.closest("#gbKeep")) $("goalBlock").classList.remove("open");
+  const pop = $("goalPop"); if (!pop) return;
+  if (ev.target.closest("[data-gppick]")){ pop.remove(); const b = document.querySelector("[data-pickmob]"); if (b) b.click(); return; }
+  if (ev.target.closest("[data-gpclose]") || (!ev.target.closest("#goalPop") && !ev.target.closest("[data-ugoal]"))) pop.remove();
 });
 
 const TIP_EXPH = `<b>EXP / Mob — how it's ranked</b><ul><li>Only the monster's <b>EXP per kill</b> counts: the most EXP first.</li><li>Ties: the one you kill in fewer hits wins.</li><li>Pick <b>EXP / Hit</b> to also weigh how fast you kill it.</li></ul>`;
@@ -5630,7 +5630,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796081074";
+const BUILD_VER = "1796081237";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
