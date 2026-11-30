@@ -507,7 +507,7 @@ html.touring,html.touring body{overflow:hidden}
 .htab.on{border-color:var(--c-char);background:color-mix(in srgb,var(--c-char) 14%,var(--panel2))}.htab img{width:34px;height:40px;object-fit:contain;image-rendering:pixelated}.htab small{display:block;color:var(--muted);font-size:11.5px}
 .hlist{display:flex;flex-direction:column;gap:8px}
 .hrow{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}.hrow.open{border-color:color-mix(in srgb,var(--c-char) 50%,var(--line))}
-.hmain{display:grid;grid-template-columns:28px 64px 190px 150px 1fr 80px 104px 44px 18px;gap:12px;align-items:center;padding:8px 14px 8px 8px;cursor:pointer}.hmain:hover{background:var(--panel2)}
+.hmain{display:grid;grid-template-columns:28px 64px 190px 150px 1fr 80px 104px 44px 18px;gap:12px;align-items:center;padding:8px 14px 8px 8px;cursor:pointer}.hrow:hover{background:var(--panel2)}
 .hpic{width:64px;height:72px;border-radius:10px;display:grid;place-items:center;background:radial-gradient(circle at 50% 65%,color-mix(in srgb,var(--c-char) 20%,var(--panel2)),var(--panel2));overflow:hidden;font-size:28px}.hpic img{max-width:100%;max-height:100%;image-rendering:pixelated}
 .hwhen b{display:block;font-size:14px}.hlv b{display:inline-block;font-size:14px}.hwhen small,.hlv small,.hgsum small{display:block;color:var(--muted);font-size:12px}.hlv i.up{font-style:normal;color:var(--good);font-weight:800;margin-left:6px;font-size:12px}
 .hchips{display:flex;flex-wrap:wrap;gap:5px}.hchip{font-size:12px;padding:3px 7px;border-radius:7px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}.hchip b{color:var(--text)}.hchip i{font-style:normal;margin-left:4px;font-weight:800}.hchip.up i{color:var(--good)}.hchip.down i{color:#f87171}
@@ -3065,14 +3065,17 @@ function slotCard(slot, label, icon){
 }
 function gearEditForm(slot, g){
   g = g || {sub: slot === "weapon" ? defaultWeapon() : SLOT_SUBS[slot][0], st:{}, slots:0, name:""};
+  if (slot === "weapon" && !weaponOK(g.sub)) g = Object.assign({}, g, {sub: defaultWeapon()});
   const subs = SLOT_SUBS[slot];
   // every MSCW item for this slot: the ones for your class/gender first, the rest after
-  const all = ITEMS.filter(it => subs.includes(it.sub)).sort((a,b) => a.lv - b.lv || a.name.localeCompare(b.name));
-  const presets = all.filter(it => usable(it, S.char.cls)), others = all.filter(it => !usable(it, S.char.cls));
+  // only items your job can equip: your class (and gender), and for the weapon slot only your job's weapon types
+  const fits = it => usable(it, S.char.cls) && (slot !== "weapon" || weaponOK(it.sub));
+  const all = ITEMS.filter(it => subs.includes(it.sub) && fits(it)).sort((a,b) => a.lv - b.lv || a.name.localeCompare(b.name));
+  const presets = all, others = [];
   const OPT = (it => { const w = wearCheck(it, S.gear[slot]); return `<option value="${ITEMS.indexOf(it)}">${w.ok ? '' : '✕ '}${esc(it.name)} (Lv ${it.lv}${it.req.some(Boolean) ? ' · ' + it.req.map((r,j) => r ? REQ_LBL[j] + ' ' + r : '').filter(Boolean).join(' ') : ''})</option>`; });
   return `<div class="gform">
-    ${subs.length > 1 ? `<select id="gfSub">${subs.filter(s => weaponOK(s) || s === g.sub).map(s => `<option value="${s}" ${s===g.sub?'selected':''}>${SUBTYPES[s]}</option>`).join("")}</select>` : ''}
-    <select id="gfPreset"><option value="">Fill from MeowDB item… (${all.length})</option><optgroup label="For your class">${presets.map(OPT).join("")}</optgroup>${others.length ? `<optgroup label="Other class / gender">${others.map(it => OPT(it).replace('">', '">' + (itemGender(it) && itemGender(it) !== (S.gender || detectGender() || "m") ? (itemGender(it) === "f" ? "♀ " : "♂ ") : ""))).join("")}</optgroup>` : ''}</select>
+    ${subs.length > 1 ? `<select id="gfSub">${subs.filter(s => slot !== "weapon" || weaponOK(s)).map(s => `<option value="${s}" ${s===g.sub?'selected':''}>${SUBTYPES[s]}</option>`).join("")}</select>` : ''}
+    <select id="gfPreset"><option value="">Fill from MeowDB item… (${all.length})</option><optgroup label="For your job">${presets.map(OPT).join("")}</optgroup>${others.length ? `<optgroup label="Other class / gender">${others.map(it => OPT(it).replace('">', '">' + (itemGender(it) && itemGender(it) !== (S.gender || detectGender() || "m") ? (itemGender(it) === "f" ? "♀ " : "♂ ") : ""))).join("")}</optgroup>` : ''}</select>
     <input class="txt" id="gfName" placeholder="Item name (optional)" value="${esc(g.name || '')}">
     <div class="gfgrid">${GSTATS.map(([k,l]) => `<label>${l}<input class="txt mono" data-gf="${k}" value="${g.st[k] || ''}" inputmode="numeric"></label>`).join("")}
       <label>Slots left<input class="txt mono" id="gfSlots" value="${g.slots || 0}" inputmode="numeric"></label></div>
@@ -5732,7 +5735,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796082738";
+const BUILD_VER = "1796082850";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
