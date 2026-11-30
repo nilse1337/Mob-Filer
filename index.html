@@ -1171,6 +1171,11 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
   <input class="txt" id="mpSearch" placeholder="Search monster…" autocomplete="off" style="width:100%;margin-bottom:10px">
   <div class="mplist" id="mpList"></div>
 </div></div>
+<div class="modal" id="goalBlock"><div class="panel" style="max-width:440px">
+  <div class="mhead"><h3 id="gbTitle">You can't hit this monster</h3><button class="btn small" data-close="goalBlock" style="margin-left:auto">✕</button></div>
+  <p class="note" id="gbText" style="margin:0 0 14px;line-height:1.5"></p>
+  <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn" id="gbKeep">Show Accuracy upgrades</button><button class="btn primary" id="gbPick">🎯 Select a different monster</button></div>
+</div></div>
 <div id="toast"></div>
 <button id="toTop" class="totop" title="Back to the top" aria-label="Back to the top">▲</button>
 <div class="modal" id="lightbox"><div class="panel" style="width:auto;max-width:92vw;padding:10px;text-align:center"><img id="lightImg" alt="" style="max-width:88vw;max-height:84vh;image-rendering:auto;border-radius:6px"><div><button class="btn small" data-close="lightbox" style="margin-top:8px">Close</button></div></div></div>
@@ -4794,6 +4799,7 @@ function splitLine(x){
 }
 /* the goal that can actually help right now: no point in damage, attack, crit or main stat when you can't hit the monster,
    and no point in accuracy when you already hit it 100% */
+let LAST_EG = null;   // last shown monster + goal, for the "this goal can't help" pop-up
 function effectiveGoal(R){
   const want = S.usefulGoal || "damage", magic = RR.sk.type === "magic", h = R.base.hitP;
   const lbl = k => goalLabel(k, (GOALS.find(g => g[0] === k) || [k, k])[1]);
@@ -4907,7 +4913,7 @@ function renderSets0(){
   const segs = (attr, opts, cur, tipf) => `<div class="seg">${opts.map(([v, l]) => `<button data-${attr}="${v}" class="${cur === v ? 'on' : ''}"${tipf ? ` data-tip="${esc(tipf(v))}"` : ''}>${l}</button>`).join("")}</div>`;
   $("colScrHead").innerHTML = `<div class="colhead uhead"><div><h3>Most useful upgrades</h3><div class="note">${S.gearView === "set" ? '<b style="color:var(--accent)">on top of the Best possible set</b> · ' : ''}vs <b>${esc(R.mob.name)}</b>${R.base.hitP != null && R.base.hitP < 0.05 ? ` · <b style="color:var(--bad)">you can't hit it yet (${(R.base.hitP*100).toFixed(R.base.hitP > 0 ? 1 : 0)}%)</b>` : R.base.hitP != null && R.base.hitP < 0.999 ? ` · you hit it ${(R.base.hitP*100).toFixed(0)}%, so ACC counts too` : ''} <button type="button" class="pickmob" data-pickmob="1" title="Pick another monster for these upgrades">🎯 Select a different monster</button></div>
     <div class="utool">
-      <div class="uopt"><span class="ulbl">Goal</span>${segs("ugoal", GOALS.map(([k, l]) => [k, goalLabel(k, l) + (effectiveGoal(R).goal === k && k !== (S.usefulGoal || 'damage') ? ' <small class="gauto">auto</small>' : '')]), S.usefulGoal || 'damage', goalTip)}</div>
+      <div class="uopt"><span class="ulbl">Goal</span>${segs("ugoal", GOALS.map(([k, l]) => [k, goalLabel(k, l)]), (LAST_EG = {R, eg:effectiveGoal(R)}).eg.goal, goalTip)}</div>
       <div class="uopt"><span class="ulbl">Scrolls</span>${segs("ugrade", [[0,"None"],[100,"100%"],[60,"60%"],[10,"10%"]], ug, g => g ? `Count ${g}% scrolls, as if every one works` : 'Leave scrolls out')}</div>
       <div class="uopt"><span class="ulbl">New items</span>${segs("unew", [[1,"Yes"],[0,"No"]], S.usefulNew === false ? 0 : 1)}</div>
     </div>
@@ -4922,7 +4928,11 @@ document.addEventListener("click", ev => {
   if (ev.target.closest("[data-whytog]")){ S.whyOpen = !S.whyOpen; renderAll(); return; }
   const un = ev.target.closest("[data-unew]"); if (un){ S.usefulNew = un.dataset.unew === "1"; renderAll(); return; }
   const v = ev.target.closest("[data-gview]"); if (v){ S.gearView = v.dataset.gview; renderAll(); return; }
-  const ugo = ev.target.closest("[data-ugoal]"); if (ugo){ S.usefulGoal = ugo.dataset.ugoal; renderAll(); return; }
+  const ugo = ev.target.closest("[data-ugoal]"); if (ugo){
+    const k = ugo.dataset.ugoal, keep = S.usefulGoal; S.usefulGoal = k;
+    const eg = LAST_EG ? effectiveGoal(LAST_EG.R) : {goal:k};
+    if (eg.goal !== k){ S.usefulGoal = keep; goalBlocked(k, LAST_EG.R); return; }   // this goal can't help against this monster
+    renderAll(); return; }
   const ugb = ev.target.closest("[data-ugrade]"); if (ugb){ S.usefulGrade = +ugb.dataset.ugrade; renderAll(); return; }
   const gd = ev.target.closest("[data-gender]"); if (gd){ S.gender = gd.dataset.gender; renderAll(); return; }
   const sg = ev.target.closest("[data-sgrade]"); if (sg){ const [slot, v] = sg.dataset.sgrade.split(":"); if (+v === S.scrollGrade) delete S.slotGrade[slot]; else S.slotGrade[slot] = +v; renderAll(); return; }
@@ -5044,6 +5054,21 @@ document.addEventListener("click", ev => {
 document.addEventListener("input", ev => { if (ev.target.id === "mpSearch") renderMobPick(); });
 document.addEventListener("keydown", ev => { if (ev.target.id === "mpSearch" && ev.key === "Enter"){ const f = $("mpList").querySelector("[data-mppick]"); if (f) f.click(); } });
 
+/* pop-up when a goal can't help against the selected monster */
+function goalBlocked(k, R){
+  const nm = esc(R.mob.name), lbl = esc(goalLabel(k, (GOALS.find(g => g[0] === k) || [k, k])[1])), h = R.base.hitP || 0;
+  const cant = k !== "accuracy";
+  $("gbTitle").textContent = cant ? `You can't hit ${R.mob.name}` : `You already hit ${R.mob.name} 100%`;
+  $("gbText").innerHTML = cant
+    ? `Improving <b>${lbl}</b> has no meaning while you can't hit <b>${nm}</b> (${(h*100).toFixed(h > 0 ? 1 : 0)}% hit). You first need about <b>+${Math.max(1, Math.round((R.mob.accMin || 0) - (R.base.acc || 0)))} ACC</b>.<br><br>Select a monster you can hit, or keep looking at the Accuracy upgrades.`
+    : `More <b>Accuracy</b> adds nothing against <b>${nm}</b>: you never miss it. Select a harder monster, or keep looking at the Damage upgrades.`;
+  $("gbKeep").textContent = cant ? "Show Accuracy upgrades" : "Show Damage upgrades";
+  $("goalBlock").classList.add("open");
+}
+document.addEventListener("click", ev => {
+  if (ev.target.closest("#gbPick")){ $("goalBlock").classList.remove("open"); const b = document.querySelector("[data-pickmob]"); if (b) b.click(); return; }
+  if (ev.target.closest("#gbKeep")) $("goalBlock").classList.remove("open");
+});
 
 const TIP_EXPH = `<b>EXP / Mob — how it's ranked</b><ul><li>Only the monster's <b>EXP per kill</b> counts: the most EXP first.</li><li>Ties: the one you kill in fewer hits wins.</li><li>Pick <b>EXP / Hit</b> to also weigh how fast you kill it.</li></ul>`;
 const TIP_EXP = `<b>EXP — how it's ranked</b><ul><li><b>EXP / hit</b> = the monster's EXP ÷ the hits you need to kill it (using the damage range you picked: lowest, average or highest hit).</li><li>Hits to kill include your skill, the monster's defense (M.DEF / P.DEF), element and level difference.</li><li><b>EXP</b> is the base EXP per kill from MeowDB — no party bonus, EXP coupons or events.</li><li><b>Without potions</b> (unless you switched some on under Settings → Potions): attack/magic potions would lower your hits to kill and raise EXP / hit.</li></ul>`;
@@ -5605,7 +5630,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796080820";
+const BUILD_VER = "1796081074";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
