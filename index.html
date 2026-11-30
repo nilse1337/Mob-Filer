@@ -923,6 +923,7 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 .ftoggle{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin:0 0 10px;cursor:pointer;padding:8px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}.ftoggle input{accent-color:var(--accent);width:16px;height:16px}
 .logo svg{display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
 .imapmob{display:inline-grid;place-items:center;width:20px;height:18px;margin-left:2px;vertical-align:middle}.imapmob .mobpic{width:20px;height:18px;display:grid;place-items:center}.imapmob img{max-width:20px;max-height:18px;object-fit:contain}.imapmob .mobpic.none{display:none}
+.pchip.pspawn{position:relative;margin-left:9px}.pchip.pspawn::before{content:"";position:absolute;left:-8px;top:18%;bottom:18%;width:1px;background:rgba(255,255,255,.2);pointer-events:none}
 </style>
 </head>
 <body>
@@ -5018,7 +5019,7 @@ function renderSummary(){
         const rate = m.rate && m.rate !== 1 ? m.rate : null;
         const chips = [
           `<span class="pchip map" ${T(`<b>${esc(m.map)}</b> · ${esc(m.street)}<br>The map with the most ${esc(e.name)} (MeowDB).${url ? '<br>Click to open it on MeowDB.' : ''}`)}>📍 ${url ? `<a class="maplink" href="${url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(m.map)}</a>` : esc(m.map)}</span>`,
-          `<span class="pchip" ${T(`<b>${m.n} ${esc(e.name)}</b> spawn on this map${m.total > m.n ? ` (${m.total} monsters in total)` : ''}.`)}>👾 ${m.n} spawnpoints</span>`,
+          `<span class="pchip pspawn" ${T(`<b>${m.n} ${esc(e.name)}</b> spawn on this map${m.total > m.n ? ` (${m.total} monsters in total)` : ''}.`)}>👾 ${m.n} spawnpoints</span>`,
           rate && rate < 1 ? `<span class="pchip ${rate > 1 ? 'good' : 'slow'}" ${T(`<b>Respawn speed ×${rate}</b><br>Monsters on this map come back ${rate > 1 ? Math.round((rate - 1)*100) + '% faster' : Math.round((1 - rate)*100) + '% slower'} than on a normal map.`)}>⏱ ${rate > 1 ? 'fast' : 'slow'} respawn</span>` : '',
           // (party size chip removed: keep the top 5 short)
         ].filter(Boolean).join('');
