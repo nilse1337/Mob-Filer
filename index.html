@@ -958,6 +958,7 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 .histsave{display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px 0 16px;text-align:center}.histsave:empty{display:none}
 .savechar.hsbig{padding:10px 20px;font-size:14.5px}
 .histok{display:inline-block;padding:7px 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--good) 40%,transparent);background:color-mix(in srgb,var(--good) 10%,transparent);color:var(--good);font-size:13px;font-weight:700}
+.tile .tnote{display:block;margin-top:4px;font-size:11.5px;opacity:.75;line-height:1.35}
 </style>
 </head>
 <body>
@@ -5093,8 +5094,11 @@ function renderSummary(){
     tile(`t-acc ${S.topList === 'acc' ? 'open' : ''}`, `data-jump="${target?target.id:''}"`, "📈", "Next ACC goal", target ? vname(target, 'near') : `<span class="near">Everything!</span>`, target?`Lv ${target.level} · need <b>+${target.missing}</b> ACC`:'You hit every monster', target ? moreBtn("acc", accN) : '', '', target) +
     tile(`t-exp ${S.topList === 'train' ? 'open' : ''}`, `data-jump="${train?train.id:''}"`, tg === 'mesos' ? "💰" : "⭐", {exp:"Best EXP per mob", exph:"Best EXP per hit", mesos:"Best mesos per hour"}[tg], train ? vname(train) : '—', train?`${train._ko} hit${train._ko>1?'s':''} to kill · ${tg === 'mesos' ? `${train._mz.est ? '~' : ''}${fmt(Math.round(train._mph/100)*100)} mesos/hr` : `${fmt(train.exp)} EXP`}`:'Set your stats first', moreBtn("train", Math.max(1, Math.min(5, pool.length))), '', train) +
     (sk.el ? tile(`${sk.el==='ice'?'ice':'fire'} ${S.topList === 'weak' ? 'open' : ''}`, `data-jump="${weakBest?weakBest.id:''}"`, ({fire:"🔥",ice:"❄",lightning:"⚡",holy:"✨",poison:"☠"}[sk.el] || "🔥"), weakLbl.replace(/^\S+\s/, ""), weakBest ? vname(weakBest) : '—', `${weakPool.length} weak monster${weakPool.length===1?'':'s'} you hit`, weakPool.length ? moreBtn("weak", Math.min(5, weakPool.length)) : '', '', weakBest)
-      : (() => { const nb = all.filter(e => e.raw >= 1 && !e.isBoss && !e.isPQ).sort((a, b) => b.level - a.level)[0];
-          return tile(`neutral`, nb ? `data-jump="${nb.id}"` : '', "⚪", "Neutral element · highest you hit", nb ? vname(nb) : '—', "your skill has no element: every monster takes normal damage", '', '', nb || null); })());
+      : (() => { // no element: the highest monster you can still hit at all (even at a low hit chance), and what you do to it
+          const nb = all.filter(e => e.hit > 0.005 && !e.isBoss && !e.isPQ && !isSpecialMob(e)).sort((a, b) => b.level - a.level || b.hit - a.hit)[0];
+          const pc = nb ? Math.round(nb.hit * 100) : 0, d = nb && nb.dmg;
+          const sub = nb ? `Lv ${nb.level} · you hit it <b>${pc}%</b> of the time · <b>${fmt(Math.round(d.lo))}–${fmt(Math.round(d.hi))}</b> damage per hit<br><span class="tnote">The highest monster you can still hit, even at your lowest hit chance. Your skill has no element, so this is normal damage.</span>` : "No monster you can hit yet";
+          return tile(`neutral`, nb ? `data-jump="${nb.id}"` : '', "⚪", "Highest monster you can hit", nb ? vname(nb) : '—', sub, '', '', nb || null); })());
   const top = pool.slice(0, 5);
   const wkOf = m => ["fire","ice","lightning","holy","poison"].filter(k => k === "fire" ? m.fire === 1 : k === "ice" ? m.ice === 1 : !!(m.el && m.el[k] === 1));
   const trRow = (e, i) => `<div class="ttrow ${wkOf(e).length ? 'elrow' : ''}" data-jump="${esc(e.id)}" ${wkOf(e).length ? `style="--ec:${WKC[wkOf(e)[0]]}"` : ''}>${wkOf(e).length ? wkBg(wkOf(e), true) : ''}
