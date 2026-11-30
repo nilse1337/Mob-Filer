@@ -968,6 +968,9 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 .hwhen b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hview{display:flex;justify-content:flex-end;margin:-6px 0 10px}.hview .seg button{padding:5px 12px;font-size:12.5px}
 .hlist.flat{gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}.hlist.flat .hrow{border:0;border-radius:0;border-bottom:1px solid var(--line);background:transparent}.hlist.flat .hrow:last-child{border-bottom:0}
+.updtoast{position:fixed;top:14px;right:14px;z-index:10050;display:flex;align-items:center;gap:12px;max-width:min(420px,calc(100vw - 28px));padding:12px 12px 12px 14px;border-radius:14px;background:#0f1522;border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line2));box-shadow:0 14px 40px rgba(0,0,0,.5);opacity:0;transform:translateY(-10px);transition:opacity .3s,transform .3s}
+.updtoast.on{opacity:1;transform:none}.updtoast .ui{font-size:22px}.updtoast b{display:block;font-size:13.5px}.updtoast small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.updtoast .btn{white-space:nowrap}.updx{background:none;border:0;color:var(--muted);cursor:pointer;font-size:14px;padding:4px}.updx:hover{color:var(--text)}
 </style>
 </head>
 <body>
@@ -2859,9 +2862,14 @@ function gearModel(){
   const watk = c.atkMax / (1 + (P*wm.W + Q)/100);
   let m = ((c.atkMin / Math.max(1, watk) - 0.8)*100 - Q) / Math.max(1, P*wm.W);
   m = Math.max(0.07, Math.min(0.77, m));
-  return {wsub, wm, P, Q, watk, m, sk};
+  // a Bandit plan you picked by hand (not the one your stats already follow): its AP moves count in every damage number
+  let bd = {};
+  try { const cb = currentBuild(); if (cb && cb.gk === "bandit" && S.builds && S.builds.bandit && S.builds.bandit !== detectBuild()) bd = buildShift(cb.k); } catch(e){}
+  return {wsub, wm, P, Q, watk, m, sk, bd};
 }
+const withBd = (d, model) => { const bd = (model && model.bd) || {}; if (!Object.keys(bd).length) return d; const o = Object.assign({}, d); for (const k in bd) o[k] = (o[k] || 0) + bd[k]; return o; };
 function rangeWith(d, model){
+  d = withBd(d, model);
   const c = S.char, at = RR.at, sk = RR.sk;
   if (sk.type === "magic"){
     const INT = c.int + (d.int || 0);
@@ -2881,7 +2889,7 @@ function accFromStats(d){
 }
 function valueWith(d, model, mob){
   const r = rangeWith(d, model);
-  const acc = totalAcc() + (d.acc || 0) + accFromStats(d);
+  const acc = totalAcc() + (d.acc || 0) + accFromStats(withBd(d, model));
   const hit = hitChance(S.level, acc, mob.level, mob.avoid, S.mode) * (1 - Math.max(0, Math.min(100, S.darkness))/100);
   const save = S.char;
   S.char = Object.assign({}, save, {critRate: save.critRate + (d.critRate || 0), critDmg: save.critDmg + (d.critDamage || 0)});
@@ -4018,13 +4026,36 @@ const BUILDS = {
     {k:"std", l:"Standard (DEX for gear)", d:"DEX kept around the gear requirement (≈ level − 10) for claws and thief gear; the rest in LUK."},
     {k:"low", l:"Low DEX", d:"DEX only for the gear you want; more LUK."},
     {k:"none", l:"DEXless", d:"5 LUK every level: base DEX stays at the starting 5 (MSCW has no DEX requirement for the Thief job). DEX for claws and armour only comes from gear and scrolls."}]},
+  // Bandit plans as MeowDB's MSCW Bandit guide (Lv 30-70) lays them out: every dagger uses LUK as its main stat,
+  // the builds differ in which requirement you pay with AP — DEX (DEX daggers), STR (STR daggers) or nothing.
   bandit: {stat:"dex", main:"luk", list:[
-    {k:"std", l:"Standard LUK", d:"DEX around the gear requirement (≈ level − 10), the rest in LUK."},
-    {k:"str", l:"STR bandit", d:"Just enough STR to equip STR daggers (Cass, Sai, Serpent's Coil, Golden River), DEX kept low, all remaining AP in LUK."},
-    {k:"low", l:"Low DEX", d:"DEX only for the gear you want; more LUK."},
-    {k:"none", l:"DEXless", d:"5 LUK every level: base DEX stays at the starting 5 and STR stays low. Every DEX requirement (daggers, thief armour) has to come from gear and scrolls. Note: unlike an Assassin's Lucky Seven, a Bandit's Double Stab and Savage Blow use the normal damage formula, where DEX counts too — so DEXless usually hits a bit weaker and has less accuracy."}]}
+    {k:"std", l:"DEX daggers", d:"The standard Bandit: mostly LUK, plus DEX for the DEX daggers of your level (Gephart, Shinkita, Deadly Fin, Kandine: DEX ≈ level − 5). DEX also adds a little damage and accuracy."},
+    {k:"str", l:"STR bandit", d:"STR instead of DEX for the dagger: STR ≈ level − 5 for the STR daggers (Cass, Bazlud, Sai, Serpent's Coil, Golden River), DEX only for thief armour (≈ level − 10), the rest LUK."},
+    {k:"low", l:"Low DEX", d:"DEX only for thief armour (≈ level − 10), no STR: more LUK, but the newest DEX daggers stay out of reach — you use older daggers or ones with DEX on your other gear."},
+    {k:"none", l:"DEXless", d:"5 LUK every level: base DEX stays at the starting 5 (MSCW has no DEX requirement for the Thief job) and STR stays low. Every DEX requirement has to come from gear and scrolls. Bandit skills use the normal damage formula, where DEX counts too — so DEXless trades a bit of damage per LUK point and accuracy for the most LUK."}]}
 };
-const DEX_FLOOR = 5;   // MSCW thieves start at 5 DEX and need no DEX to job advance
+const DEX_FLOOR = 5;
+/* bandit: what each plan puts into DEX / STR (totals, gear included); the AP for it comes out of LUK */
+function banditTargets(k, lv){
+  const L = Math.max(30, lv);
+  if (k === "std")  return {dex: L - 5, str: null};
+  if (k === "str")  return {dex: L - 10, str: L - 5};
+  if (k === "low")  return {dex: L - 10, str: null};
+  if (k === "none") return {dex: null, str: null, dexBase: DEX_FLOOR};
+  return null;
+}
+/* AP moved by a bandit plan compared with your real base stats (same total AP: the difference goes to/from LUK) */
+function buildShift(k){
+  const gk = buildGroup(); if (gk !== "bandit" || !S.charImported && !S.charTemplate) return {};
+  const t = banditTargets(k, S.level); if (!t) return {};
+  const b = baseStats(), gear = k2 => (S.char[k2] || 0) - b[k2], o = {};
+  const want = {dex: t.dexBase != null ? t.dexBase : t.dex != null ? Math.max(DEX_FLOOR, t.dex - gear("dex")) : b.dex,
+                str: t.str != null ? Math.max(4, t.str - gear("str")) : b.str};
+  o.dex = want.dex - b.dex; o.str = want.str - b.str; o.luk = -(o.dex + o.str);
+  if (b.luk + o.luk < 4){ o.luk = 4 - b.luk; }
+  for (const k2 of ["dex","str","luk"]) if (!o[k2]) delete o[k2];
+  return o;
+}   // MSCW thieves start at 5 DEX and need no DEX to job advance
 function buildGroup(){
   const c = S.char.cls; if (c === "thief") return /BANDIT/i.test(jobOf().sub || "") ? "bandit" : "assassin";
   return BUILDS[c] ? c : null;
@@ -4036,8 +4067,11 @@ function baseStats(){
 function detectBuild(){
   const gk = buildGroup(); if (!gk) return null;
   const G = BUILDS[gk], b = baseStats(), need = secReq(S.level), have = b[G.stat];
-  if (gk === "bandit" && b.dex <= DEX_FLOOR + 3 && b.str <= 12) return "none";   // DEXless bandit: DEX left at the start value, no STR either
-  if (gk === "bandit" && b.str > b.dex + 10 && b.dex <= 40) return "str";
+  if (gk === "bandit"){   // closest plan to your real stats
+    const tot = {dex: S.char.dex || 0, str: S.char.str || 0};
+    if (b.dex <= DEX_FLOOR + 3 && b.str <= 12) return "none";
+    if (b.str >= 20 && b.str > b.dex - 15) return "str";
+    return tot.dex >= Math.max(30, S.level) - 8 ? "std" : "low"; }
   const floor = gk === "assassin" ? DEX_FLOOR + 3 : 5;
   if (have <= floor && gk !== "bandit") return "none";
   return have >= need - 3 ? "std" : "low";
@@ -4050,6 +4084,17 @@ function buildCard(){
     : cur === "none" ? `Keep base ${up} at ${gk === "assassin" || gk === "bandit" ? DEX_FLOOR : 4}; all AP in ${G.main.toUpperCase()}. Gear ${up}: ${(S.char[G.stat] || 0) - b[G.stat]}.`
     : cur === "str" ? `Keep DEX low; raise STR only to the next STR dagger's requirement (≈ ${need} at Lv ${S.level}, you have ${b.str}); everything else in LUK.`
     : `Your base ${up} is ${b[G.stat]}: enough for gear up to about Lv ${b[G.stat] + 10}. All other AP in ${G.main.toUpperCase()}.`;
+  if (gk === "bandit"){   // show the plan's numbers next to yours, and what changes
+    const sh = buildShift(cur), pl = {str: b.str + (sh.str || 0), dex: b.dex + (sh.dex || 0), luk: b.luk + (sh.luk || 0)}, t = banditTargets(cur, S.level);
+    const mv = ["str","dex","luk"].filter(k => sh[k]).map(k => `<b class="${sh[k] > 0 ? 'ok' : 'bad'}">${sh[k] > 0 ? '+' : '−'}${Math.abs(sh[k])} ${k.toUpperCase()}</b>`).join(" · ");
+    const reqs = cur === "std" ? `DEX daggers need about DEX ${t.dex} at Lv ${Math.max(30, S.level)}` : cur === "str" ? `STR daggers need about STR ${t.str}, thief armour about DEX ${t.dex}` : cur === "low" ? `thief armour needs about DEX ${t.dex}` : `DEX only from gear (you have ${(S.char.dex || 0) - b.dex} from gear now)`;
+    const explicit = S.builds && S.builds[gk] && S.builds[gk] !== auto;
+    return `<div class="buildcard"><div class="bhead"><b>🧭 Thief · Bandit build</b>
+      <div class="seg">${G.list.map(x => `<button data-build="${gk}:${x.k}" class="${cur===x.k?'on':''}">${x.l}${x.k === auto ? ' <small>(detected)</small>' : ''}</button>`).join("")}</div></div>
+    <div class="note">${B.d}</div>
+    <div class="note">Base stats now: STR ${b.str} · DEX ${b.dex} · LUK ${b.luk}. <b>${esc(B.l)}</b> at Lv ${S.level}: STR ${pl.str} · DEX ${pl.dex} · LUK ${pl.luk} (${reqs}).</div>
+    <div class="note">${mv ? `To play it: ${mv} (same AP, moved with an AP reset). ` : 'Your stats already match this plan. '}${explicit && mv ? 'Damage and every suggestion below use these planned stats.' : 'Suggestions only include items this plan can wear.'}</div></div>`;
+  }
   return `<div class="buildcard"><div class="bhead"><b>🧭 ${esc(CLASS_LABEL[S.char.cls] || "")}${gk === "bandit" ? " · Bandit" : gk === "assassin" && S.char.cls === "thief" ? " · Assassin / claw" : ""} build</b>
       <div class="seg">${G.list.map(x => `<button data-build="${gk}:${x.k}" class="${cur===x.k?'on':''}">${x.l}${x.k === auto ? ' <small>(detected)</small>' : ''}</button>`).join("")}</div></div>
     <div class="note">${B.d}</div>
@@ -4069,6 +4114,7 @@ function currentBuild(){ const gk = buildGroup(); if (!gk) return null; return {
 function wearChar(){
   const cb = currentBuild(); if (!cb || !S.charImported) return S.char;
   const G = BUILDS[cb.gk], k = G.stat, c = Object.assign({}, S.char), b = baseStats(), gearPart = (S.char[k] || 0) - b[k];
+  if (cb.gk === "bandit"){ const sh = buildShift(cb.k); for (const k2 in sh) c[k2] = (c[k2] || 0) + sh[k2]; return c; }
   if (cb.k === "std") c[k] = Math.max(b[k], secReq(S.level)) + gearPart;
   // STR bandit: your current stats (STR already raised for the daggers you use, the rest is LUK)
   else if (cb.k === "none") c[k] = (cb.gk === "assassin" || cb.gk === "bandit" ? DEX_FLOOR : 4) + gearPart;
@@ -5445,6 +5491,28 @@ function renderSettings(){
   document.body.classList.toggle("light", S.theme === "light"); $("btnTheme").textContent = S.theme === "light" ? "☾" : "☀";
 }
 
+
+/* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
+const BUILD_VER = "1796076257";
+let updShown = false;
+async function checkUpdate(){
+  if (updShown || !/^https?:$/.test(location.protocol)) return;
+  try {
+    const r = await fetch(location.href.split("#")[0].split("?")[0] + "?_v=" + Date.now(), {cache:"no-store"}); if (!r.ok) return;
+    const m = (await r.text()).match(/const BUILD_VER = "(\d+)"/);
+    if (m && m[1] !== BUILD_VER && +m[1] > +BUILD_VER) showUpdate();
+  } catch(e){}
+}
+function showUpdate(){
+  updShown = true;
+  const d = document.createElement("div"); d.className = "updtoast";
+  d.innerHTML = `<span class="ui">✨</span><div><b>A new version is available</b><small>Refresh to get the latest update. Your character and history stay.</small></div><button class="btn primary small" id="updGo">↻ Refresh</button><button class="updx" title="Later" aria-label="Close">✕</button>`;
+  document.body.appendChild(d); requestAnimationFrame(() => d.classList.add("on"));
+  d.querySelector("#updGo").onclick = () => { try { save(); } catch(e){} location.reload(); };
+  d.querySelector(".updx").onclick = () => { d.classList.remove("on"); setTimeout(() => d.remove(), 300); };
+}
+setTimeout(checkUpdate, 20000); setInterval(checkUpdate, 5 * 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 try { document.getElementById("sfYear").textContent = new Date().getFullYear(); } catch(e){}
 function renderPage(){
   if (location.hash === "#gear" || location.hash === "#history") setDrawer(false);
