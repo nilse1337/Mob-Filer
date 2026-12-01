@@ -5734,7 +5734,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796082989";
+const BUILD_VER = "1796083281";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
@@ -6022,7 +6022,8 @@ document.addEventListener("paste", e => {
     else if (location.hash !== "#gear") toast("Couldn't read that screenshot. Paste the CHARACTER STAT window or an item tooltip (PNG).");
   });
 });
-window.addEventListener("hashchange", renderAll);
+// switching page closes the open history panels (stats / equipment / info) and the open "See top 5" list
+window.addEventListener("hashchange", () => { S.histPanels = {}; S.topList = null; S.histOpen = null; try { save(); } catch(e){} renderAll(); });
 $("btnManualGear").onclick = () => {   // open the fill-in form on the selected (or first empty) slot
   const order = ["weapon","hat","overall","top","bottom","gloves","shoes","cape","shield","earrings"];
   const sl = S.gearSel && order.includes(S.gearSel) && !S.gear[S.gearSel] ? S.gearSel : (order.find(k => !S.gear[k] && !((k === "top" || k === "bottom") && S.gear.overall) && !(k === "overall" && (S.gear.top || S.gear.bottom))) || S.gearSel || "weapon");
