@@ -1042,6 +1042,27 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 .hrow:hover{background:linear-gradient(90deg,color-mix(in srgb,var(--hc) 15%,var(--panel2)),var(--panel) 75%);border-color:color-mix(in srgb,var(--hc) 45%,var(--line2))}
 .hlist.flat{gap:8px;border:0;border-radius:0;overflow:visible}.hlist.flat .hrow{border:1px solid color-mix(in srgb,var(--hc) 22%,var(--line));border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--hc) 9%,var(--panel2)),var(--panel) 70%)}
 .hlist.flat .hrow:hover{background:linear-gradient(90deg,color-mix(in srgb,var(--hc) 15%,var(--panel2)),var(--panel) 75%)}
+/* opened history row: stat tiles (like the monster details), item cards, a compact character card */
+.hpanels{grid-template-columns:minmax(250px,1fr) minmax(340px,1.6fr) minmax(220px,.9fr)!important;gap:10px;align-items:start!important}
+.hpanels .hpanel{background:color-mix(in srgb,var(--panel) 85%,transparent);border-color:var(--line);padding:10px 12px}
+.hpanel h5 small{font-weight:600;letter-spacing:0;text-transform:none;margin-left:6px;color:var(--muted)}
+.kgrid.hk{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}
+.kgrid.hk .kst{padding:6px 8px}.kgrid.hk .kst b{font-size:15px}.kgrid.hk .kst.wide{grid-column:span 2}
+.kst.rng b{color:#fcd34d}.kst.main{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}.kst.main b{color:var(--accent2)}
+.kst small.up{color:var(--good)}.kst small.down{color:var(--bad)}
+.heqg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.heq{display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.heq.new{border-color:color-mix(in srgb,var(--good) 55%,var(--line))}
+.heqi{width:40px;height:40px;border-radius:9px;background:var(--panel);display:grid;place-items:center}.heqi img{max-width:32px;max-height:32px;image-rendering:pixelated}
+.heqt{min-width:0}.heqt b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.heqn{display:flex;align-items:center;gap:6px}.heqs{font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.heqsl{margin-left:auto;font-size:10px;font-weight:800;color:var(--good)}
+.heqc{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}.heqc .gchip{font-size:10.5px;padding:1px 5px}.heqc .gchip.mn{background:color-mix(in srgb,var(--accent) 25%,var(--line));color:#fde68a}.heqc .dim{font-size:11px;color:var(--muted)}
+.heqe{margin-top:6px;font-size:11px;color:var(--muted)}
+.hci{display:flex;gap:10px;align-items:center;margin-bottom:8px}.hci .ipic{width:56px;height:56px}.hci .ipic img{max-width:52px;max-height:52px}
+.hcit{display:flex;flex-direction:column;gap:2px;min-width:0}.hcit b{font-size:15px}.hcit > span:not(.hbuild){font-size:12px;color:var(--muted)}.hcit .hbuild{align-self:flex-start}
+.hcil{display:grid;gap:4px}.hcil div{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:4px 8px;border-radius:7px;background:var(--panel2)}.hcil span{color:var(--muted)}.hcil b{text-align:right}
+@media (max-width:1100px){.hpanels{grid-template-columns:1fr!important}}
 </style>
 </head>
 <body>
@@ -4166,21 +4187,22 @@ function histIcons(s, changed){
   return `<div class="hicons">${gk.map(([k, lab]) => `<span class="hgi ${changed.includes(k) ? 'new' : ''}" data-tip="${esc(histGearTip(lab, s.gear[k]))}">${histGearIcon(k, s.gear[k])}</span>`).join("")}</div>`;
 }
 function histPanels(s, ref, prev){
-  const o = (S.histPanels || {})[s.id] || {}, J = JOBS[s.job], st = s.st || {};
-  const btn = (k, l) => `<button type="button" class="hpbtn ${o[k] ? 'on' : ''}" data-histpanel="${s.id}:${k}">${o[k] ? '▾' : '▸'} ${l}</button>`;
-  const dv = (k) => { if (!ref || ref.st[k] == null || st[k] == null) return ''; const d = st[k] - ref.st[k]; return d ? `<i class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '+' : ''}${fmt(d)}</i>` : ''; };
-  const row = (l, v, k) => `<div class="hsr"><span>${l}</span><b>${v}${k ? dv(k) : ''}</b></div>`;
-  const stats = `<div class="hpanel"><h5>📊 Character stats</h5><div class="hsgrid">
-      <div>${row("Level", s.lv)}${row("Job", esc(J ? J.label : s.job || "—"))}${row("Fame", s.fame != null ? s.fame : "—")}</div>
-      <div>${row("STR", st.str ?? "—", "str")}${row("DEX", st.dex ?? "—", "dex")}${row("INT", st.int ?? "—", "int")}${row("LUK", st.luk ?? "—", "luk")}</div>
-      <div>${row("Attack range", st.atkMax ? `${fmt(st.atkMin || 0)} ~ ${fmt(st.atkMax)}` : "—", "atkMax")}${row("Magic", st.magic ?? "—", "magic")}${row("Accuracy", st.acc ?? "—", "acc")}${row("Crit rate", st.critRate != null ? st.critRate + "%" : "—")}${row("Crit damage", st.critDmg != null ? st.critDmg + "%" : "—")}</div></div></div>`;
-  const cell = (k) => { const g = s.gear && s.gear[k], lab = (SLOTS.find(x => x[0] === k) || [k, k])[1], ch = prev && g && (!prev.gear[k] || prev.gear[k].name !== g.name);
-    return `<div class="hec ${g ? 'has' : ''} ${ch ? 'new' : ''}" ${g ? `data-tip="${esc(histGearTip(lab, g))}"` : ''}><span class="hecl">${esc(lab)}</span>${g ? histGearIcon(k, g) : ''}${g && g.slots != null ? `<span class="hecs">${g.slots}</span>` : ''}</div>`; };
-  const equip = `<div class="hpanel"><h5>🎒 Equipment inventory</h5><div class="hegrid">${SLOTS.map(([k]) => cell(k)).join("")}</div>
-      <div class="hegl">${SLOTS.filter(([k]) => s.gear && s.gear[k]).map(([k, lab]) => `<div><span>${esc(lab)}</span><b>${esc(s.gear[k].name || "—")}</b><small>${esc(statLine(s.gear[k].st) || "")}</small></div>`).join("") || '<div class="note">No gear in this snapshot.</div>'}</div></div>`;
+  const J = JOBS[s.job], st = s.st || {}, main = ({warrior:"str", bowman:"dex", thief:"luk", magician:"int"})[J && J.cls] || null;
+  const dv = k => { if (!ref || ref.st[k] == null || st[k] == null) return ''; const d = st[k] - ref.st[k]; return d ? `<small class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '+' : ''}${fmt(d)}</small>` : ''; };
+  const tile = (l, v, k, cls) => `<div class="kst ${cls || ''}"><span>${l}</span><b>${v}</b>${k ? dv(k) : ''}</div>`;
+  const stats = `<div class="hpanel"><h5>📊 Stats</h5><div class="kgrid hk">
+      ${tile("Attack range", st.atkMax ? `${fmt(st.atkMin || 0)}<i>~</i>${fmt(st.atkMax)}` : "—", "atkMax", "wide rng")}
+      ${tile("Accuracy", st.acc ?? "—", "acc")}${tile("Magic", st.magic ?? "—", "magic")}
+      ${["str","dex","int","luk"].map(k => tile(k.toUpperCase(), st[k] ?? "—", k, k === main ? "main" : "")).join("")}
+      ${tile("Crit rate", st.critRate != null ? st.critRate + "%" : "—")}${tile("Crit dmg", st.critDmg != null ? st.critDmg + "%" : "—")}</div></div>`;
+  const items = SLOTS.filter(([k]) => s.gear && s.gear[k]), empty = SLOTS.filter(([k]) => !(s.gear && s.gear[k]) && !((k === 'top' || k === 'bottom') && s.gear && s.gear.overall) && !(k === 'overall' && s.gear && (s.gear.top || s.gear.bottom))).map(x => x[1]);   // an overall covers top + bottom
+  const card = ([k, lab]) => { const g = s.gear[k], ch = prev && (!prev.gear[k] || prev.gear[k].name !== g.name);
+    const chips = GSTATS.filter(([q]) => g.st && g.st[q]).map(([q, l]) => `<span class="gchip ${q === main ? 'mn' : ''}">${l} ${g.st[q] > 0 ? '+' : ''}${g.st[q]}</span>`).join("");
+    return `<div class="heq ${ch ? 'new' : ''}"><div class="heqi">${histGearIcon(k, g)}</div><div class="heqt"><div class="heqn"><span class="heqs">${esc(lab)}</span>${ch ? '<span class="hnew">new</span>' : ''}${g.slots ? `<span class="heqsl" title="Upgrade slots left">${g.slots} slot${g.slots === 1 ? '' : 's'}</span>` : ''}</div><b>${esc(g.name || "—")}</b><div class="heqc">${chips || '<span class="dim">no attack stats</span>'}</div></div></div>`; };
+  const equip = `<div class="hpanel"><h5>🎒 Equipment <small>${items.length} item${items.length === 1 ? '' : 's'}</small></h5>${items.length ? `<div class="heqg">${items.map(card).join("")}</div>` : '<div class="note">No gear in this snapshot.</div>'}${empty.length && items.length ? `<div class="heqe">Empty: ${empty.join(" · ")}</div>` : ''}</div>`;
   const p = s.pic && HIST.pics[s.pic], sk = s.skill ? (SKILLS.find(x => x.k === s.skill) || {}).name : null;
-  const info = `<div class="hpanel"><h5>🪪 Character info</h5><div class="hinfo"><div class="hipic">${p ? `<img src="${p}" alt="">` : '<span>🧍</span>'}</div><div>
-      ${row("Name", esc(s.name || "Unnamed"))}${row("Level", s.lv)}${row("Job", esc(J ? J.label : s.job || "—"))}${s.build ? row("Build", esc(buildName(s.build))) : ''}${s.fame != null ? row("Fame", s.fame) : ''}${sk ? row("Skill", esc(sk) + (s.skillLv ? ` · Lv ${s.skillLv}` : '')) : ''}${row("Saved", new Date(s.t).toLocaleString("en-GB", {day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit"}) + (s.why ? ` · ${esc(s.why)}` : ''))}</div></div></div>`;
+  const info = `<div class="hpanel"><h5>🪪 Character</h5><div class="hci"><div class="ipic">${p ? `<img src="${p}" alt="">` : '<span style="font-size:26px">🧍</span>'}</div><div class="hcit"><b>${esc(s.name || "Unnamed")}</b><span>Lv ${s.lv} · ${esc(J ? J.label : s.job || "—")}</span>${s.build ? `<span class="hbuild">🧭 ${esc(buildName(s.build))}</span>` : ''}</div></div>
+      <div class="hcil">${sk ? `<div><span>Skill</span><b>${esc(sk)}${s.skillLv ? ` · Lv ${s.skillLv}` : ''}</b></div>` : ''}${s.fame != null ? `<div><span>Fame</span><b>${s.fame}</b></div>` : ''}<div><span>Saved</span><b>${new Date(s.t).toLocaleString("en-GB", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"})}</b></div>${s.why ? `<div><span>How</span><b>${esc(s.why)}</b></div>` : ''}</div></div>`;
   return `<div class="hpanels">${stats}${equip}${info}</div>`;
 }
 
@@ -5745,7 +5767,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796083555";
+const BUILD_VER = "1796083755";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
