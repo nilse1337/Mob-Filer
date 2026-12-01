@@ -1099,6 +1099,71 @@ body.st2 header{gap:8px;flex-wrap:wrap}
 body.st2 #summary .tile.t-hit{--tc:#8fd14f!important}body.st2 #summary .tile.t-acc{--tc:#3fa7a3!important}body.st2 #summary .tile.t-exp{--tc:#e0a526!important}body.st2 #summary .tile.neutral{--tc:#c58a3d!important}
 body.st2 #tbody tr{background:linear-gradient(90deg,rgba(31,77,58,.35),rgba(16,19,27,.75))}
 body.st2 .hrow{--hc:#3fa7a3}
+
+/* ---- style 1 polish: one set of corner sizes, borders, fonts and spacing everywhere ---- */
+:root{--r:14px;--rb:10px;--rc:8px}
+.panel,.tile,.hrow,.gcard,.fpanel,.tablewrap,.modal .panel,#tbody tr,.hpanel,.heq,.kst,.goalpop,.savetoast,.updtoast,.ftip{border-radius:var(--r)}
+.btn,.seg,input.txt,select,.tmore,.hpbtn,.pickmob,.worldsel,.dbgstyle button,.ropt{border-radius:var(--rb)}
+.seg button{border-radius:calc(var(--rb) - 3px)}
+.pchip,.gchip,.hchip,.tag,.ugoal,.pzchip,.hbuild,.hloaded,.hslot,.wkchip,.elchip{border-radius:var(--rc)}
+.panel,.tile,.gcard,.hrow{border-width:1px}
+.sechead b{font-weight:800}.sechead .sh-sub{font-size:12px}
+#summary .tile .v,.tvname{font-family:inherit;font-weight:800;letter-spacing:-.01em}
+.tile .lbl,.hpanel h5,.ulbl,.kst span{letter-spacing:.06em}
+.btn{font-weight:700}.btn.small{padding:6px 11px;font-size:12.5px}
+/* ---- style 3: deep indigo night with warm gold, rounded cards and coloured section titles ---- */
+body.st3{--bg:#14132a;--panel:#1a1836;--panel2:#211e42;--line:#2a2652;--line2:#37326a;--text:#f6f3ea;--muted:#a8a4c7;--dim:#6f6a96;
+  --accent:#f5b942;--accent2:#ffd27a;--good:#34d399;--warn:#f5b942;--bad:#fb7185;--c-char:#a78bfa;--c-glance:#f5b942;--c-mobs:#fb7185;
+  --r:16px;--rb:12px;--rc:9px;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:#14132a}
+body.st3 header{background:#100d27;border-bottom:1px solid #1d1940}
+body.st3 main{background:radial-gradient(900px 420px at 50% -120px,rgba(245,185,66,.08),transparent 70%)}
+body.st3 .panel,body.st3 .tile,body.st3 .hrow,body.st3 .gcard,body.st3 .tablewrap{background:#1a1836;border-color:#2a2652;box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px rgba(5,4,20,.35)}
+body.st3 .sechead{background:none!important;padding-left:2px}
+body.st3 .sechead b{font-size:20px;letter-spacing:0;text-transform:none;color:var(--sc,var(--accent))}
+body.st3 .sechead b::before{display:none}
+body.st3 .sechead[data-c="char"]{--sc:#a78bfa}body.st3 .sechead[data-c="glance"]{--sc:#f5b942}body.st3 .sechead[data-c="mobs"]{--sc:#fb7185}
+body.st3 .btn.primary,body.st3 .seg button.on{background:#f5b942!important;color:#2a1e00!important;border-color:#f5b942!important}
+body.st3 .btn{background:#211e42;border-color:#2f2a5c}
+body.st3 .btn:hover{border-color:#f5b942}
+body.st3 .seg{background:#100d27;border-color:#1d1940}
+body.st3 input.txt,body.st3 select{background:#100d27;border-color:#1d1940}
+body.st3 #tbody tr{background:#1c1a3a;border-color:#2a2652}
+body.st3 #tbody tr:hover{background:#23204a;border-color:#f5b942}
+body.st3 .hrow{--hc:#a78bfa}
+body.st3 .kst,body.st3 .heq,body.st3 .hgi,body.st3 .heqi{background:#100d27;border-color:#1d1940}
+body.st3 #summary .tile.t-hit{--tc:#34d399!important}body.st3 #summary .tile.t-acc{--tc:#a78bfa!important}body.st3 #summary .tile.t-exp{--tc:#f5b942!important}body.st3 #summary .tile.neutral{--tc:#94a3b8!important}
+body.st3 h1,body.st3 h2,body.st3 h3,body.st3 .title b{font-weight:800;letter-spacing:-.01em}
+body.st3 .title b{font-size:17px}
+body.st3 .ftip,body.st3 #toast,body.st3 .savetoast,body.st3 .updtoast{background:#100d27;border-color:#2f2a5c}
+
+body.st3 .sechead{padding-left:14px}
+/* ---- style 4: flat slate, sky-blue controls, orange headings, Inter ---- */
+body.st4{--bg:#11171f;--panel:#161d26;--panel2:#1c2531;--line:#26313f;--line2:#334152;--text:#e6e7ec;--muted:#9a9ca8;--dim:#6b7280;
+  --accent:#42b4ff;--accent2:#7cccff;--good:#4ade80;--warn:#ff9900;--bad:#f87171;--c-char:#42b4ff;--c-glance:#ff9900;--c-mobs:#42b4ff;
+  --r:10px;--rb:20px;--rc:6px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#11171f}
+body.st4 header{background:#161d26;border-bottom:1px solid #26313f}
+body.st4 main{background:#161d26}
+body.st4 .panel,body.st4 .tile,body.st4 .hrow,body.st4 .gcard,body.st4 .tablewrap{background:#1a222d;border:1px solid #26313f;box-shadow:none}
+body.st4 .sechead{background:none!important;border-bottom:1px solid #26313f;border-radius:0!important;padding:4px 2px 8px 14px}
+body.st4 .sechead b{font-size:19px;text-transform:none;letter-spacing:0;color:#ff9900}
+body.st4 .sechead b::before{display:none}
+body.st4 .title b{color:#ff9900;font-size:17px}
+body.st4 .btn{background:#161d26;border:2px solid #42b4ff;color:#42b4ff;font-weight:700}
+body.st4 .btn:hover{background:rgba(66,180,255,.12)}
+body.st4 .btn.primary,body.st4 .seg button.on{background:#42b4ff!important;color:#0f141a!important;border-color:#42b4ff!important}
+body.st4 .btn.resetbtn{border-color:#f87171;color:#f87171;background:#161d26}
+body.st4 .btn.newscan{border-color:#4ade80;color:#4ade80;animation:none}
+body.st4 .seg{background:#161d26;border:2px solid #42b4ff}
+body.st4 .seg button{color:#7cccff}
+body.st4 input.txt,body.st4 select{background:#11171f;border-color:#334152}
+body.st4 .nav a{color:#c6c6cd}body.st4 .nav a.on{color:#42b4ff;background:rgba(66,180,255,.1)}
+body.st4 #tbody tr{background:#1a222d;border-color:#26313f}
+body.st4 #tbody tr:hover{background:#1f2936;border-color:#42b4ff}
+body.st4 .hrow{--hc:#42b4ff}
+body.st4 #summary .tile.t-hit{--tc:#4ade80!important}body.st4 #summary .tile.t-acc{--tc:#42b4ff!important}body.st4 #summary .tile.t-exp{--tc:#ff9900!important}body.st4 #summary .tile.neutral{--tc:#9a9ca8!important}
+body.st4 #summary .tile .tmore{border-radius:20px!important}
+body.st4 .ftip,body.st4 #toast,body.st4 .savetoast,body.st4 .updtoast{background:#161d26;border-color:#42b4ff}
+body.st4 a{color:#42b4ff}
 </style>
 </head>
 <body>
@@ -5247,10 +5312,10 @@ document.addEventListener("click", ev => {
   const KEY = "msacc-style";
   let cur = "1"; try { cur = localStorage.getItem(KEY) || "1"; } catch(e){}
   const box = document.createElement("div"); box.className = "dbgstyle"; box.title = "Debug: site style";
-  box.innerHTML = `<span>STYLE</span><button data-st="1">1</button><button data-st="2">2</button>`;
+  box.innerHTML = `<span>STYLE</span><button data-st="1">1</button><button data-st="2">2</button><button data-st="3">3</button><button data-st="4">4</button>`;
   document.body.appendChild(box);
   let cv = null, raf = 0;
-  function fonts(){ if (document.getElementById("st2fonts")) return; const l = document.createElement("link"); l.id = "st2fonts"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=VT323&family=Space+Mono:wght@400;700&display=swap"; document.head.appendChild(l); }
+  function fonts(v){ if (v === "4"){ if (!document.getElementById("st4fonts")){ const l = document.createElement("link"); l.id = "st4fonts"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap"; document.head.appendChild(l); } return; } if (document.getElementById("st2fonts")) return; const l = document.createElement("link"); l.id = "st2fonts"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=VT323&family=Space+Mono:wght@400;700&display=swap"; document.head.appendChild(l); }
   // the spinning point silhouette in the background: a dragon-egg shape of dots, drawn without perspective
   function startCloud(){
     if (cv) return; cv = document.createElement("canvas"); cv.className = "st2cloud"; document.body.prepend(cv);
@@ -5282,9 +5347,9 @@ document.addEventListener("click", ev => {
   function stopCloud(){ cancelAnimationFrame(raf); if (cv){ cv.remove(); cv = null; } }
   function apply(v){
     cur = v; try { localStorage.setItem(KEY, v); } catch(e){}
-    document.body.classList.toggle("st2", v === "2");
+    document.body.classList.toggle("st2", v === "2"); document.body.classList.toggle("st3", v === "3"); document.body.classList.toggle("st4", v === "4");
     box.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.st === v));
-    if (v === "2"){ fonts(); startCloud(); } else stopCloud();
+    if (v === "2"){ fonts("2"); startCloud(); } else stopCloud(); if (v === "4") fonts("4");
   }
   box.addEventListener("click", ev => { const b = ev.target.closest("[data-st]"); if (b) apply(b.dataset.st); });
   apply(cur);
@@ -5851,7 +5916,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796084031";
+const BUILD_VER = "1796084796";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
