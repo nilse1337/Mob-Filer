@@ -1030,6 +1030,8 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 .htab{position:relative}.htabs{padding-top:8px}
 .htabx{position:absolute;top:-8px;right:-8px;z-index:3;min-width:22px;height:22px;padding:0 6px;border:0;border-radius:999px;background:#0d1119;color:#f87171;font-size:11px;font-weight:800;cursor:pointer;box-shadow:0 0 0 1px var(--line2),0 2px 8px rgba(0,0,0,.4);opacity:0;transform:scale(.8);transition:opacity .15s,transform .15s,background .15s;white-space:nowrap}
 .htab:hover .htabx,.htabx.sure{opacity:1;transform:none}.htabx:hover{background:#151b26;color:#ff6b6b}.htabx.sure{color:#fff;box-shadow:0 0 0 1.5px #ef4444,0 2px 10px rgba(239,68,68,.3)}
+/* section titles: a soft colour band that fades out to the right */
+.sechead{position:relative;padding:7px 12px;border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--sc,var(--accent)) 22%,transparent) 0%,color-mix(in srgb,var(--sc,var(--accent)) 8%,transparent) 35%,transparent 70%)}
 </style>
 </head>
 <body>
@@ -5734,7 +5736,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796083281";
+const BUILD_VER = "1796083402";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
