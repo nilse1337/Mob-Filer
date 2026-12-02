@@ -1162,6 +1162,83 @@ body.st4 #summary .tile.t-hit{--tc:#4ade80!important}body.st4 #summary .tile.t-a
 body.st4 #summary .tile .tmore{border-radius:20px!important}
 body.st4 .ftip,body.st4 #toast,body.st4 .savetoast,body.st4 .updtoast{background:#161d26;border-color:#42b4ff}
 body.st4 a{color:#42b4ff}
+/* ---- style 5: adventurer quest journal — leather-bound panels, gold-leaf trim, parchment ink, serif lettering ---- */
+body.st5{--bg:#1b130d;--panel:#2a1d14;--panel2:#352619;--line:#4d3824;--line2:#6b4e2f;--text:#f3e6c8;--muted:#c2a97f;--dim:#8a744f;
+  --accent:#d9a441;--accent2:#f0c869;--good:#9ccc65;--warn:#e6b450;--bad:#d9573f;--c-char:#d9a441;--c-glance:#c0562f;--c-mobs:#7fa36b;
+  --r:6px;--rb:6px;--rc:4px;font-family:"Crimson Text",Georgia,serif;font-size:15px;
+  background:radial-gradient(1200px 600px at 20% -10%,rgba(217,164,65,.12),transparent 60%),repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 2px,transparent 2px 9px),linear-gradient(180deg,#22170f,#160f0a)}
+body.st5 h1,body.st5 h2,body.st5 h3,body.st5 h4,body.st5 .sechead b,body.st5 .title b,body.st5 .lbl,body.st5 .tile .v,body.st5 .kst span,body.st5 .ulbl,body.st5 .hpanel h5,body.st5 th{font-family:"Cinzel",Georgia,serif!important;letter-spacing:.04em}
+body.st5 header{background:linear-gradient(180deg,#2c1f15,#20160f);border-bottom:2px solid #6b4e2f;box-shadow:0 2px 0 rgba(217,164,65,.25)}
+body.st5 .panel,body.st5 .tile,body.st5 .hrow,body.st5 .gcard,body.st5 .tablewrap,body.st5 .fpanel,body.st5 .modal .panel{background:linear-gradient(180deg,rgba(255,240,200,.04),transparent 40%),#2a1d14;border:1px solid #6b4e2f!important;box-shadow:inset 0 0 0 3px #2a1d14,inset 0 0 0 4px rgba(217,164,65,.35),0 6px 18px rgba(0,0,0,.45)!important}
+body.st5 .sechead{background:none!important;justify-content:center;text-align:center;padding:6px 0}
+body.st5 .sechead b{font-size:20px;color:#f0c869;text-transform:uppercase;flex-direction:column}
+body.st5 .sechead b::before{display:none}
+body.st5 .sechead b::after{content:"";display:block;height:8px;margin:4px auto 0;width:180px;background:radial-gradient(circle,#d9a441 2px,transparent 3px) center/12px 8px repeat-x}
+body.st5 .sechead .sh-sub{display:block;width:100%;font-style:italic}
+body.st5 .btn{background:#352619;border:1px solid #8a6a3d;color:#f3e6c8;font-family:"Crimson Text",serif;font-size:14px}
+body.st5 .btn:hover{border-color:#f0c869;background:#40301f}
+body.st5 .btn.primary,body.st5 .seg button.on{background:linear-gradient(180deg,#f0c869,#c48a2c)!important;color:#2a1a08!important;border-color:#f0c869!important}
+body.st5 .btn.resetbtn{background:linear-gradient(180deg,#b6402c,#7d2418);border-color:#d9573f}
+body.st5 .seg{background:#21170f;border-color:#6b4e2f}
+body.st5 input.txt,body.st5 select{background:#f1e2bf;color:#2b1d10;border-color:#8a6a3d;font-family:"Crimson Text",serif}
+body.st5 #tbody tr{background:linear-gradient(90deg,#33241a,#2a1d14)!important;border-color:#5a4228!important}
+body.st5 #tbody tr:hover{border-color:#d9a441!important;background:linear-gradient(90deg,#3d2b1d,#2a1d14)!important}
+body.st5 #summary .tile.t-hit{--tc:#7fa36b!important}body.st5 #summary .tile.t-acc{--tc:#4f7fa3!important}body.st5 #summary .tile.t-exp{--tc:#d9a441!important}body.st5 #summary .tile.neutral{--tc:#8a744f!important}
+body.st5 .hrow{--hc:#d9a441}
+body.st5 .ftip,body.st5 #toast,body.st5 .savetoast,body.st5 .updtoast{background:#f1e2bf!important;color:#2b1d10!important;border:1px solid #8a6a3d!important;font-family:"Crimson Text",serif}
+body.st5 .ftip li,body.st5 .ftip .note,body.st5 .savetoast small,body.st5 .updtoast small{color:#5a4228!important}body.st5 .ftip b,body.st5 .savetoast b{color:#2b1d10!important}
+body.st5 a{color:#f0c869}
+/* ---- style 6: synthwave arcade — sunset sun, moving neon grid, chrome-pink headings ---- */
+body.st6{--bg:#120626;--panel:rgba(28,10,52,.82);--panel2:rgba(40,14,72,.88);--line:#3d1a6b;--line2:#5b2a96;--text:#fbeaff;--muted:#c49be0;--dim:#7d5aa3;
+  --accent:#ff2fb3;--accent2:#ff7ad1;--good:#2ef5c8;--warn:#ffb13b;--bad:#ff4f6d;--c-char:#2ef5c8;--c-glance:#ff2fb3;--c-mobs:#ffb13b;
+  --r:12px;--rb:10px;--rc:7px;font-family:Rajdhani,ui-sans-serif,system-ui,sans-serif;font-size:15px;font-weight:500;background:#120626}
+body.st6 #st6bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:linear-gradient(180deg,#0d0420 0%,#2a0b4d 45%,#5d1665 62%,#120626 62.2%)}
+body.st6 #st6bg .sun{position:absolute;left:50%;top:22%;width:min(46vw,520px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:linear-gradient(180deg,#ffe066 0%,#ff9a3c 40%,#ff2fb3 80%);-webkit-mask:repeating-linear-gradient(180deg,#000 0 14px,transparent 14px 18px) bottom/100% 55% no-repeat,linear-gradient(#000,#000) top/100% 46% no-repeat;mask:repeating-linear-gradient(180deg,#000 0 14px,transparent 14px 18px) bottom/100% 55% no-repeat,linear-gradient(#000,#000) top/100% 46% no-repeat;filter:drop-shadow(0 0 40px rgba(255,47,179,.6));opacity:.55}
+body.st6 #st6bg .grid{position:absolute;left:-50%;right:-50%;bottom:0;height:38%;background-image:linear-gradient(rgba(255,47,179,.65) 2px,transparent 2px),linear-gradient(90deg,rgba(46,245,200,.5) 2px,transparent 2px);background-size:60px 60px;transform:perspective(320px) rotateX(62deg);transform-origin:top;animation:st6grid 2.2s linear infinite;opacity:.55}
+@keyframes st6grid{from{background-position:0 0}to{background-position:0 60px}}
+@media (prefers-reduced-motion:reduce){body.st6 #st6bg .grid{animation:none}}
+body.st6 main,body.st6 header,body.st6 footer{position:relative;z-index:1}
+body.st6 header{background:rgba(13,4,32,.82);border-bottom:1px solid #ff2fb3;box-shadow:0 0 18px rgba(255,47,179,.35)}
+body.st6 h1,body.st6 h2,body.st6 h3,body.st6 .sechead b,body.st6 .title b,body.st6 .tile .v,body.st6 .kst b,body.st6 .upct{font-family:Orbitron,Rajdhani,sans-serif!important;letter-spacing:.04em}
+body.st6 .title b{background:linear-gradient(180deg,#fff 0%,#ffc2ec 45%,#ff2fb3 55%,#7a1fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:16px}
+body.st6 .sechead{background:none!important}
+body.st6 .sechead b{font-size:19px;text-transform:uppercase;color:#fff;text-shadow:0 0 6px var(--sc,#ff2fb3),0 0 18px var(--sc,#ff2fb3)}
+body.st6 .sechead b::before{display:none}
+body.st6 .panel,body.st6 .tile,body.st6 .hrow,body.st6 .gcard,body.st6 .tablewrap,body.st6 .fpanel,body.st6 .modal .panel{background:rgba(28,10,52,.78);border:1px solid rgba(255,47,179,.55)!important;box-shadow:0 0 0 1px rgba(46,245,200,.12) inset,0 0 22px rgba(255,47,179,.18)!important;backdrop-filter:blur(4px)}
+body.st6 .btn{background:rgba(40,14,72,.9);border:1px solid #7a3fc0;color:#fbeaff;font-family:Rajdhani,sans-serif;font-weight:700;letter-spacing:.03em}
+body.st6 .btn:hover{border-color:#2ef5c8;box-shadow:0 0 12px rgba(46,245,200,.45)}
+body.st6 .btn.primary,body.st6 .seg button.on{background:linear-gradient(90deg,#ff2fb3,#ff9a3c)!important;color:#1a0430!important;border-color:transparent!important;box-shadow:0 0 14px rgba(255,47,179,.55)}
+body.st6 .seg{background:rgba(13,4,32,.85);border-color:#5b2a96}
+body.st6 input.txt,body.st6 select{background:rgba(13,4,32,.9);border-color:#5b2a96}
+body.st6 #tbody tr{background:rgba(28,10,52,.75)!important;border-color:#4a1f80!important}
+body.st6 #tbody tr:hover{border-color:#2ef5c8!important;box-shadow:0 0 16px rgba(46,245,200,.35)}
+body.st6 #summary .tile.t-hit{--tc:#2ef5c8!important}body.st6 #summary .tile.t-acc{--tc:#7a5cff!important}body.st6 #summary .tile.t-exp{--tc:#ff2fb3!important}body.st6 #summary .tile.neutral{--tc:#ffb13b!important}
+body.st6 #summary .tile .v,body.st6 .tvname{text-shadow:0 0 10px color-mix(in srgb,var(--tc,#ff2fb3) 70%,transparent)}
+body.st6 .hrow{--hc:#ff2fb3}
+body.st6 .ftip,body.st6 #toast,body.st6 .savetoast,body.st6 .updtoast{background:rgba(13,4,32,.95)!important;border-color:#ff2fb3!important;box-shadow:0 0 20px rgba(255,47,179,.4)!important}
+/* ---- assassin DEX laddering ---- */
+.lo-segbtn{color:#c4b5fd!important}.lo-segbtn.on{background:linear-gradient(135deg,#8b5cf6,#6d28d9)!important;color:#fff!important}
+.buildcard.ladder .lo-tabs{margin:10px 0}
+.lo-warn{margin:8px 0;padding:8px 12px;border-radius:var(--rb,10px);border:1px solid color-mix(in srgb,var(--bad) 50%,var(--line));background:color-mix(in srgb,var(--bad) 10%,var(--panel2));font-size:13px}
+.lo-steps{display:grid;gap:6px}
+.lo-step{border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:9px 12px}
+.lo-step.now{border-color:color-mix(in srgb,#8b5cf6 60%,var(--line));box-shadow:0 0 0 1px color-mix(in srgb,#8b5cf6 25%,transparent)}
+.lo-step.locked{opacity:.5}.lo-step.done .lo-num{background:var(--good);color:#04130c}
+.lo-sh{display:flex;align-items:center;gap:10px}.lo-sh b{font-size:14px}
+.lo-num{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;background:color-mix(in srgb,#8b5cf6 30%,var(--panel));color:#fff;flex:none}
+.lo-lock{margin-left:auto;font-size:11.5px;color:var(--muted)}
+.lo-sb{padding:8px 0 2px 34px}.lo-act{margin-top:8px}
+.lo-buyline{display:flex;align-items:center;gap:10px}.lo-buyline small{display:block;color:var(--muted);font-size:12px}
+.lo-ap{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;font-weight:900;font-size:11px;flex:none}
+.lo-shop,.lo-ol{margin:0;padding-left:18px;display:grid;gap:4px;font-size:13px}.lo-shop li,.lo-ol li{display:list-item}.lo-shop img,.lo-ol img,.lo-it img{max-width:22px;max-height:22px;vertical-align:middle;margin-right:5px;image-rendering:pixelated}
+.lotab{width:100%;border-collapse:collapse;font-size:12.5px}.lotab th{text-align:left;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}
+.lotab td{padding:7px 8px;border-bottom:1px dashed var(--line);vertical-align:middle}.lotab td.num{font-family:var(--mono);font-weight:700}.lotab td.ok{color:var(--good)}.lotab td.bad{color:var(--bad)}
+.lotab small{display:block;color:var(--muted);font-size:11px}.lo-n{color:var(--muted);font-weight:800}
+.lo-it{display:flex;align-items:center;gap:6px}.lo-buy{font-style:normal;color:var(--accent2);font-weight:700}
+.lo-reset{background:color-mix(in srgb,#f59e0b 7%,transparent)}
+.lo-sum{margin-top:10px;font-size:13px}.lo-custom{margin:8px 0 0;padding-left:18px;font-size:12.5px;color:var(--muted)}.lo-custom b{color:var(--text)}
+.lo-res{grid-template-columns:repeat(3,minmax(0,1fr))!important;margin-bottom:8px!important}
+.kst b i{color:var(--muted);font-style:normal;margin:0 4px}
 </style>
 </head>
 <body>
@@ -1185,8 +1262,7 @@ body.st4 a{color:#42b4ff}
   <div class="sechead" data-c="char"><b>Your character</b><span class="sh-sub">level, accuracy, job &amp; skill — everything below is calculated from this</span></div>
   <section class="panel charbar" id="charbar">
     <div class="cempty">
-      <div class="ce-txt"><b>No character yet</b><span class="note">Import your stats from MapleStory, or try the site with a random example character.</span></div>
-      <button class="btn primary" data-openimport="1">📷 Import stats</button>
+      <div class="ce-txt"><b>No character yet</b><span class="note">Make a new scan at the top right, or try the site with a random example character.</span></div>
       <button class="btn" data-randomchar="1">🎲 Use random template</button>
     </div>
     <div class="cb-top">
@@ -4368,7 +4444,16 @@ function detectBuild(){
 }
 function buildCard(){
   const gk = buildGroup(); if (!gk || !S.charImported) return "";
+  try { ladderCheck(); } catch(e){}
   const G = BUILDS[gk], auto = detectBuild(), cur = (S.builds && S.builds[gk]) || auto;
+  if (gk === "assassin" && ladderAllowed()){   // Assassin on the Standard build: offer DEX laddering as an extra option
+    const seg = `<div class="seg">${G.list.map(x => `<button data-build="${gk}:${x.k}" class="${cur===x.k?'on':''}">${x.l}${x.k === auto ? ' <small>(detected)</small>' : ''}</button>`).join("")}<button data-build="${gk}:ladder" class="lo-segbtn ${cur === 'ladder' ? 'on' : ''}">⇅ Switch to DEX laddering</button></div>`;
+    if (cur === "ladder") return ladderCard(seg);
+    return buildCard0(gk, G, auto, cur).replace(/<div class="seg">[\s\S]*?<\/div><\/div>/, seg + '</div>');
+  }
+  return buildCard0(gk, G, auto, cur);
+}
+function buildCard0(gk, G, auto, cur){
   const B = G.list.find(x => x.k === cur) || G.list[0], b = baseStats(), need = secReq(S.level), up = G.stat.toUpperCase();
   const tip = cur === "std" ? (b[G.stat] < need ? `Put <b>${need - b[G.stat]}</b> more AP in ${up} to reach ≈ ${need} for Lv ${S.level} gear; everything else in ${G.main.toUpperCase()}.` : `${up} ${b[G.stat]} covers gear up to Lv ${b[G.stat] + 10}. Put new AP in ${G.main.toUpperCase()} and add ${up} only when you need it for the next gear (≈ 1 per level).`)
     : cur === "none" ? `Keep base ${up} at ${gk === "assassin" || gk === "bandit" ? DEX_FLOOR : 4}; all AP in ${G.main.toUpperCase()}. Gear ${up}: ${(S.char[G.stat] || 0) - b[G.stat]}.`
@@ -4419,6 +4504,167 @@ const BUILD_SHOW = {
   assassin:{std:["Purple Avenger","Steel Slain"], low:["Dark Avenger","Dark Avarice"], none:["Red Sauna Robe","Brown Bamboo Hat","Steel Guards"]},
   bandit:{std:["Shinkita","Purple Avenger"], str:["Sai","Bazlud","Red Avenger"], low:["Korean Fan","Dark Avenger"], none:["Korean Fan","Red Sauna Robe","Brown Bamboo Hat"]}
 };
+
+/* ================= ASSASSIN: "Switch to DEX laddering" =================
+   Only offered to an Assassin whose stats follow the Standard build (DEX put in for gear).
+   Laddering = reset the DEX AP into LUK (base DEX back to 4) and get every DEX requirement from gear instead.
+   That only works if you put the gear on in the right order: each piece must fit with the DEX you have at that
+   moment, and its own DEX then lets you put on the next one. When the gear you own isn't enough, the plan adds
+   guaranteed (100%) DEX scrolls on capes / earrings / overalls, or a cheap DEX-scrollable piece for an empty slot. */
+const LADDER_BASE_DEX = 4;   // what an AP Reset Scroll puts DEX back to
+const AP_RESET = {name:"AP Reset Scroll", nx:7000, url:"https://meowdb.com/msclassic/item-db/1533"};
+const LADDER_SCROLL_SLOTS = {cape:"Cape", earrings:"Earring", overall:"Overall"};
+
+function ladderAllowed(){
+  if (buildGroup() !== "assassin" || !S.charImported) return false;
+  return detectBuild() === "std" || !!(S.ladder && S.ladder.step);
+}
+const ladderItem = name => ITEMS.find(i => i.name === name) || null;
+const dexScroll = target => SCROLLS.find(s => s.target === target && s.stat === "DEX" && s.rate === 100) || null;
+
+/* the full plan: what to buy, the order to put everything on, and the stats afterwards */
+function ladderPlan(){
+  // once the AP reset is done (step 4+), keep the numbers from before the reset so the plan still reads the same
+  const fz = S.ladder && S.ladder.step >= 4 && S.ladder.fz;
+  const b = fz ? fz.b : baseStats(), moved = Math.max(0, b.dex - LADDER_BASE_DEX);
+  const after = {str:b.str, dex:LADDER_BASE_DEX, int:b.int, luk:b.luk + moved};
+  const pieces = SLOTS.map(([k]) => k).filter(k => S.gear[k] && S.gear[k].name).map(k => {
+    const g = S.gear[k], it = ladderItem(g.name);
+    return {slot:k, name:g.name, own:true, dex:(g.st && g.st.dex) || 0, luk:(g.st && g.st.luk) || 0, req:it ? it.req : [0,0,0,0], lv:it ? it.lv : 0, free:Math.max(0, g.slots || 0), n0:Math.max(0, g.slots || 0), add:0, buy:false};
+  });
+  // put on what fits with the DEX you have now, the piece with the most DEX first
+  const climb = list => {
+    let dex = after.dex, luk = after.luk, str = after.str; const order = [], rest = list.slice();
+    for (;;){
+      const fit = rest.filter(p => p.req[1] <= dex && p.req[3] <= luk && p.req[0] <= str);
+      if (!fit.length) break;
+      fit.sort((a, c) => (c.dex + c.add) - (a.dex + a.add) || a.req[1] - c.req[1]);
+      const p = fit[0]; order.push({p, before:dex}); dex += p.dex + p.add; luk += p.luk; rest.splice(rest.indexOf(p), 1);
+    }
+    return {order, rest, dex};
+  };
+  let r = climb(pieces), guard = 0, impossible = null;
+  while (r.rest.length && guard++ < 60){
+    // stuck: one more DEX on a piece that is already on (or fits) gets you closer to the next one
+    const next = r.rest.slice().sort((a, c) => a.req[1] - c.req[1])[0], short = next.req[1] - r.dex;
+    if (short <= 0){ impossible = `${next.name} needs something other than DEX.`; break; }
+    const on = new Set(r.order.map(o => o.p));
+    const host = pieces.filter(p => on.has(p) && LADDER_SCROLL_SLOTS[p.slot] && p.free > 0 && dexScroll(LADDER_SCROLL_SLOTS[p.slot]))
+      .sort((a, c) => c.free - a.free)[0];
+    if (host){ const n = Math.min(host.free, short); host.free -= n; host.add += n; r = climb(pieces); continue; }
+    // 100% scrolls ran out: a pre-scrolled piece from the Free Market with +2 DEX per slot (60% scrolls) on the same item
+    // (and if that's still short: a rarer one with +3 DEX per slot, 10% scrolls)
+    const slotsOf = p => p.n0 || 0;
+    const pre = pieces.filter(p => on.has(p) && LADDER_SCROLL_SLOTS[p.slot] && slotsOf(p) > 0 && p.add < slotsOf(p) * 3)
+      .sort((a, c) => (a.add / slotsOf(a)) - (c.add / slotsOf(c)) || slotsOf(c) - slotsOf(a))[0];
+    if (pre){ const tier = pre.add < slotsOf(pre) * 2 ? 2 : 3, cap = slotsOf(pre) * tier, extra = Math.min(Math.max(0, cap - pre.add), short);
+      pre.free = 0; pre.pre = tier; pre.add += extra; r = climb(pieces); continue; }
+    // no slot left to scroll: add a cheap piece for an empty slot that has DEX scrolls and needs no DEX
+    const empty = Object.keys(LADDER_SCROLL_SLOTS).find(k => !pieces.some(p => p.slot === k) && !(k === "overall" && pieces.some(p => p.slot === "top" || p.slot === "bottom")));
+    if (!empty){
+      const hint = ITEMS.filter(i => usable(i, S.char.cls) && i.lv <= S.level && (i.st.dex || 0) >= 2 && i.req[1] <= r.dex && i.sub < 9 && !pieces.some(p => p.name === i.name))
+        .sort((a, c) => (c.st.dex || 0) - (a.st.dex || 0)).slice(0, 3).map(i => `${i.name} (+${i.st.dex} DEX)`);
+      const top = Math.max(...pieces.map(p => p.req[1])); impossible = `Laddering doesn't work with this gear yet: ${next.name} needs DEX ${next.req[1]} and the ladder only reaches ${r.dex} (your highest piece needs ${top}). Capes, earrings and overalls are the only pieces with DEX scrolls, and they can't add the ${short} DEX that's missing.`; impossible +=(hint.length ? ' Gear with DEX that would help: ' + hint.join(', ') + '.' : ''); break; }
+    const cand = ITEMS.filter(i => SUB_TO_SLOT(i.sub) === empty && usable(i, S.char.cls) && i.lv <= S.level && !i.req[1] && i.slots > 0)
+      .map(i => ({i, p:priceOf(i.name)})).sort((a, c) => (c.i.slots - a.i.slots) || ((a.p ? a.p[0] : 9e12) - (c.p ? c.p[0] : 9e12)))[0];
+    if (!cand){ impossible = `No ${empty} without a DEX requirement found to carry DEX scrolls.`; break; }
+    const it = cand.i;
+    pieces.push({slot:empty, name:it.name, own:false, buy:true, dex:it.st.dex || 0, luk:it.st.luk || 0, req:it.req, lv:it.lv, free:it.slots, n0:it.slots, add:0});
+    r = climb(pieces);
+  }
+  if (!impossible && r.rest.length) impossible = "The plan couldn't fit every piece.";
+  const gearDex = pieces.reduce((t, p) => t + p.dex + p.add, 0), gearLuk = pieces.reduce((t, p) => t + p.luk, 0);
+  const total = {dex: after.dex + gearDex, luk: after.luk + gearLuk, str: after.str + pieces.reduce((t, p) => t + ((S.gear[p.slot] && S.gear[p.slot].st && S.gear[p.slot].st.str) || 0), 0)};
+  // shopping list with Cozy Markets prices
+  const shop = [];
+  pieces.forEach(p => {
+    if (p.buy) shop.push({what:p.name, kind:"item", n:1, price:priceOf(p.name), slot:p.slot});
+    if (p.pre){ shop.push({what:`${p.name} with +${p.dex + p.add} DEX`, kind:"custom", n:1, price:null, base:p.name, on:p.name}); return; }
+    if (p.add){ const sc = dexScroll(LADDER_SCROLL_SLOTS[p.slot]); shop.push({what:`${SC_T[sc.target] || sc.target} DEX Scroll: ${sc.grade}`, kind:"scroll", n:p.add, price:scrollPrice(sc), on:p.name, rate:sc.rate}); }
+  });
+  const mesos = shop.reduce((t, x) => t + (x.price ? x.price[0] * x.n : 0), 0), missing = shop.filter(x => !x.price).length;
+  return {b, after, moved, pieces, order:r.order, total, shop, mesos, missing, impossible};
+}
+
+/* damage before / after against the monster you picked */
+function ladderResult(P){
+  try {
+    if (S.ladder && S.ladder.step >= 5 && S.ladder.before){   // done: compare your stats from before the reset with now
+      const mob = BYID.get(S.selectedId) || EVAL[0], v = valueWith({}, gearModel(), mob), B = S.ladder.before;
+      return {mob, base:{avgHit:B.avgHit, hitP:B.hitP, perCast:B.perCast}, v, pct: B.perCast > 0 ? v.perCast / B.perCast - 1 : 0, was:B};
+    }
+    const mob = BYID.get(S.selectedId) || EVAL[0], model = gearModel(), base = valueWith({}, model, mob);
+    const d = {dex: P.total.dex - (S.char.dex || 0), luk: P.total.luk - (S.char.luk || 0)};
+    const v = valueWith(d, model, mob);
+    return {mob, base, v, pct: base.perCast > 0 ? v.perCast / base.perCast - 1 : 0};
+  } catch(e){ return null; }
+}
+
+const LADDER_STEPS = ["Buy an AP Reset Scroll", "Buy the gear & scrolls", "Reset your AP", "Put your gear on in order", "Check the result"];
+function ladderCard(seg){
+  const P = ladderPlan(), L = S.ladder = S.ladder || {step:1, tab:"steps"}, step = L.step || 1, R = ladderResult(P);
+  const cozy = x => x.price ? `https://cozy.markets/items/${x.price[3]}${cozyWorld() !== "windia" ? "?world=" + cozyWorld() : ""}` : null;
+  const priceCell = x => x.price ? `<a class="pzchip" href="${cozy(x)}" target="_blank" rel="noopener">💰 ~${fmtMz(x.price[0] * x.n)}</a>${x.n > 1 ? `<small>${x.n} × ~${fmtMz(x.price[0])}</small>` : ''}` : `<span class="dim">no usual price</span>`;
+  const ico = name => iconImg(itemIconId(name), "") || "";
+  const customCell = p => { const id = (priceOf(p.name) || [])[3]; return `<span class="dim">custom stats</span>${id ? `<br><a href="https://cozy.markets/items/${id}${cozyWorld() !== "windia" ? "?world=" + cozyWorld() : ""}" target="_blank" rel="noopener">listings ↗</a>` : ''}`; };
+  // tab: equip order + prices
+  const rows = P.order.map((o, i) => { const p = o.p, sc = p.add ? dexScroll(LADDER_SCROLL_SLOTS[p.slot]) : null, buyRow = P.shop.find(x => x.kind === "item" && x.what === p.name), scRow = P.shop.find(x => x.kind === "scroll" && x.on === p.name), cuRow = P.shop.find(x => x.kind === "custom" && x.on === p.name);
+    return `<tr><td class="lo-n">${i + 1}</td><td><span class="lo-it">${ico(p.name)}<span><b>${esc(p.name)}</b><small>${esc((SLOTS.find(s => s[0] === p.slot) || [0, p.slot])[1])}${p.buy ? ' · <em class="lo-buy">buy</em>' : ' · you have it'}</small></span></span></td>
+      <td class="num">${p.req[1] || '—'}</td><td class="num ${o.before >= p.req[1] ? 'ok' : 'bad'}">${o.before}</td><td class="num ok">${p.dex + p.add ? '+' + (p.dex + p.add) : '—'}</td><td class="num">${o.before + p.dex + p.add}</td>
+      <td>${p.pre ? `<b>pre-scrolled</b> with +${p.dex + p.add} DEX <small>${p.pre === 3 ? '10% scrolls · rare' : '60% scrolls'}</small>` : sc ? `${p.add} × ${esc(SC_T[sc.target] || sc.target)} DEX 100%` : '—'}</td>
+      <td>${[buyRow ? priceCell(buyRow) : '', scRow ? priceCell(scRow) : '', cuRow ? customCell(p) : ''].filter(Boolean).join('<br>') || (p.buy ? '' : '<span class="dim">owned</span>')}</td></tr>`; }).join("");
+  const custom = P.pieces.filter(p => p.add && !p.pre).map(p => { const id = (priceOf(p.name) || [])[3];
+    return `<li>Or buy a <b>${esc(p.name)}</b> that already has <b>+${p.dex + p.add} DEX</b>${id ? ` — <a href="https://cozy.markets/items/${id}${cozyWorld() !== "windia" ? "?world=" + cozyWorld() : ""}" target="_blank" rel="noopener">see its listings on Cozy Markets ↗</a> and pick one with DEX ${p.dex + p.add}+` : ''}.</li>`; }).join("");
+  const orderTab = `<table class="lotab"><thead><tr><th>#</th><th>Put on</th><th>Needs DEX</th><th>Your DEX</th><th>Gives</th><th>DEX after</th><th>Scroll it first</th><th>Price (${worldName()})</th></tr></thead><tbody>
+      <tr class="lo-reset"><td class="lo-n">0</td><td><span class="lo-it"><span class="lo-ap">AP</span><span><b>${AP_RESET.name}</b><small>Cash Shop · use it before you put anything on</small></span></span></td><td class="num">—</td><td class="num">${P.b.dex}</td><td class="num bad">→ ${LADDER_BASE_DEX}</td><td class="num">${LADDER_BASE_DEX}</td><td>${P.moved} AP → LUK</td><td><a class="pzchip" href="${AP_RESET.url}" target="_blank" rel="noopener">${AP_RESET.nx.toLocaleString()} NX</a></td></tr>
+      ${rows}</tbody></table>
+    <div class="lo-sum">Total on the Free Market: <b>~${fmtMz(P.mesos)} mesos</b>${P.missing ? ` <span class="dim">(+${P.missing} without a usual price)</span>` : ''} + ${AP_RESET.nx.toLocaleString()} NX. ${P.pieces.some(p => p.pre) ? 'Pieces marked <b>pre-scrolled</b> need more DEX than 100% scrolls can give: buy one with at least that much DEX from another player (custom stats, so no usual price — check the listings).' : 'Scrolls are the guaranteed 100% ones, so the DEX is certain.'}</div>
+    ${custom ? `<ul class="lo-custom">${custom}</ul>` : ''}`;
+  // tab: result
+  const st = (l, a, c, good) => `<div class="kst ${good ? 'ok' : ''}"><span>${l}</span><b>${a}<i>→</i>${c}</b></div>`;
+  const resultTab = `<div class="kgrid hk lo-res">${st("Base DEX", P.b.dex, LADDER_BASE_DEX)}${st("Base LUK", P.b.luk, P.after.luk, true)}${st("Total DEX", R && R.was ? R.was.dex : S.char.dex || 0, R && R.was ? S.char.dex || 0 : P.total.dex)}${st("Total LUK", R && R.was ? R.was.luk : S.char.luk || 0, R && R.was ? S.char.luk || 0 : P.total.luk, true)}
+      ${R ? `${st("Damage / hit", fmt(Math.round(R.base.avgHit || 0)), fmt(Math.round(R.v.avgHit || 0)), true)}${st("Hit rate", (R.base.hitP * 100).toFixed(0) + "%", (R.v.hitP * 100).toFixed(0) + "%", R.v.hitP >= R.base.hitP)}` : ''}</div>
+    ${R ? `<div class="note">Against <b>${esc(R.mob.name)}</b>: <b class="${R.pct >= 0 ? 'ok' : 'bad'}">${R.pct >= 0 ? '+' : '−'}${Math.abs(R.pct * 100).toFixed(1)}% damage</b> per cast with the same gear, because ${P.moved} AP moves from DEX to LUK (LUK counts ~3.6× for claws, DEX ~1×).</div>` : ''}`;
+  // tab: 5 steps, each one unlocks the next
+  const shopList = P.shop.map(x => `<li>${ico(x.base || x.what.replace(/ Scroll:.*/, ''))}${x.n > 1 ? x.n + ' × ' : ''}<b>${esc(x.what)}</b>${x.on ? ` <span class="dim">for your ${esc(x.on)}</span>` : ''} — ${x.price ? `~${fmtMz(x.price[0] * x.n)}` : x.kind === "custom" ? '<span class="dim">custom stats: check the listings on Cozy Markets</span>' : '<span class="dim">no usual price</span>'}</li>`).join("") || '<li>Nothing — the gear you wear already ladders up by itself.</li>';
+  const body = [
+    `<div class="lo-buyline"><span class="lo-ap">AP</span><div><b>${AP_RESET.name}</b><small>Cash Shop · ${AP_RESET.nx.toLocaleString()} NX · resets all your AP so you can put it back</small></div><a class="btn small" href="${AP_RESET.url}" target="_blank" rel="noopener">MeowDB ↗</a></div>`,
+    `<ul class="lo-shop">${shopList}</ul><div class="note">Take an item off before you scroll it. Total ~${fmtMz(P.mesos)} mesos.</div>`,
+    `<div class="note">Take <b>all</b> your gear off first. Use the AP Reset Scroll: put DEX back to <b>${LADDER_BASE_DEX}</b> and the <b>${P.moved} AP</b> you get back into <b>LUK</b> (base LUK ${P.b.luk} → <b>${P.after.luk}</b>). Then update your stat window.</div>`,
+    `<ol class="lo-ol">${P.order.map(o => `<li>${ico(o.p.name)}<b>${esc(o.p.name)}</b> <span class="dim">needs DEX ${o.p.req[1] || 0} · you have ${o.before}</span></li>`).join("")}</ol><div class="note">Then update your stat window: it should show DEX <b>${P.total.dex}</b>.</div>`,
+    resultTab
+  ];
+  const btn = i => i === 0 ? `<button class="btn small primary" data-ladderdone="1">✓ I have it</button>`
+    : i === 1 ? `<button class="btn small primary" data-ladderdone="2">✓ Bought & scrolled</button>`
+    : i === 2 || i === 3 ? `<button class="btn small primary" data-update="stat" data-ladderstat="${i + 1}">📷 Update stat window</button>`
+    : `<button class="btn small" data-ladderrestart="1">↺ Start over</button>`;
+  const steps = LADDER_STEPS.map((t, i) => { const n = i + 1, state = n < step ? 'done' : n === step ? 'now' : 'locked';
+    return `<div class="lo-step ${state}"><div class="lo-sh"><span class="lo-num">${state === 'done' ? '✓' : n}</span><b>${t}</b>${state === 'locked' ? '<span class="lo-lock">🔒 unlocks after step ' + (n - 1) + '</span>' : ''}</div>${state === 'now' ? `<div class="lo-sb">${body[i]}<div class="lo-act">${btn(i)}</div></div>` : ''}</div>`; }).join("");
+  const tab = L.tab || "steps", tabs = [["steps","Step plan"],["order","Equip order & prices"],["result","Result"]];
+  return `<div class="buildcard ladder"><div class="bhead"><b>🧭 Thief · Assassin / claw build</b>${seg}</div>
+    <div class="note"><b>Switch to DEX laddering:</b> reset the ${P.moved} AP in DEX into LUK and get the DEX for your claw and gear from the gear itself, put on in the right order.</div>
+    ${P.impossible ? `<div class="lo-warn">⚠ ${esc(P.impossible)}</div>` : ''}
+    <div class="seg lo-tabs">${tabs.map(([k, l]) => `<button data-laddertab="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join("")}</div>
+    <div class="lo-body">${tab === "order" ? orderTab : tab === "result" ? resultTab : `<div class="lo-steps">${steps}</div>`}</div></div>`;
+}
+/* step buttons; steps 3 and 4 unlock after a new stat window that matches the plan */
+document.addEventListener("click", ev => {
+  const t = ev.target.closest("[data-laddertab]"); if (t){ S.ladder = S.ladder || {step:1}; S.ladder.tab = t.dataset.laddertab; save(); renderAll(); return; }
+  const d = ev.target.closest("[data-ladderdone]"); if (d){ S.ladder.step = +d.dataset.ladderdone + 1; save(); renderAll(); return; }
+  const s = ev.target.closest("[data-ladderstat]"); if (s){ const P = ladderPlan();
+    if (+s.dataset.ladderstat === 3){ const R = ladderResult(P); S.ladder.before = {dex:S.char.dex || 0, luk:S.char.luk || 0, avgHit:R ? R.base.avgHit : 0, hitP:R ? R.base.hitP : 1, perCast:R ? R.base.perCast : 0}; }
+    S.ladder.waitStat = {step:+s.dataset.ladderstat, t:(S.statRef && S.statRef.t) || 0, plan:P}; save(); return; }
+  if (ev.target.closest("[data-ladderrestart]")){ S.ladder = {step:1, tab:"steps"}; save(); renderAll(); }
+});
+function ladderCheck(){   // called on every render: did a new stat window arrive for the step we wait on?
+  const w = S.ladder && S.ladder.waitStat; if (!w || !S.statRef || S.statRef.t <= w.t) return;
+  const P = w.plan, dex = S.char.dex || 0, luk = S.char.luk || 0;
+  const ok = w.step === 3 ? (dex <= LADDER_BASE_DEX + 2 || luk >= P.after.luk - 2) : dex >= P.total.dex - 1;
+  delete S.ladder.waitStat;
+  if (ok){ if (w.step === 3) S.ladder.fz = {b:w.plan.b}; S.ladder.step = w.step + 1; try { toast(w.step === 3 ? "✓ AP reset found — now put your gear on in order" : "✓ All gear on — see your result"); } catch(e){} }
+  else { try { toast(w.step === 3 ? `Your stat window doesn't show the reset yet (DEX ${dex}, LUK ${luk}).` : `DEX is ${dex}, the plan ends at ${P.total.dex}: something isn't on yet.`); } catch(e){} }
+  save();
+}
 
 /* ================= THROWING AMMO() (claw users) ================= */
 // MSCW stars with a known source (MeowDB): name, W.ATK, item ID (same ID on maplestory.io)
@@ -5124,7 +5370,7 @@ document.addEventListener("click", ev => { const b = ev.target.closest("[data-se
 function renderSets(){ const r = renderSets0(); setFoldUi(); return r; }
 function renderSets0(){
   if (!S.charImported && !S.charTemplate && !Object.keys(S.gear || {}).length){   // nothing to work with yet: no made-up advice
-    const m = (t) => `<div class="gempty"><b>${t}</b><div class="note">Import your stats or scan your items to fill this in.</div><button class="btn primary" data-openimport="1">📷 Import stats</button><button class="btn" data-randomchar="1">🎲 Use random template</button></div>`;
+    const m = (t) => `<div class="gempty"><b>${t}</b><div class="note">Import your stats or scan your items to fill this in.</div><button class="btn" data-randomchar="1">🎲 Use random template</button></div>`;
     $("colCurHead").innerHTML = colHead("Current gear", "what you pasted", 0, 0, 0, "current");
     $("colSetHead").innerHTML = `<div class="colhead"><div><h3>Best possible set</h3></div></div>`;
     $("colScrHead").innerHTML = `<div class="colhead"><div><h3>Most useful upgrades</h3></div></div>`;
@@ -5296,15 +5542,18 @@ document.addEventListener("click", ev => {
   if (ev.target.closest("[data-gppick]")){ pop.remove(); const b = document.querySelector("[data-pickmob]"); if (b) b.click(); return; }
   if (ev.target.closest("[data-gpclose]") || (!ev.target.closest("#goalPop") && !ev.target.closest("[data-ugoal]"))) pop.remove();
 });
-/* ---------- debug: style switcher (1 = current look, 2 = digital point-silhouette look, 3 = indigo + gold, 4 = flat slate + sky blue) ---------- */
+/* ---------- debug: style switcher (1 = current look, 2 = digital point-silhouette look, 3 = indigo + gold, 4 = flat slate + sky blue, 5 = adventurer quest journal, 6 = synthwave arcade) ---------- */
 (() => {
   const KEY = "msacc-style";
   let cur = "1"; try { cur = localStorage.getItem(KEY) || "1"; } catch(e){}
   const box = document.createElement("div"); box.className = "dbgstyle"; box.title = "Debug: site style";
-  box.innerHTML = `<span>STYLE</span><button data-st="1">1</button><button data-st="2">2</button><button data-st="3">3</button><button data-st="4">4</button>`;
+  box.innerHTML = `<span>STYLE</span><button data-st="1">1</button><button data-st="2">2</button><button data-st="3">3</button><button data-st="4">4</button><button data-st="5">5</button><button data-st="6">6</button>`;
   document.body.appendChild(box);
   let cv = null, raf = 0;
-  function fonts(v){ if (v === "4"){ if (!document.getElementById("st4fonts")){ const l = document.createElement("link"); l.id = "st4fonts"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap"; document.head.appendChild(l); } return; } if (document.getElementById("st2fonts")) return; const l = document.createElement("link"); l.id = "st2fonts"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=VT323&family=Space+Mono:wght@400;700&display=swap"; document.head.appendChild(l); }
+  const FONTS = {"2":"family=VT323&family=Space+Mono:wght@400;700", "4":"family=Inter:wght@400;600;700;800", "5":"family=Cinzel:wght@600;800&family=Crimson+Text:wght@400;600;700", "6":"family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700"};
+  function fonts(v){ if (!FONTS[v] || document.getElementById("stfonts" + v)) return; const l = document.createElement("link"); l.id = "stfonts" + v; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?" + FONTS[v] + "&display=swap"; document.head.appendChild(l); }
+  // style 6: a sunset sun and a moving neon grid floor behind the page
+  function synth(on){ let el = document.getElementById("st6bg"); if (on && !el){ el = document.createElement("div"); el.id = "st6bg"; el.innerHTML = '<div class="sun"></div><div class="grid"></div>'; document.body.prepend(el); } else if (!on && el) el.remove(); }
   // the spinning point silhouette in the background: an egg shape of glowing dots, drawn without perspective
   function startCloud(){
     if (cv) return; cv = document.createElement("canvas"); cv.className = "st2cloud"; document.body.prepend(cv);
@@ -5336,9 +5585,9 @@ document.addEventListener("click", ev => {
   function stopCloud(){ cancelAnimationFrame(raf); if (cv){ cv.remove(); cv = null; } }
   function apply(v){
     cur = v; try { localStorage.setItem(KEY, v); } catch(e){}
-    document.body.classList.toggle("st2", v === "2"); document.body.classList.toggle("st3", v === "3"); document.body.classList.toggle("st4", v === "4");
+    document.body.classList.toggle("st2", v === "2"); document.body.classList.toggle("st3", v === "3"); document.body.classList.toggle("st4", v === "4"); document.body.classList.toggle("st5", v === "5"); document.body.classList.toggle("st6", v === "6");
     box.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.st === v));
-    if (v === "2"){ fonts("2"); startCloud(); } else stopCloud(); if (v === "4") fonts("4");
+    fonts(v); if (v === "2") startCloud(); else stopCloud(); synth(v === "6");
   }
   box.addEventListener("click", ev => { const b = ev.target.closest("[data-st]"); if (b) apply(b.dataset.st); });
   apply(cur);
@@ -5905,7 +6154,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796085189";
+const BUILD_VER = "1796248375";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
