@@ -1240,6 +1240,8 @@ body.st6 .ftip,body.st6 #toast,body.st6 .savetoast,body.st6 .updtoast{background
 .lo-res{grid-template-columns:repeat(3,minmax(0,1fr))!important;margin-bottom:8px!important}
 .kst b i{color:var(--muted);font-style:normal;margin:0 4px}
 .morebuild{margin-bottom:12px}.morebuild .buildcard{margin:0}
+.lo-sh{cursor:pointer}.lo-step.todo{opacity:.75}.lo-step.open{opacity:1}.lo-car{margin-left:auto;color:var(--muted);font-size:11px}.lo-lock + .lo-car{margin-left:10px}
+.lo-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.lo-nav{margin-left:auto;display:flex;gap:6px}
 </style>
 </head>
 <body>
@@ -4649,8 +4651,11 @@ function ladderCard(seg){
     : i === 1 ? `<button class="btn small primary" data-ladderdone="2">✓ Bought & scrolled</button>`
     : i === 2 || i === 3 ? `<button class="btn small primary" data-update="stat" data-ladderstat="${i + 1}">📷 Update stat window</button>`
     : `<button class="btn small" data-ladderrestart="1">↺ Start over</button>`;
-  const steps = LADDER_STEPS.map((t, i) => { const n = i + 1, state = n < step ? 'done' : n === step ? 'now' : 'locked';
-    return `<div class="lo-step ${state}"><div class="lo-sh"><span class="lo-num">${state === 'done' ? '✓' : n}</span><b>${t}</b>${state === 'locked' ? '<span class="lo-lock">🔒 unlocks after step ' + (n - 1) + '</span>' : ''}</div>${state === 'now' ? `<div class="lo-sb">${body[i]}<div class="lo-act">${btn(i)}</div></div>` : ''}</div>`; }).join("");
+  // you can open any step (click its title, or Previous / Next); ✓ marks what you've done, the action button moves you on
+  const view = Math.min(5, Math.max(1, L.view || step));
+  const nav = n => `<span class="lo-nav">${n > 1 ? `<button class="btn small" data-ladderview="${n - 1}">← Previous</button>` : ''}${n < 5 ? `<button class="btn small" data-ladderview="${n + 1}">Next →</button>` : ''}</span>`;
+  const steps = LADDER_STEPS.map((t, i) => { const n = i + 1, state = n < step ? 'done' : n === step ? 'now' : 'todo', open = n === view;
+    return `<div class="lo-step ${state} ${open ? 'open' : ''}"><div class="lo-sh" data-ladderview="${n}" role="button" tabindex="0"><span class="lo-num">${state === 'done' ? '✓' : n}</span><b>${t}</b>${state === 'now' && !open ? '<span class="lo-lock">← you are here</span>' : ''}<span class="lo-car">${open ? '▴' : '▾'}</span></div>${open ? `<div class="lo-sb">${body[i]}<div class="lo-act">${btn(i)}${nav(n)}</div></div>` : ''}</div>`; }).join("");
   const tab = L.tab || "steps", tabs = [["steps","Step plan"],["order","Equip order & prices"],["result","Result"]];
   return `<div class="buildcard ladder"><div class="bhead"><b>🧭 ${buildGroup() === "warrior" ? "Warrior" : "Thief · Assassin / claw"} build</b>${seg}</div>
     <div class="note"><b>Switch to DEX laddering:</b> reset the ${P.moved} AP in DEX into ${LM_L()} and get the DEX for your ${buildGroup() === "warrior" ? "weapon" : "claw"} and gear from the gear itself, put on in the right order.</div>
@@ -4661,7 +4666,8 @@ function ladderCard(seg){
 /* step buttons; steps 3 and 4 unlock after a new stat window that matches the plan */
 document.addEventListener("click", ev => {
   const t = ev.target.closest("[data-laddertab]"); if (t){ S.ladder = S.ladder || {step:1}; S.ladder.tab = t.dataset.laddertab; save(); renderAll(); return; }
-  const d = ev.target.closest("[data-ladderdone]"); if (d){ S.ladder.step = +d.dataset.ladderdone + 1; save(); renderAll(); return; }
+  const v = ev.target.closest("[data-ladderview]"); if (v){ S.ladder = S.ladder || {step:1}; S.ladder.view = +v.dataset.ladderview; save(); renderAll(); return; }
+  const d = ev.target.closest("[data-ladderdone]"); if (d){ S.ladder.step = Math.max(S.ladder.step || 1, +d.dataset.ladderdone + 1); S.ladder.view = +d.dataset.ladderdone + 1; save(); renderAll(); return; }
   const s = ev.target.closest("[data-ladderstat]"); if (s){ const P = ladderPlan();
     if (+s.dataset.ladderstat === 3){ const R = ladderResult(P); S.ladder.before = {dex:S.char.dex || 0, luk:S.char.luk || 0, str:S.char.str || 0, avgHit:R ? R.base.avgHit : 0, hitP:R ? R.base.hitP : 1, perCast:R ? R.base.perCast : 0}; }
     S.ladder.waitStat = {step:+s.dataset.ladderstat, t:(S.statRef && S.statRef.t) || 0, plan:P}; save(); return; }
@@ -4672,7 +4678,7 @@ function ladderCheck(){   // called on every render: did a new stat window arriv
   const P = w.plan, dex = S.char.dex || 0, M = ladderMain(), luk = S.char[M] || 0;
   const ok = w.step === 3 ? (dex <= LADDER_BASE_DEX + 2 || luk >= P.after[M] - 2) : dex >= P.total.dex - 1;
   delete S.ladder.waitStat;
-  if (ok){ if (w.step === 3) S.ladder.fz = {b:w.plan.b}; S.ladder.step = w.step + 1; try { toast(w.step === 3 ? "✓ AP reset found — now put your gear on in order" : "✓ All gear on — see your result"); } catch(e){} }
+  if (ok){ if (w.step === 3) S.ladder.fz = {b:w.plan.b}; S.ladder.step = Math.max(S.ladder.step || 1, w.step + 1); S.ladder.view = w.step + 1; try { toast(w.step === 3 ? "✓ AP reset found — now put your gear on in order" : "✓ All gear on — see your result"); } catch(e){} }
   else { try { toast(w.step === 3 ? `Your stat window doesn't show the reset yet (DEX ${dex}, ${M.toUpperCase()} ${luk}).` : `DEX is ${dex}, the plan ends at ${P.total.dex}: something isn't on yet.`); } catch(e){} }
   save();
 }
@@ -6166,7 +6172,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796260559";
+const BUILD_VER = "1796260614";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
