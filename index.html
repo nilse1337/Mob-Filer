@@ -4445,7 +4445,7 @@ function detectBuild(){
   return have >= need - 3 ? "std" : "low";
 }
 function buildCard(){
-  const gk = buildGroup(); if (!gk || !S.charImported) return "";
+  const gk = buildGroup(); if (!gk || !(S.charImported || S.charTemplate)) return "";   // a scanned character or a random template
   try { ladderCheck(); } catch(e){}
   const G = BUILDS[gk], auto = detectBuild(), cur = (S.builds && S.builds[gk]) || auto;
   if (gk === "assassin" && ladderAllowed()){   // Assassin on the Standard build: offer DEX laddering as an extra option
@@ -4489,7 +4489,7 @@ document.addEventListener("click", ev => {
    Low: your real stats · LUKless / DEXless / pure: secondary base stat at the minimum (+ what gear gives) */
 function currentBuild(){ const gk = buildGroup(); if (!gk) return null; return {gk, k:(S.builds && S.builds[gk]) || detectBuild()}; }
 function wearChar(){
-  const cb = currentBuild(); if (!cb || !S.charImported) return S.char;
+  const cb = currentBuild(); if (!cb || !(S.charImported || S.charTemplate)) return S.char;
   const G = BUILDS[cb.gk], k = G.stat, c = Object.assign({}, S.char), b = baseStats(), gearPart = (S.char[k] || 0) - b[k];
   if (cb.gk === "bandit"){ const sh = buildShift(cb.k); for (const k2 in sh) c[k2] = (c[k2] || 0) + sh[k2]; return c; }
   if (cb.k === "std") c[k] = Math.max(b[k], secReq(S.level)) + gearPart;
@@ -4518,7 +4518,7 @@ const AP_RESET = {name:"AP Reset Scroll", nx:7000, url:"https://meowdb.com/mscla
 const LADDER_SCROLL_SLOTS = {cape:"Cape", earrings:"Earring", overall:"Overall"};
 
 function ladderAllowed(){
-  if (buildGroup() !== "assassin" || !S.charImported) return false;
+  if (buildGroup() !== "assassin" || !(S.charImported || S.charTemplate)) return false;
   return detectBuild() === "std" || !!(S.ladder && S.ladder.step);
 }
 const ladderItem = name => ITEMS.find(i => i.name === name) || null;
@@ -6157,7 +6157,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796259277";
+const BUILD_VER = "1796259471";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
