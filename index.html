@@ -4517,6 +4517,11 @@ const LADDER_BASE_DEX = 4;
 const ladderMain = () => (BUILDS[buildGroup()] || {}).main || "luk";   // where the DEX AP goes: LUK (Assassin) or STR (Warrior)
 const LM_L = () => ladderMain().toUpperCase();   // what an AP Reset Scroll puts DEX back to
 const AP_RESET = {name:"AP Reset Scroll", nx:7000, url:"https://meowdb.com/msclassic/item-db/1533"};
+function apChip(){   // usual Free Market price (Cozy Markets) when known, otherwise its Cash Shop price
+  const p = priceOf(AP_RESET.name);
+  if (p) return `<a class="pzchip" href="https://cozy.markets/items/${p[3]}${cozyWorld() !== "windia" ? "?world=" + cozyWorld() : ""}" target="_blank" rel="noopener" data-tip="${esc(`Usually sells for ~${p[0].toLocaleString()} mesos on ${worldName()}`)}">💰 ~${fmtMz(p[0])}</a>`;
+  return `<span class="pzchip" data-tip="${esc(`No Free Market price yet — ${AP_RESET.nx.toLocaleString()} NX in the Cash Shop`)}">💰 ${AP_RESET.nx.toLocaleString()} NX</span>`;
+}
 const LADDER_SCROLL_SLOTS = {cape:"Cape", earrings:"Earring", overall:"Overall"};
 
 function ladderAllowed(){
@@ -4609,9 +4614,10 @@ const LADDER_STEPS = ["Buy an AP Reset Scroll", "Buy the gear & scrolls", "Reset
 function ladderCard(seg){
   const P = ladderPlan(), L = S.ladder = S.ladder || {step:1, tab:"steps"}, step = L.step || 1, R = ladderResult(P);
   const cozy = x => x.price ? `https://cozy.markets/items/${x.price[3]}${cozyWorld() !== "windia" ? "?world=" + cozyWorld() : ""}` : null;
-  const priceCell = x => x.price ? `<a class="pzchip" href="${cozy(x)}" target="_blank" rel="noopener">💰 ~${fmtMz(x.price[0] * x.n)}</a>${x.n > 1 ? `<small>${x.n} × ~${fmtMz(x.price[0])}</small>` : ''}` : `<span class="dim">no usual price</span>`;
+  const priceCell = x => x.price ? `<a class="pzchip" href="${cozy(x)}" target="_blank" rel="noopener" data-tip="${esc(x.n > 1 ? `${x.n} × ~${x.price[0].toLocaleString()} mesos` : `~${x.price[0].toLocaleString()} mesos`)}">💰 ~${fmtMz(x.price[0] * x.n)}</a>` : `<span class="dim">no usual price</span>`;
   const ico = name => iconImg(itemIconId(name), "") || "";
-  const customCell = p => { const id = (priceOf(p.name) || [])[3]; return `<span class="dim">custom stats</span>${id ? `<br><a href="https://cozy.markets/items/${id}${cozyWorld() !== "windia" ? "?world=" + cozyWorld() : ""}" target="_blank" rel="noopener">listings ↗</a>` : ''}`; };
+  const customCell = p => { const id = (priceOf(p.name) || [])[3], url = id ? `https://cozy.markets/items/${id}${cozyWorld() !== "windia" ? "?world=" + cozyWorld() : ""}` : "https://cozy.markets";
+    return `<a class="pzchip" href="${url}" target="_blank" rel="noopener" data-tip="${esc(`Custom stats: look for a ${p.name} with <b>+${p.dex + p.add} DEX</b> or more on Cozy Markets — fill in the stats there yourself.`)}">💰 Click</a>`; };
   // tab: equip order + prices
   const rows = P.order.map((o, i) => { const p = o.p, sc = p.add ? dexScroll(LADDER_SCROLL_SLOTS[p.slot]) : null, buyRow = P.shop.find(x => x.kind === "item" && x.what === p.name), scRow = P.shop.find(x => x.kind === "scroll" && x.on === p.name), cuRow = P.shop.find(x => x.kind === "custom" && x.on === p.name);
     return `<tr><td class="lo-n">${i + 1}</td><td><span class="lo-it">${ico(p.name)}<span><b>${esc(p.name)}</b><small>${esc((SLOTS.find(s => s[0] === p.slot) || [0, p.slot])[1])}${p.buy ? ' · <em class="lo-buy">buy</em>' : ' · you have it'}</small></span></span></td>
@@ -4621,7 +4627,7 @@ function ladderCard(seg){
   const custom = P.pieces.filter(p => p.add && !p.pre).map(p => { const id = (priceOf(p.name) || [])[3];
     return `<li>Or buy a <b>${esc(p.name)}</b> that already has <b>+${p.dex + p.add} DEX</b>${id ? ` — <a href="https://cozy.markets/items/${id}${cozyWorld() !== "windia" ? "?world=" + cozyWorld() : ""}" target="_blank" rel="noopener">see its listings on Cozy Markets ↗</a> and pick one with DEX ${p.dex + p.add}+` : ''}.</li>`; }).join("");
   const orderTab = `<table class="lotab"><thead><tr><th>#</th><th>Put on</th><th>Needs DEX</th><th>Your DEX</th><th>Gives</th><th>DEX after</th><th>Scroll it first</th><th>Price (${worldName()})</th></tr></thead><tbody>
-      <tr class="lo-reset"><td class="lo-n">0</td><td><span class="lo-it"><span class="lo-ap">AP</span><span><b>${AP_RESET.name}</b><small>Cash Shop · use it before you put anything on</small></span></span></td><td class="num">—</td><td class="num">${P.b.dex}</td><td class="num bad">→ ${LADDER_BASE_DEX}</td><td class="num">${LADDER_BASE_DEX}</td><td>${P.moved} AP → ${LM_L()}</td><td><a class="pzchip" href="${AP_RESET.url}" target="_blank" rel="noopener">${AP_RESET.nx.toLocaleString()} NX</a></td></tr>
+      <tr class="lo-reset"><td class="lo-n">0</td><td><span class="lo-it"><span class="lo-ap">AP</span><span><b>${AP_RESET.name}</b><small>Cash Shop · use it before you put anything on</small></span></span></td><td class="num">—</td><td class="num">${P.b.dex}</td><td class="num bad">→ ${LADDER_BASE_DEX}</td><td class="num">${LADDER_BASE_DEX}</td><td>${P.moved} AP → ${LM_L()}</td><td>${apChip()}</td></tr>
       ${rows}</tbody></table>
     <div class="lo-sum">Total on the Free Market: <b>~${fmtMz(P.mesos)} mesos</b>${P.missing ? ` <span class="dim">(+${P.missing} without a usual price)</span>` : ''} + ${AP_RESET.nx.toLocaleString()} NX. ${P.pieces.some(p => p.pre) ? 'Pieces marked <b>pre-scrolled</b> need more DEX than 100% scrolls can give: buy one with at least that much DEX from another player (custom stats, so no usual price — check the listings).' : 'Scrolls are the guaranteed 100% ones, so the DEX is certain.'}</div>
     ${custom ? `<ul class="lo-custom">${custom}</ul>` : ''}`;
@@ -4633,7 +4639,7 @@ function ladderCard(seg){
   // tab: 5 steps, each one unlocks the next
   const shopList = P.shop.map(x => `<li>${ico(x.base || x.what.replace(/ Scroll:.*/, ''))}${x.n > 1 ? x.n + ' × ' : ''}<b>${esc(x.what)}</b>${x.on ? ` <span class="dim">for your ${esc(x.on)}</span>` : ''} — ${x.price ? `~${fmtMz(x.price[0] * x.n)}` : x.kind === "custom" ? '<span class="dim">custom stats: check the listings on Cozy Markets</span>' : '<span class="dim">no usual price</span>'}</li>`).join("") || '<li>Nothing — the gear you wear already ladders up by itself.</li>';
   const body = [
-    `<div class="lo-buyline"><span class="lo-ap">AP</span><div><b>${AP_RESET.name}</b><small>Cash Shop · ${AP_RESET.nx.toLocaleString()} NX · resets all your AP so you can put it back</small></div><a class="btn small" href="${AP_RESET.url}" target="_blank" rel="noopener">MeowDB ↗</a></div>`,
+    `<div class="lo-buyline"><span class="lo-ap">AP</span><div><b>${AP_RESET.name}</b><small>Resets all your AP so you can put it back</small></div>${apChip()}</div>`,
     `<ul class="lo-shop">${shopList}</ul><div class="note">Take an item off before you scroll it. Total ~${fmtMz(P.mesos)} mesos.</div>`,
     `<div class="note">Take <b>all</b> your gear off first. Use the AP Reset Scroll: put DEX back to <b>${LADDER_BASE_DEX}</b> and the <b>${P.moved} AP</b> you get back into <b>${LM_L()}</b> (base ${LM_L()} ${P.b[ladderMain()]} → <b>${P.after[ladderMain()]}</b>). Then update your stat window.</div>`,
     `<ol class="lo-ol">${P.order.map(o => `<li>${ico(o.p.name)}<b>${esc(o.p.name)}</b> <span class="dim">needs DEX ${o.p.req[1] || 0} · you have ${o.before}</span></li>`).join("")}</ol><div class="note">Then update your stat window: it should show DEX <b>${P.total.dex}</b>.</div>`,
@@ -6160,7 +6166,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796260195";
+const BUILD_VER = "1796260559";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
