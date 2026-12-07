@@ -1255,6 +1255,14 @@ body.st6 .ftip,body.st6 #toast,body.st6 .savetoast,body.st6 .updtoast{background
 .lo-sh{cursor:pointer}.lo-step.todo{opacity:.75}.lo-step.open{opacity:1}.lo-car{margin-left:auto;color:var(--muted);font-size:11px}.lo-lock + .lo-car{margin-left:10px}
 .lo-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.lo-nav{margin-left:auto;display:flex;gap:6px}
 </style>
+<script>
+  /* visitor counts (GoatCounter: no cookies, no personal data); only on the real site, never in previews */
+  if (/(^|\.)damagecheck\.it$/.test(location.hostname)){
+    window.goatcounter = {path: p => p + (location.hash && location.hash !== "#calc" ? location.hash : "")};
+    const gc = document.createElement("script"); gc.async = true; gc.src = "https://gc.zgo.at/count.js"; gc.dataset.goatcounter = "https://damagecheck.goatcounter.com/count"; document.head.appendChild(gc);
+    addEventListener("hashchange", () => { try { window.goatcounter.count && window.goatcounter.count({path: location.pathname + location.hash}); } catch(e){} });
+  }
+</script>
 </head>
 <body>
 <header>
@@ -1447,7 +1455,8 @@ body.st6 .ftip,body.st6 #toast,body.st6 .savetoast,body.st6 .updtoast{background
 <div class="modal" id="sfLegal"><div class="panel" style="max-width:480px">
   <div class="mhead"><h3>Disclaimer</h3><button class="btn small" data-close="sfLegal" style="margin-left:auto">✕</button></div>
   <p class="note" style="margin:0 0 10px">This is a free, fan-made tool. It is not affiliated with or endorsed by Nexon. MapleStory and all related names and images belong to Nexon.</p>
-  <p class="note" style="margin:0">All numbers are estimates based on known formulas and community data. The game can differ, so use them as a guide.</p>
+  <p class="note" style="margin:0 0 10px">All numbers are estimates based on known formulas and community data. The game can differ, so use them as a guide.</p>
+  <p class="note" style="margin:0">Privacy: we count visits with GoatCounter — no cookies, no personal data, no tracking across sites. Your character data stays in your own browser.</p>
 </div></div>
 <div class="modal" id="mobPick"><div class="panel" style="max-width:520px;width:100%">
   <div class="mhead"><h3>🎯 Select a monster</h3><button class="btn small" data-close="mobPick" style="margin-left:auto">✕</button></div>
@@ -6279,7 +6288,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796623123";
+const BUILD_VER = "1796625260";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Stats · Damage Check</title>
+<style>
+:root{--bg:#0d1117;--panel:#151b24;--panel2:#1b2330;--line:#263040;--text:#e8ecf3;--muted:#9aa4b5;--dim:#6b7586;--accent:#f59e0b;--good:#10b981;--bad:#ef4444;--blue:#3b82f6;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:22px 16px 60px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:20px;margin:0}h1 small{color:var(--muted);font-weight:500;font-size:13px;margin-left:6px}
+.sp{flex:1}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{background:none;border:0;color:var(--muted);padding:6px 11px;border-radius:7px;font:600 12.5px inherit;cursor:pointer}.seg button.on{background:var(--accent);color:#111}
+.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:7px 12px;font:600 12.5px inherit;cursor:pointer}.btn.primary{background:var(--accent);color:#111;border-color:var(--accent)}
+a{color:var(--accent)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.kpi .l{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}.kpi b{display:block;font:800 26px var(--mono);margin-top:4px}.kpi small{color:var(--dim)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.rows{display:flex;flex-direction:column;gap:5px}
+.row{position:relative;display:flex;justify-content:space-between;gap:10px;padding:5px 8px;border-radius:7px;overflow:hidden;font-size:13px}
+.row i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--accent) 16%,transparent);border-radius:7px}
+.row span,.row b{position:relative}.row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row b{font-family:var(--mono)}
+.empty{color:var(--dim);font-size:13px}
+svg text{font-family:var(--mono)}
+.login{max-width:460px;margin:60px auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.login input{width:100%;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:13px var(--mono);margin:8px 0 12px}
+.note{color:var(--muted);font-size:12.5px}.err{color:var(--bad)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+/* Damage Check visitor stats — reads GoatCounter's API with YOUR token, which is kept only in this browser (never in the site's code) */
+const SITE = "damagecheck";                       // GoatCounter site code: https://damagecheck.goatcounter.com
+const API = `https://${SITE}.goatcounter.com/api/v0`;
+const KEY = "dc-stats-token";
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => (+n || 0).toLocaleString("en-US");
+let token = ""; try { token = localStorage.getItem(KEY) || ""; } catch(e){}
+let range = 30;
+
+function login(msg){
+  $("#app").innerHTML = `<div class="login"><h1>📊 Visitor stats</h1>
+    <p class="note">Paste your GoatCounter API token (GoatCounter → Settings → API → New token, with "Read statistics"). It is saved only in this browser.</p>
+    <input id="tok" placeholder="API token" autocomplete="off"><button class="btn primary" id="go">Show stats</button>
+    ${msg ? `<p class="err">${esc(msg)}</p>` : ""}</div>`;
+  $("#go").onclick = () => { token = $("#tok").value.trim(); if (!token) return; try { localStorage.setItem(KEY, token); } catch(e){} load(); };
+  $("#tok").onkeydown = e => { if (e.key === "Enter") $("#go").click(); };
+}
+const day = d => d.toISOString().slice(0, 10);
+async function get(path, params){
+  const u = new URL(API + path); Object.entries(params || {}).forEach(([k, v]) => u.searchParams.set(k, v));
+  const r = await fetch(u, {headers:{Authorization:"Bearer " + token, "Content-Type":"application/json"}});
+  if (r.status === 401 || r.status === 403) throw Object.assign(new Error("auth"), {auth:true});
+  if (!r.ok) throw new Error(path + ": HTTP " + r.status);
+  return r.json();
+}
+const cnt = x => x == null ? 0 : (x.count ?? x.count_unique ?? x.total ?? 0);
+function list(title, items, nameOf){
+  items = (items || []).filter(x => cnt(x) > 0);
+  const max = Math.max(1, ...items.map(cnt)), tot = items.reduce((t, x) => t + cnt(x), 0) || 1;
+  return `<div class="card"><h2>${title}</h2>${items.length ? `<div class="rows">${items.slice(0, 12).map(x => `<div class="row" title="${esc(nameOf(x))}"><i style="width:${(cnt(x) / max * 100).toFixed(1)}%"></i><span>${esc(nameOf(x) || "(unknown)")}</span><b>${fmt(cnt(x))} <small style="color:var(--dim)">${Math.round(cnt(x) / tot * 100)}%</small></b></div>`).join("")}</div>` : `<div class="empty">No data yet.</div>`}</div>`;
+}
+function chart(days){
+  const W = 1000, H = 200, P = {l:40, r:10, t:12, b:26}, n = days.length || 1, max = Math.max(1, ...days.map(d => d.v));
+  const bw = (W - P.l - P.r) / n, Y = v => P.t + (1 - v / max) * (H - P.t - P.b);
+  const bars = days.map((d, i) => `<rect x="${(P.l + i * bw + 1).toFixed(1)}" y="${Y(d.v).toFixed(1)}" width="${Math.max(1, bw - 2).toFixed(1)}" height="${(H - P.b - Y(d.v)).toFixed(1)}" rx="2" fill="var(--accent)"><title>${d.d}: ${fmt(d.v)}</title></rect>`).join("");
+  const step = Math.max(1, Math.ceil(n / 8)), xl = days.map((d, i) => i % step ? "" : `<text x="${(P.l + i * bw + bw / 2).toFixed(1)}" y="${H - 8}" font-size="11" fill="var(--dim)" text-anchor="middle">${d.d.slice(5)}</text>`).join("");
+  const yl = [0, .5, 1].map(f => `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(max * f)}" y2="${Y(max * f)}" stroke="var(--line)"/><text x="${P.l - 6}" y="${Y(max * f) + 4}" font-size="11" fill="var(--dim)" text-anchor="end">${fmt(Math.round(max * f))}</text>`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%">${yl}${bars}${xl}</svg>`;
+}
+async function load(){
+  if (!token) return login();
+  $("#app").innerHTML = `<p class="note">Loading…</p>`;
+  const end = new Date(), start = new Date(Date.now() - (range - 1) * 864e5), p = {start:day(start), end:day(new Date(Date.now() + 864e5))};
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  try {
+    const [tot, hits, refs, locs, brs, sys, sizes, camps] = await Promise.all([
+      get("/stats/total", p), get("/stats/hits", Object.assign({limit:20, daily:true}, p)),
+      get("/stats/toprefs", Object.assign({limit:20}, p)).catch(() => ({})), get("/stats/locations", Object.assign({limit:20}, p)).catch(() => ({})),
+      get("/stats/browsers", Object.assign({limit:20}, p)).catch(() => ({})), get("/stats/systems", Object.assign({limit:20}, p)).catch(() => ({})),
+      get("/stats/sizes", Object.assign({limit:20}, p)).catch(() => ({})), get("/stats/campaigns", Object.assign({limit:20}, p)).catch(() => ({}))]);
+    // visitors per day: from the totals (newer API) or summed over the pages
+    const per = {}; for (let i = 0; i < range; i++) per[day(new Date(start.getTime() + i * 864e5))] = 0;
+    const tStats = tot.stats || (tot.total && tot.total.stats) || [];
+    if (tStats.length) tStats.forEach(s => { if (s.day in per) per[s.day] = s.daily ?? (s.hourly || []).reduce((a, b) => a + b, 0); });
+    else (hits.hits || []).forEach(h => (h.stats || []).forEach(s => { if (s.day in per) per[s.day] += s.daily ?? (s.hourly || []).reduce((a, b) => a + b, 0); }));
+    const days = Object.entries(per).map(([d, v]) => ({d, v})), total = typeof tot.total === "number" ? tot.total : days.reduce((t, x) => t + x.v, 0);
+    const today = days.length ? days[days.length - 1].v : 0, yest = days.length > 1 ? days[days.length - 2].v : 0, avg = total / Math.max(1, range);
+    const best = days.reduce((b, x) => x.v > b.v ? x : b, {d:"—", v:0});
+    $("#app").innerHTML = `
+      <header><h1>📊 Damage Check — visitors<small>damagecheck.it</small></h1><span class="sp"></span>
+        <div class="seg">${[[1,"Today"],[7,"7 days"],[30,"30 days"],[90,"90 days"],[365,"1 year"]].map(([v, l]) => `<button data-r="${v}" class="${range === v ? "on" : ""}">${l}</button>`).join("")}</div>
+        <button class="btn" id="out" title="Forget the token on this browser">Log out</button></header>
+      <div class="kpis">
+        <div class="kpi"><div class="l">Visitors (${range === 1 ? "today" : range + " days"})</div><b>${fmt(total)}</b><small>unique visits</small></div>
+        <div class="kpi"><div class="l">Today</div><b>${fmt(today)}</b><small>yesterday ${fmt(yest)}</small></div>
+        <div class="kpi"><div class="l">Average per day</div><b>${avg >= 10 ? fmt(Math.round(avg)) : avg.toFixed(1)}</b><small>over this period</small></div>
+        <div class="kpi"><div class="l">Busiest day</div><b>${fmt(best.v)}</b><small>${esc(best.d)}</small></div>
+      </div>
+      ${range > 1 ? `<div class="card"><h2>Visitors per day</h2>${chart(days)}</div>` : ""}
+      <div class="grid">
+        ${list("Where they come from (countries)", locs.stats, x => x.name || x.id)}
+        ${list("Referring sites", refs.stats, x => x.name || x.id || "Direct / unknown")}
+        ${list("Pages", hits.hits, x => (x.path || "") + (x.title ? " — " + x.title : ""))}
+        ${list("Browsers", brs.stats, x => x.name || x.id)}
+        ${list("Systems", sys.stats, x => x.name || x.id)}
+        ${list("Screen sizes", sizes.stats, x => x.name || x.id)}
+        ${(camps.stats || []).length ? list("Campaigns", camps.stats, x => x.name || x.id) : ""}
+      </div>
+      <p class="note">Data: GoatCounter (no cookies, no personal data). Times in ${esc(tz)}. Full dashboard: <a href="https://${SITE}.goatcounter.com" target="_blank" rel="noopener">${SITE}.goatcounter.com</a></p>`;
+    document.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { range = +b.dataset.r; load(); });
+    $("#out").onclick = () => { try { localStorage.removeItem(KEY); } catch(e){} token = ""; login(); };
+  } catch(e){
+    if (e.auth){ try { localStorage.removeItem(KEY); } catch(x){} token = ""; return login("That token was not accepted. Check that it has 'Read statistics' permission."); }
+    $("#app").innerHTML = `<div class="login"><h1>📊 Visitor stats</h1><p class="err">Couldn't load the stats: ${esc(e.message)}</p><p class="note">If this keeps happening, open the full dashboard: <a href="https://${SITE}.goatcounter.com" target="_blank" rel="noopener">${SITE}.goatcounter.com</a></p><button class="btn" onclick="load()">Try again</button> <button class="btn" onclick="localStorage.removeItem('${KEY}');location.reload()">Use another token</button></div>`;
+  }
+}
+load();
+</script>
+</body>
+</html>
