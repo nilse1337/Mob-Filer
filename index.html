@@ -6302,20 +6302,25 @@ function bindInspector(e){
   if ($("eDelete")) $("eDelete").onclick = () => { S.customMobs = S.customMobs.filter(x => x.id !== e.id); delete S.pinned[e.id]; S.selectedId = "m19"; renderAll(); };
   const svg = $("curve"); if (!svg) return;
   const xmax = +svg.dataset.xmax;
-  const toAcc = ev => { const r = svg.getBoundingClientRect(); const x = (ev.clientX - r.left) / r.width * 390; return Math.max(0, Math.round((x - 36) / (390 - 46) * xmax)); };
-  svg.addEventListener("mousemove", ev => {
-    const a = toAcc(ev), p = hitChance(S.level, a, e.level, e.avoid, S.mode), x = 36 + (a/xmax)*(390-46);
-    $("curveHover").style.display = ""; $("chL").setAttribute("x1", x); $("chL").setAttribute("x2", x);
-    const t = $("chT"); t.setAttribute("x", Math.min(x + 4, 300)); t.setAttribute("y", 160); t.textContent = `ACC ${a} → ${pct(p)}`;
-  });
-  svg.addEventListener("mouseleave", () => { $("curveHover").style.display = "none"; });
+  // smooth hover: the box is measured once, the drawing happens at most once per frame and only moves elements (no re-layout)
+  let rect = null, lastX = 0, rafId = 0, drag = false;
+  const hov = $("curveHover"), chL = $("chL"), chT = $("chT"), knob = $("cvKnob"), kt = $("cvKT");
+  [hov, knob].forEach(el => { if (el) el.style.willChange = "transform"; });
+  const measure = () => { rect = svg.getBoundingClientRect(); };
+  const toAcc = cx => { if (!rect || window.__cvDirty){ measure(); window.__cvDirty = false; } const x = (cx - rect.left) / rect.width * 390; return Math.max(0, Math.round((x - 36) / (390 - 46) * xmax)); };
+  const pc = new Map(); const hitAt = a => { let v = pc.get(a); if (v === undefined){ v = hitChance(S.level, a, e.level, e.avoid, S.mode); pc.set(a, v); } return v; };
+  if (chL){ chL.setAttribute("x1", 0); chL.setAttribute("x2", 0); }
+  const paint = () => { rafId = 0;
+    const a = Math.min(toAcc(lastX), drag ? xmax : Infinity), p = hitAt(a), x = 36 + (Math.min(a, xmax) / xmax) * (390 - 46);
+    if (drag && knob){ knob.setAttribute("transform", `translate(${x},${12 + (1 - p) * (180 - 12 - 24)})`); kt.textContent = `${a} → ${pct(p)}`; }
+    if (hov){ hov.style.display = ""; chL.setAttribute("transform", `translate(${x},0)`); chT.setAttribute("x", Math.min(x + 4, 300)); chT.setAttribute("y", 160); chT.textContent = `ACC ${a} → ${pct(p)}`; } };
+  const queue = ev => { lastX = ev.clientX; if (!rafId) rafId = requestAnimationFrame(paint); };
+  svg.addEventListener("pointerenter", measure);
+  svg.addEventListener("pointermove", queue);
+  svg.addEventListener("pointerleave", () => { if (rafId) cancelAnimationFrame(rafId), rafId = 0; if (hov && !drag) hov.style.display = "none"; });
   const commit = a => { S.baseAcc = Math.max(0, a - (totalAcc() - S.baseAcc)); renderAll(); };
-  let drag = false;
-  const moveKnob = ev => { const a = Math.min(toAcc(ev), xmax), p = hitChance(S.level, a, e.level, e.avoid, S.mode);
-    $("cvKnob").setAttribute("transform", `translate(${36 + (a/xmax)*(390-46)},${12 + (1-p)*(180-12-24)})`); $("cvKT").textContent = `${a} → ${pct(p)}`; return a; };
-  svg.addEventListener("pointerdown", ev => { drag = true; svg.setPointerCapture(ev.pointerId); moveKnob(ev); });
-  svg.addEventListener("pointermove", ev => { if (drag) moveKnob(ev); });
-  svg.addEventListener("pointerup", ev => { if (!drag) return; drag = false; commit(moveKnob(ev)); });
+  svg.addEventListener("pointerdown", ev => { drag = true; measure(); svg.setPointerCapture(ev.pointerId); queue(ev); });
+  svg.addEventListener("pointerup", ev => { if (!drag) return; drag = false; commit(Math.min(toAcc(ev.clientX), xmax)); });
 }
 
 /* ---------- render: settings ---------- */
@@ -6337,7 +6342,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796641064";
+const BUILD_VER = "1796641398";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
@@ -6590,6 +6595,7 @@ document.addEventListener("change", ev => { const a = ev.target.closest("[data-a
 /* the weakness backdrop of the detail panel must cover its whole scroll height, not only the visible part */
 function fitWkbg(){ const p = $("insp"), w = p && p.querySelector(":scope > .wkbg"); if (!w) return; w.style.height = "0px"; w.style.bottom = "auto"; w.style.height = p.scrollHeight + "px"; }
 addEventListener("resize", () => fitWkbg());
+addEventListener("scroll", () => { window.__cvDirty = true; }, {passive:true, capture:true});
 var MAPS_OPEN = false;
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-mapsmore]"); if (!b) return; MAPS_OPEN = !MAPS_OPEN; const box = b.closest(".imaps"); box.classList.toggle("all", MAPS_OPEN);
   const n = box.querySelectorAll(".imx").length; b.textContent = MAPS_OPEN ? "Show fewer" : `+${n} more map${n > 1 ? "s" : ""}`; fitWkbg(); });
