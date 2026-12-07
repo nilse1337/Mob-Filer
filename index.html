@@ -1236,20 +1236,22 @@ body.st5 a{color:#f0c869}
 body.st6{--bg:#120626;--panel:rgba(28,10,52,.82);--panel2:rgba(40,14,72,.88);--line:#3d1a6b;--line2:#5b2a96;--text:#fbeaff;--muted:#c49be0;--dim:#7d5aa3;
   --accent:#ff2fb3;--accent2:#ff7ad1;--good:#2ef5c8;--warn:#ffb13b;--bad:#ff4f6d;--c-char:#2ef5c8;--c-glance:#ff2fb3;--c-mobs:#ffb13b;
   --r:12px;--rb:10px;--rc:7px;font-family:Rajdhani,ui-sans-serif,system-ui,sans-serif;font-size:15px;font-weight:500;background:#120626}
-body.st6 #st6bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:linear-gradient(180deg,#0d0420 0%,#2a0b4d 45%,#5d1665 62%,#120626 62.2%)}
-body.st6 #st6bg .sun{position:absolute;left:50%;top:22%;width:min(46vw,520px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:linear-gradient(180deg,#ffe066 0%,#ff9a3c 40%,#ff2fb3 80%);-webkit-mask:repeating-linear-gradient(180deg,#000 0 14px,transparent 14px 18px) bottom/100% 55% no-repeat,linear-gradient(#000,#000) top/100% 46% no-repeat;mask:repeating-linear-gradient(180deg,#000 0 14px,transparent 14px 18px) bottom/100% 55% no-repeat,linear-gradient(#000,#000) top/100% 46% no-repeat;filter:drop-shadow(0 0 40px rgba(255,47,179,.6));opacity:.55;will-change:transform}
-body.st6 #st6bg .grid{position:absolute;left:-50%;right:-50%;bottom:0;height:38%;overflow:hidden;transform:perspective(320px) rotateX(62deg);transform-origin:top;opacity:.55}
-body.st6 #st6bg .grid::before{content:"";position:absolute;left:0;right:0;top:-60px;bottom:0;background-image:linear-gradient(rgba(255,47,179,.65) 2px,transparent 2px),linear-gradient(90deg,rgba(46,245,200,.5) 2px,transparent 2px);background-size:60px 60px;will-change:transform;animation:st6grid 2.2s linear infinite}
+body.st6 #st6bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:strict;transform:translateZ(0);background:linear-gradient(180deg,#0d0420 0%,#2a0b4d 45%,#5d1665 62%,#120626 62.2%)}
+body.st6 #st6bg .sun{position:absolute;left:50%;top:22%;width:min(46vw,520px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:linear-gradient(180deg,#ffe066 0%,#ff9a3c 40%,#ff2fb3 80%);-webkit-mask:repeating-linear-gradient(180deg,#000 0 14px,transparent 14px 18px) bottom/100% 55% no-repeat,linear-gradient(#000,#000) top/100% 46% no-repeat;mask:repeating-linear-gradient(180deg,#000 0 14px,transparent 14px 18px) bottom/100% 55% no-repeat,linear-gradient(#000,#000) top/100% 46% no-repeat;opacity:.55}
+body.st6 #st6bg .grid{position:absolute;left:-20%;right:-20%;bottom:0;height:38%;overflow:hidden;transform:perspective(320px) rotateX(62deg);transform-origin:top;opacity:.55}
+body.st6 #st6bg .grid::before{content:"";position:absolute;left:0;right:0;top:-60px;bottom:0;backface-visibility:hidden;background-image:linear-gradient(rgba(255,47,179,.65) 2px,transparent 2px),linear-gradient(90deg,rgba(46,245,200,.5) 2px,transparent 2px);background-size:60px 60px;will-change:transform;animation:st6grid 2.2s linear infinite}
+body.st6 #st6bg::before{content:"";position:absolute;left:50%;top:14%;width:min(70vw,780px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,47,179,.28) 0%,rgba(255,47,179,.08) 45%,transparent 70%)}
+body.st6.scrolling #st6bg .grid::before,body.st6.mdrawer #st6bg .grid::before{animation-play-state:paused}
 @keyframes st6grid{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,60px,0)}}
 @media (prefers-reduced-motion:reduce){body.st6 #st6bg .grid::before{animation:none}}
 body.st6 main,body.st6 header,body.st6 footer{position:relative;z-index:1}
-body.st6 header{background:rgba(13,4,32,.82);border-bottom:1px solid #ff2fb3;box-shadow:0 0 18px rgba(255,47,179,.35)}
+body.st6 header{background:rgba(13,4,32,.94);border-bottom:1px solid #ff2fb3;box-shadow:0 1px 0 rgba(255,47,179,.35);backdrop-filter:none}
 body.st6 h1,body.st6 h2,body.st6 h3,body.st6 .sechead b,body.st6 .title b,body.st6 .tile .v,body.st6 .kst b,body.st6 .upct{font-family:Orbitron,Rajdhani,sans-serif!important;letter-spacing:.04em}
 body.st6 .title b{background:linear-gradient(180deg,#fff 0%,#ffc2ec 45%,#ff2fb3 55%,#7a1fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:16px}
 body.st6 .sechead{background:none!important}
 body.st6 .sechead b{font-size:19px;text-transform:uppercase;color:#fff;text-shadow:0 0 6px var(--sc,#ff2fb3),0 0 18px var(--sc,#ff2fb3)}
 body.st6 .sechead b::before{display:none}
-body.st6 .panel,body.st6 .tile,body.st6 .hrow,body.st6 .gcard,body.st6 .tablewrap,body.st6 .fpanel,body.st6 .modal .panel{background:rgba(24,8,46,.9);border:1px solid rgba(255,47,179,.55)!important;box-shadow:0 0 0 1px rgba(46,245,200,.12) inset,0 0 22px rgba(255,47,179,.18)!important}
+body.st6 .panel,body.st6 .tile,body.st6 .hrow,body.st6 .gcard,body.st6 .tablewrap,body.st6 .fpanel,body.st6 .modal .panel{background:rgba(24,8,46,.92);border:1px solid rgba(255,47,179,.55)!important;box-shadow:0 0 0 1px rgba(46,245,200,.12) inset!important}
 body.st6 .btn{background:rgba(40,14,72,.9);border:1px solid #7a3fc0;color:#fbeaff;font-family:Rajdhani,sans-serif;font-weight:700;letter-spacing:.03em}
 body.st6 .btn:hover{border-color:#2ef5c8;box-shadow:0 0 12px rgba(46,245,200,.45)}
 body.st6 .btn.primary,body.st6 .seg button.on{background:linear-gradient(90deg,#ff2fb3,#ff9a3c)!important;color:#1a0430!important;border-color:transparent!important;box-shadow:0 0 14px rgba(255,47,179,.55)}
@@ -5680,6 +5682,8 @@ document.addEventListener("click", ev => {
     box.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.st === v));
     fonts(v); if (v === "2") startCloud(); else stopCloud(); synth(v === "6");
   }
+  // while scrolling, freeze the synthwave grid so the page itself gets every frame
+  let scrT = 0; addEventListener("scroll", () => { if (!document.body.classList.contains("st6")) return; document.body.classList.add("scrolling"); clearTimeout(scrT); scrT = setTimeout(() => document.body.classList.remove("scrolling"), 160); }, {passive:true});
   box.addEventListener("click", ev => { const b = ev.target.closest("[data-st]"); if (b) apply(b.dataset.st); });
   apply(cur);
 })();
@@ -6330,7 +6334,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796640183";
+const BUILD_VER = "1796640559";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
