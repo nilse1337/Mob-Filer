@@ -2178,7 +2178,7 @@ const RAW = [
 ["m26", "Fairy", 29, 20, "Victoria Island", 0, "lhP", 593, 0, 500, 54],
 ["m800002", "Curse Eye (alt) (KPQ)", 29, 13, "Victoria Island", 4, "p", 1186, 10, 20, 94],
 ["m800010", "Evil Eye (alt) (2nd Job Test)", 30, 20, "Victoria Island", 4, "", 789, 10, 20, 56],
-["m800011", "Zombie Mushroom (alt)", 30, 20, "Victoria Island", 2, "H", 718, 15, 15, 56],
+["m800011", "Zombie Mushroom (alt) (2nd Job Test)", 30, 20, "Victoria Island", 6, "H", 718, 15, 15, 56],
 ["m800012", "Curse Eye (alt2) (2nd Job Test)", 30, 20, "Victoria Island", 4, "p", 789, 30, 0, 56],
 ["m800013", "Horny Mushroom (alt) (2nd Job Test)", 30, 20, "Victoria Island", 4, "", 718, 10, 0, 56],
 ["m800014", "Cold Eye (alt) (2nd Job Test)", 30, 18, "Victoria Island", 4, "Fi", 789, 0, 30, 56],
@@ -2194,7 +2194,7 @@ const RAW = [
 ["m34", "Jr. Boogie 2", 35, 26, "Victoria Island", 0, "p", 1395, 50, 50, 69],
 ["m700007", "Stumpy", 35, 24, "Victoria Island", 1, "Fl", 19220, 20, 10, 276],
 ["m35", "Lupin", 37, 27, "Victoria Island", 0, "", 1336, 5, 20, 75],
-["m36", "Lorang", 38, 24, "Victoria Island", 0, "L", 1714, 20, 10, 78],
+["m36", "Lorang", 38, 24, "Victoria Island", 0, "L", 1714, 10, 10, 78],
 ["m54", "Glowshroom", 39, 25, "Forgotten Hollow", 0, "", 1377, 15, 5, 82],
 ["m37", "Cold Eye", 40, 25, "Victoria Island", 0, "Fi", 1894, 10, 20, 85],
 ["m55", "Raffle", 40, 25, "Forgotten Hollow", 0, "Fi", 1722, 20, 10, 85],
@@ -2210,7 +2210,7 @@ const RAW = [
 ["m66", "Mummydog", 47, 29, "Victoria Island", 2, "H", 2513, 15, 15, 117],
 ["m43", "Wraith", 48, 32, "Victoria Island", 2, "H", 2350, 30, 0, 122],
 ["m700006", "Shade", 48, 35, "Victoria Island", 3, "Hp", 47000, 30, 10, 488],
-["m44", "Clang", 49, 30, "Victoria Island", 0, "L", 2657, 20, 10, 127],
+["m44", "Clang", 49, 30, "Victoria Island", 0, "L", 2657, 10, 10, 127],
 ["m45", "Drake", 50, 27, "Victoria Island", 0, "fi", 2950, 15, 15, 133],
 ["m60", "Duskmander", 50, 30, "Forgotten Hollow", 0, "Ip", 2682, 10, 20, 133],
 ["m46", "Croco", 52, 31, "Victoria Island", 0, "Fi", 3136, 10, 0, 146],
@@ -6264,7 +6264,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796618301";
+const BUILD_VER = "1796618450";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
