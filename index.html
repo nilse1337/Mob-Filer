@@ -638,7 +638,9 @@ th{padding:8px 8px!important}
 @media (max-width:760px){#tbody .hit .bar{display:none}#tbody .emul{display:none}#mobTable td,#mobTable th{padding-left:6px!important;padding-right:6px!important}}
 
 /* drawer */
-.mshade{position:fixed;inset:0;z-index:65;background:rgba(4,7,12,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .2s}
+.mshade{position:fixed;inset:0;z-index:65;background:rgba(4,7,12,.5);opacity:0;pointer-events:none;transition:opacity .2s}
+/* blur the page behind the monster detail once (a static filter), instead of a live backdrop blur that is recomputed every frame */
+body.mdrawer > header,body.mdrawer .dbgstyle,body.mdrawer #pageCalc > :not(#layoutMain),body.mdrawer #layoutMain > .list{filter:blur(3px)}
 body.mdrawer .mshade{opacity:1;pointer-events:auto}
 #pageCalc .rcol{position:fixed;top:74px;right:16px;bottom:16px;width:min(920px,calc(100vw - 32px));z-index:70;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:12px;align-items:start;max-height:none;transform:translateY(16px);opacity:0;visibility:hidden;will-change:transform,opacity;transition:transform .22s cubic-bezier(.2,.85,.25,1),opacity .18s,visibility 0s linear .22s;pointer-events:none}
 body.mdrawer #pageCalc .rcol{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .22s cubic-bezier(.2,.85,.25,1),opacity .18s,visibility 0s}
@@ -650,7 +652,7 @@ body.mdrawer #pageCalc .rcol{transform:none;opacity:1;visibility:visible;pointer
 .dslot{min-height:420px}
 .dsec{margin:12px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:radial-gradient(120% 140% at 100% 0%,rgba(16,185,129,.07),transparent 60%),var(--panel2);box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .dsec h3{margin-top:0}.dsec .dmgcurve{background:rgba(0,0,0,.18);border-color:color-mix(in srgb,var(--line) 70%,transparent)}.dsec .legend{margin-top:8px}.dsec .mile{margin-bottom:0}
-.dslot table.mini{margin-top:12px!important;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel2)}
+.dslot table.mini{width:100%;table-layout:fixed;margin-top:12px!important;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel2)}.dslot table.mini td:first-child{white-space:normal;overflow-wrap:anywhere}.dslot table.mini td:last-child{width:38%;text-align:right;white-space:nowrap}
 .ptitle{margin:4px 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.ptitle small{text-transform:none;letter-spacing:0;color:var(--dim);font-weight:500;margin-left:4px}
 @media (max-width:900px){#pageCalc .rcol{top:64px;left:8px;right:8px;bottom:8px;width:auto;grid-template-columns:1fr;overflow:auto}#pageCalc .rcol > .panel{max-height:none;overflow:visible}}
 @media (max-width:900px){#pageCalc .rcol .rside{max-height:none;overflow:visible}}
@@ -5672,6 +5674,7 @@ document.addEventListener("click", ev => {
       }
       ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
       a += .004; if (!reduce) raf = requestAnimationFrame(draw);
+      if (document.body.classList.contains("mdrawer")) { cancelAnimationFrame(raf); raf = 0; const wake = () => { if (!document.body.classList.contains("mdrawer")) { if (cv && !raf) raf = requestAnimationFrame(draw); } else setTimeout(wake, 300); }; setTimeout(wake, 300); }
     };
     draw();
   }
@@ -6334,7 +6337,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796640866";
+const BUILD_VER = "1796641064";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
