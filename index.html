@@ -1066,6 +1066,9 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 
 /* ---- debug style switcher ---- */
 .dbgstyle{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:9998;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 5px;border-radius:0 10px 10px 0;background:#0f1522;border:1px solid var(--line2);border-left:0;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+#kofiTab{position:fixed;left:18px;bottom:0;z-index:45;display:flex;align-items:center;gap:6px;padding:6px 12px 5px 9px;border:0;border-radius:12px 12px 0 0;background:var(--accent);color:#111;font-weight:700;font-size:12.5px;line-height:1;font-family:inherit;cursor:pointer;box-shadow:0 -4px 16px rgba(0,0,0,.35);transition:padding .15s,filter .15s}
+#kofiTab:hover{padding-bottom:9px;filter:brightness(1.08)}#kofiTab img{width:20px;height:auto;display:block}
+@media print{#kofiTab{display:none}}
 .sf-kofi{color:var(--accent);font-weight:700;text-decoration:none}.sf-kofi:hover{text-decoration:underline}
 .dbgstyle{animation:dbgpop .7s cubic-bezier(.2,1.6,.4,1) .6s both}
 @keyframes dbgpop{0%{transform:translate(-120%,-50%) scale(.6);opacity:0}55%{transform:translate(6px,-50%) scale(1.12);opacity:1}75%{transform:translate(-2px,-50%) scale(.96)}100%{transform:translate(0,-50%) scale(1)}}
@@ -1412,6 +1415,13 @@ body.st6 .ftip,body.st6 #toast,body.st6 .savetoast,body.st6 .updtoast{background
   </div>
   <div class="sf-legal">© <span id="sfYear">2026</span> MS Classic Damage Simulator · Fan-made tool, not affiliated with Nexon. MapleStory is a trademark of Nexon.</div>
 </footer>
+<button type="button" id="kofiTab" title="Support Damage Check on Ko-fi"><img src="https://storage.ko-fi.com/cdn/cup-border.png" alt="" onerror="this.remove()"><span>Support me</span></button>
+<div class="modal" id="kofiModal"><div class="panel" style="max-width:440px;padding:14px">
+  <div class="mhead"><h3>☕ Support Damage Check</h3><button class="btn small" data-close="kofiModal" style="margin-left:auto">✕</button></div>
+  <p class="note" style="margin:0 0 10px">The tool is free and ad-free. If it helped you, a coffee keeps it updated. Thank you!</p>
+  <div id="kofiFrame" style="border-radius:10px;overflow:hidden;background:#f9f9f9;min-height:200px"></div>
+  <p class="note" style="margin:8px 0 0;text-align:center"><a href="https://ko-fi.com/damagecheck" target="_blank" rel="noopener" style="color:var(--accent)">Open Ko-fi in a new tab ↗</a></p>
+</div></div>
 <div class="modal" id="sfContact"><div class="panel" style="max-width:460px">
   <div class="mhead"><h3>✉ Contact</h3><button class="btn small" data-close="sfContact" style="margin-left:auto">✕</button></div>
   <p class="note" style="margin:0 0 10px">Found a bug, a wrong number or a monster that's missing? Or have an idea for the tool? Let us know.</p>
@@ -5610,18 +5620,6 @@ document.addEventListener("click", ev => {
     document.body.classList.toggle("st2", v === "2"); document.body.classList.toggle("st3", v === "3"); document.body.classList.toggle("st4", v === "4"); document.body.classList.toggle("st5", v === "5"); document.body.classList.toggle("st6", v === "6");
     box.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.st === v));
     fonts(v); if (v === "2") startCloud(); else stopCloud(); synth(v === "6");
-    kofi();
-  }
-  // Ko-fi "Support me" button (bottom left), in the colours of the chosen style; redrawn when the style changes
-  let kofiState = 0;   // 0 = not loaded, 1 = loading, 2 = ready, -1 = blocked
-  function kofi(){
-    if (kofiState === 1 || kofiState === -1) return;
-    if (kofiState === 0){ kofiState = 1; const sc = document.createElement("script"); sc.src = "https://storage.ko-fi.com/cdn/scripts/overlay-widget.js";
-      sc.onload = () => { kofiState = 2; kofi(); }; sc.onerror = () => { kofiState = -1; }; document.head.appendChild(sc); return; }
-    if (!window.kofiWidgetOverlay) return;
-    document.querySelectorAll(".floatingchat-container-wrap,.floatingchat-container-wrap-mobi,.floating-chat-kofi-popup-iframe,.floating-chat-kofi-popup-iframe-mobi").forEach(n => n.remove());
-    const cs = getComputedStyle(document.body), bg = (cs.getPropertyValue("--accent") || "#f59e0b").trim();
-    try { kofiWidgetOverlay.draw("damagecheck", {"type":"floating-chat", "floating-chat.donateButton.text":"Support me", "floating-chat.donateButton.background-color":bg, "floating-chat.donateButton.text-color":"#111"}); } catch(e){}
   }
   box.addEventListener("click", ev => { const b = ev.target.closest("[data-st]"); if (b) apply(b.dataset.st); });
   apply(cur);
@@ -6189,7 +6187,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796616939";
+const BUILD_VER = "1796617716";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
@@ -6407,6 +6405,7 @@ $("btnColDef").onclick = () => { S.mobCols = [...MCOL_DEF]; renderAll(); };
 $("fSpecial").onchange = e => { S.showSpecial = e.target.checked; renderAll(); };
 $("btnResetFilters").onclick = () => { Object.assign(S, {search:"", region:"all", status:"all", elFilter:"all", exclude:[], showSpecial:false}); $("inSearch").value = ""; renderAll(); };
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-sfpop]"); if (b) $(b.dataset.sfpop).classList.add("open"); });
+$("kofiTab").onclick = () => { const f = $("kofiFrame"); if (!f.firstChild) f.innerHTML = '<iframe src="https://ko-fi.com/damagecheck/?hidefeed=true&widget=true&embed=true&preview=true" title="Ko-fi" style="border:none;width:100%;display:block;background:#f9f9f9" height="640"></iframe>'; $("kofiModal").classList.add("open"); };
 document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); }));
 document.addEventListener("keydown", e => { if (e.key === "Escape"){ if (document.querySelector(".modal.open")) document.querySelectorAll(".modal.open").forEach(m => m.classList.remove("open")); else setDrawer(false); } });
 /* "Save current character" / "Save new character" appears in Your character whenever something changed */
