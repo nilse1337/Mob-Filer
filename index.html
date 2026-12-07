@@ -1412,6 +1412,7 @@ body.st6 .ftip,body.st6 #toast,body.st6 .savetoast,body.st6 .updtoast{background
     <span class="sf-brand">MS Classic Damage Simulator</span>
     <nav class="sf-links">
       <button type="button" data-sfpop="sfContact">✉ Contact</button>
+      <button type="button" data-sfpop="sfContact" data-cfopen="idea">💡 Give a suggestion</button>
       <button type="button" data-sfpop="sfAbout">About &amp; credits</button>
       <button type="button" data-sfpop="sfLegal">Disclaimer</button>
       <a class="sf-kofi" href="https://ko-fi.com/damagecheck" target="_blank" rel="noopener">☕ Support me on Ko-fi</a>
@@ -1426,11 +1427,16 @@ body.st6 .ftip,body.st6 #toast,body.st6 .savetoast,body.st6 .updtoast{background
   <div id="kofiFrame" style="border-radius:10px;overflow:hidden;background:#f9f9f9;min-height:200px"></div>
   <p class="note" style="margin:8px 0 0;text-align:center"><a href="https://ko-fi.com/damagecheck" target="_blank" rel="noopener" style="color:var(--accent)">Open Ko-fi in a new tab ↗</a></p>
 </div></div>
-<div class="modal" id="sfContact"><div class="panel" style="max-width:460px">
-  <div class="mhead"><h3>✉ Contact</h3><button class="btn small" data-close="sfContact" style="margin-left:auto">✕</button></div>
-  <p class="note" style="margin:0 0 10px">Found a bug, a wrong number or a monster that's missing? Or have an idea for the tool? Let us know.</p>
-  <p class="note" style="margin:0 0 14px">Please add what you were doing, your job and level, and a screenshot if you can.</p>
-  <a class="btn primary" style="text-decoration:none" href="https://github.com/nilse1337/Mob-Filer/issues/new" target="_blank" rel="noopener">Report it on GitHub</a>
+<div class="modal" id="sfContact"><div class="panel" style="max-width:480px">
+  <div class="mhead"><h3 id="cfTitle">✉ Contact</h3><button class="btn small" data-close="sfContact" style="margin-left:auto">✕</button></div>
+  <div class="seg cfseg" style="margin:0 0 10px"><button type="button" data-cftype="bug" class="on">🐞 Report a problem</button><button type="button" data-cftype="idea">💡 Give a suggestion</button></div>
+  <p class="note" id="cfHint" style="margin:0 0 10px">Found a bug, a wrong number or a monster that's missing? Tell us what you were doing, your job and level.</p>
+  <form id="cfForm" autocomplete="off">
+    <textarea id="cfMsg" class="txt" rows="5" maxlength="2000" placeholder="Write your message…" style="width:100%;resize:vertical;min-height:110px;font-family:inherit"></textarea>
+    <input id="cfFrom" class="txt" maxlength="80" placeholder="Your name or Discord (optional, if you want an answer)" style="width:100%;margin-top:8px">
+    <input id="cfTrap" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+    <div style="display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap"><button type="submit" class="btn primary" id="cfSend">Send</button><span class="note" id="cfStatus"></span></div>
+  </form>
 </div></div>
 <div class="modal" id="sfAbout"><div class="panel" style="max-width:480px">
   <div class="mhead"><h3>About &amp; credits</h3><button class="btn small" data-close="sfAbout" style="margin-left:auto">✕</button></div>
@@ -6264,7 +6270,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796618450";
+const BUILD_VER = "1796618634";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
@@ -6483,6 +6489,36 @@ $("fSpecial").onchange = e => { S.showSpecial = e.target.checked; renderAll(); }
 $("btnResetFilters").onclick = () => { Object.assign(S, {search:"", region:"all", status:"all", elFilter:"all", exclude:[], showSpecial:false}); $("inSearch").value = ""; renderAll(); };
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-sfpop]"); if (b) $(b.dataset.sfpop).classList.add("open"); });
 $("kofiTab").onclick = () => { const f = $("kofiFrame"); if (!f.firstChild) f.innerHTML = '<iframe src="https://ko-fi.com/damagecheck/?hidefeed=true&widget=true&embed=true&preview=true" title="Ko-fi" style="border:none;width:100%;display:block;background:#f9f9f9" height="640"></iframe>'; $("kofiModal").classList.add("open"); };
+/* contact form: messages go by e-mail through a form service (the address itself is only stored there, never in this page).
+   Spam guard: hidden trap field, a minimum time on the form, link limit, and at most 2 messages per day per browser */
+const CF_KEY = "__CF_KEY__";
+let cfType = "bug", cfOpenedAt = 0;
+const cfSetType = t => { cfType = t; document.querySelectorAll("[data-cftype]").forEach(b => b.classList.toggle("on", b.dataset.cftype === t));
+  $("cfHint").textContent = t === "idea" ? "An idea for the tool, a feature you miss, or something that could be clearer? We read every suggestion." : "Found a bug, a wrong number or a monster that's missing? Tell us what you were doing, your job and level.";
+  $("cfMsg").placeholder = t === "idea" ? "Your suggestion…" : "What went wrong?"; };
+const cfSent = () => { let a = []; try { a = JSON.parse(localStorage.getItem("msacc-cf") || "[]"); } catch(e){} const day = Date.now() - 864e5; return a.filter(t => t > day); };
+document.addEventListener("click", ev => { const o = ev.target.closest("[data-cfopen]"), t = ev.target.closest("[data-cftype]");
+  if (o || (ev.target.closest('[data-sfpop="sfContact"]'))){ cfSetType(o ? o.dataset.cfopen : "bug"); cfOpenedAt = Date.now(); $("cfStatus").textContent = ""; $("cfStatus").className = "note"; }
+  if (t){ ev.preventDefault(); cfSetType(t.dataset.cftype); } });
+$("cfForm").addEventListener("submit", async ev => { ev.preventDefault();
+  const st = $("cfStatus"), say = (m, c) => { st.textContent = m; st.className = "note " + (c || ""); };
+  const msg = $("cfMsg").value.trim(), from = $("cfFrom").value.trim(), sent = cfSent();
+  if ($("cfTrap").value) { say("✓ Sent. Thank you!", "ok"); return; }   // bots fill the hidden field: pretend it worked
+  if (msg.length < 10) return say("Please write a little more (10+ characters).", "bad");
+  if ((msg.match(/https?:\/\/|www\./gi) || []).length > 2) return say("Too many links in the message.", "bad");
+  if (Date.now() - cfOpenedAt < 4000) return say("That was quick — please check your message and send again.", "near");
+  if (sent.length >= 2) return say("You can send 2 messages per day. Please try again tomorrow.", "near");
+  if (!CF_KEY || CF_KEY.indexOf("__") === 0) return say("Sending isn't set up yet — please try again later.", "bad");
+  $("cfSend").disabled = true; say("Sending…");
+  try {
+    const r = await fetch("https://api.web3forms.com/submit", {method:"POST", headers:{"Content-Type":"application/json", Accept:"application/json"},
+      body: JSON.stringify({access_key:CF_KEY, subject:`[Damage Check] ${cfType === "idea" ? "Suggestion" : "Problem report"}`, from_name:"Damage Check site", botcheck:"",
+        name: from || "anonymous", message: msg, page: location.href, character: `${jobOf().label} Lv ${S.level}`, browser: navigator.userAgent})});
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.success !== false){ sent.push(Date.now()); try { localStorage.setItem("msacc-cf", JSON.stringify(sent)); } catch(e){} $("cfMsg").value = ""; say("✓ Sent. Thank you!", "ok"); }
+    else say("Couldn't send right now — please try again later.", "bad");
+  } catch(e){ say("Couldn't send right now — check your connection.", "bad"); }
+  $("cfSend").disabled = false; });
 document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); }));
 document.addEventListener("keydown", e => { if (e.key === "Escape"){ if (document.querySelector(".modal.open")) document.querySelectorAll(".modal.open").forEach(m => m.classList.remove("open")); else setDrawer(false); } });
 /* "Save current character" / "Save new character" appears in Your character whenever something changed */
