@@ -6275,7 +6275,8 @@ function renderInspector(){
   bindInspector(e);
   // the damage block (kill odds, chart) is the heavy part: draw it right after the drawer is on screen
   if (WIDE.matches){ const tok = (window.__dmgTok = (window.__dmgTok || 0) + 1);
-    requestAnimationFrame(() => setTimeout(() => { if (tok !== window.__dmgTok) return; const sl = $("dmgSlot"); if (sl) sl.innerHTML = dmgTab(e); }, 0)); }
+    requestAnimationFrame(() => setTimeout(() => { if (tok !== window.__dmgTok) return; const sl = $("dmgSlot"); if (sl) sl.innerHTML = dmgTab(e); fitWkbg(); }, 0)); }
+  fitWkbg();
 }
 
 function bindInspector(e){
@@ -6328,7 +6329,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796639857";
+const BUILD_VER = "1796640061";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
@@ -6578,9 +6579,12 @@ $("cfForm").addEventListener("submit", async ev => { ev.preventDefault();
   } catch(e){ say("Couldn't send right now — check your connection.", "bad"); }
   $("cfSend").disabled = false; });
 document.addEventListener("change", ev => { const a = ev.target.closest("[data-amplv]"); if (!a) return; S.dmgBuffs.ampLv = +a.value; S.dmgBuffs.amp = true; save(); renderAll(); });
+/* the weakness backdrop of the detail panel must cover its whole scroll height, not only the visible part */
+function fitWkbg(){ const p = $("insp"), w = p && p.querySelector(":scope > .wkbg"); if (!w) return; w.style.height = "0px"; w.style.bottom = "auto"; w.style.height = p.scrollHeight + "px"; }
+addEventListener("resize", () => fitWkbg());
 var MAPS_OPEN = false;
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-mapsmore]"); if (!b) return; MAPS_OPEN = !MAPS_OPEN; const box = b.closest(".imaps"); box.classList.toggle("all", MAPS_OPEN);
-  const n = box.querySelectorAll(".imx").length; b.textContent = MAPS_OPEN ? "Show fewer" : `+${n} more map${n > 1 ? "s" : ""}`; });
+  const n = box.querySelectorAll(".imx").length; b.textContent = MAPS_OPEN ? "Show fewer" : `+${n} more map${n > 1 ? "s" : ""}`; fitWkbg(); });
 WIDE.addEventListener ? WIDE.addEventListener("change", () => renderAll()) : WIDE.addListener(() => renderAll());
 document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); }));
 document.addEventListener("keydown", e => { if (e.key === "Escape"){ if (document.querySelector(".modal.open")) document.querySelectorAll(".modal.open").forEach(m => m.classList.remove("open")); else setDrawer(false); } });
