@@ -598,7 +598,8 @@ th{padding:8px 8px!important}
 .elchip.immune{border-color:color-mix(in srgb,var(--bad) 55%,var(--line2))}.elchip.immune b{color:var(--bad)}
 .elchip.undead{border-color:color-mix(in srgb,#a78bfa 55%,var(--line2))}.elchip.undead b{color:#c4b5fd}
 .imaps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
-.imore{display:contents}.imore summary{list-style:none;cursor:pointer;font-size:12px;padding:4px 9px;border-radius:8px;border:1px dashed var(--line2);color:var(--muted)}.imore summary::-webkit-details-marker{display:none}.imore summary:hover{border-color:var(--accent);color:var(--text)}.imore[open] summary{display:none}.imore .imaps{display:contents}
+.imap{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.imaps .imx{display:none}.imaps.all .imx{display:inline-flex}
+.imore{font:inherit;font-size:12px;padding:4px 10px;border-radius:8px;border:1px dashed var(--line2);background:none;color:var(--muted);cursor:pointer;white-space:nowrap}.imore:hover{border-color:var(--accent);color:var(--text)}
 .imap{font-size:12px;padding:4px 9px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);text-decoration:none}.imap b{color:var(--muted);margin-left:4px}.imap:hover{border-color:var(--accent)}
 @media (max-width:560px){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
@@ -6253,7 +6254,8 @@ function renderInspector(){
     </div>
     ${elChips ? `<div class="elchips">${elChips}</div>` : '<div class="note" style="margin:2px 0 10px">No weaknesses or resistances.</div>'}
     ${maps.length ? (() => { const chip = ([id, n]) => { const nm = MAP_NAMES[id] || [id, ""]; return `<a class="imap" href="https://meowdb.com/msclassic/maps/${id}" target="_blank" rel="noopener" title="${esc(nm[1] || '')} — ${n} ${esc(e.name)} on this map — open on MeowDB">📍 ${esc(nm[0])} <span class="imapn">👾 <b>${n}</b></span></a>`; };
-      return `<div class="imaps">${maps.slice(0, 3).map(chip).join("")}${maps.length > 3 ? `<details class="imore"><summary>+${maps.length - 3} more map${maps.length - 3 > 1 ? 's' : ''}</summary><div class="imaps">${maps.slice(3).map(chip).join("")}</div></details>` : ''}</div>`; })() : ''}
+      const more = maps.length - 3;
+      return `<div class="imaps ${MAPS_OPEN ? 'all' : ''}">${maps.map((m, i) => i < 3 ? chip(m) : chip(m).replace('class="imap"', 'class="imap imx"')).join("")}${more > 0 ? `<button type="button" class="imore" data-mapsmore="1">${MAPS_OPEN ? 'Show fewer' : `+${more} more map${more > 1 ? 's' : ''}`}</button>` : ''}</div>`; })() : ''}
     <div class="tabs sw ${S.tab==='dmg'?'dmg':''}" title="Switch between accuracy and damage"><button data-tab="acc" class="${S.tab==='acc'?'on':''}">🎯 Accuracy</button><span class="swhint">⇄</span><button data-tab="dmg" class="${S.tab==='dmg'?'on':''}">⚔ Damage</button></div>
     ${S.tab === "dmg" ? dmgTab(e) : accTab(e)}
     ${editBox(e)}`;
@@ -6310,7 +6312,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796637827";
+const BUILD_VER = "1796638667";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
@@ -6560,6 +6562,9 @@ $("cfForm").addEventListener("submit", async ev => { ev.preventDefault();
   } catch(e){ say("Couldn't send right now — check your connection.", "bad"); }
   $("cfSend").disabled = false; });
 document.addEventListener("change", ev => { const a = ev.target.closest("[data-amplv]"); if (!a) return; S.dmgBuffs.ampLv = +a.value; S.dmgBuffs.amp = true; save(); renderAll(); });
+var MAPS_OPEN = false;
+document.addEventListener("click", ev => { const b = ev.target.closest("[data-mapsmore]"); if (!b) return; MAPS_OPEN = !MAPS_OPEN; const box = b.closest(".imaps"); box.classList.toggle("all", MAPS_OPEN);
+  const n = box.querySelectorAll(".imx").length; b.textContent = MAPS_OPEN ? "Show fewer" : `+${n} more map${n > 1 ? "s" : ""}`; });
 document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); }));
 document.addEventListener("keydown", e => { if (e.key === "Escape"){ if (document.querySelector(".modal.open")) document.querySelectorAll(".modal.open").forEach(m => m.classList.remove("open")); else setDrawer(false); } });
 /* "Save current character" / "Save new character" appears in Your character whenever something changed */
