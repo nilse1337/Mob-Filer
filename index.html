@@ -648,7 +648,9 @@ body.mdrawer #pageCalc .rcol{transform:none;opacity:1;visibility:visible;pointer
 #pageCalc .rcol .rside > .panel{margin:0;border-radius:16px;border-color:var(--line2);box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03);flex:none}
 #pageCalc .rcol .dside{padding:16px}
 .dslot{min-height:420px}
-.dsec .legend{background:color-mix(in srgb,var(--panel2) 85%,transparent);border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-top:8px}
+.dsec{margin:12px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:radial-gradient(120% 140% at 100% 0%,rgba(16,185,129,.07),transparent 60%),var(--panel2);box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.dsec h3{margin-top:0}.dsec .dmgcurve{background:rgba(0,0,0,.18);border-color:color-mix(in srgb,var(--line) 70%,transparent)}.dsec .legend{margin-top:8px}.dsec .mile{margin-bottom:0}
+.dslot table.mini{margin-top:12px!important;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel2)}
 .ptitle{margin:4px 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.ptitle small{text-transform:none;letter-spacing:0;color:var(--dim);font-weight:500;margin-left:4px}
 @media (max-width:900px){#pageCalc .rcol{top:64px;left:8px;right:8px;bottom:8px;width:auto;grid-template-columns:1fr;overflow:auto}#pageCalc .rcol > .panel{max-height:none;overflow:visible}}
 @media (max-width:900px){#pageCalc .rcol .rside{max-height:none;overflow:visible}}
@@ -6326,7 +6328,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796639769";
+const BUILD_VER = "1796639857";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
