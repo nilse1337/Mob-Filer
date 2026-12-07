@@ -110,7 +110,13 @@ select,.txt{width:100%;height:40px;background:var(--panel2);border:1px solid var
 .ttplan{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:5px;font-weight:500;font-size:11.5px;color:var(--muted)}.ttplan b{color:var(--text);font-weight:700}.ttplan .fit{font-weight:700}.fit-good{color:var(--good)}.fit-poor{color:var(--bad)}.fit-ok{color:var(--muted)}
 .ttplan i{font-style:normal;opacity:.75}
 .ttstat{text-align:right;font-family:var(--mono)}.ttstat b{display:block;font-size:13px}.ttstat small{font-size:10px;color:var(--muted)}
-@media (max-width:700px){.ttrow{grid-template-columns:22px 44px 1fr 80px auto}.ttrow .ttstat:nth-of-type(n+3){display:none}}
+@media (max-width:700px){.ttrow{grid-template-columns:22px 44px 1fr 80px auto}.ttrow .ttstat:nth-of-type(n+3){display:none}
+  /* filters in the top-5 lists: label on its own line, the buttons full width and evenly spread */
+  .tthead{gap:6px 8px}.tthead > b{flex:1;min-width:0}.tthead .kmlbl{flex-basis:100%;margin:4px 0 0}
+  .tthead .seg.kmode{display:flex;width:100%}.tthead .seg.kmode button{flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px;white-space:nowrap}
+  .ttrow{grid-template-columns:18px 40px minmax(0,1fr) auto auto;gap:8px;padding:8px}.ttrow .ttstat{display:block!important}.ttrow .ttstat ~ .ttstat{display:none!important}.ttrank{font-size:12px}
+  /* the style switch: a small tab on mobile, tap it to open */
+  .dbgstyle{top:auto;bottom:70px;transform:none;animation:none}.dbgstyle:not(.open) button{display:none}.dbgstyle span{cursor:pointer}}
 .blchip{border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer}.blchip:hover{border-color:var(--good);color:var(--good)}
 .tile:hover{border-color:var(--accent)}
 .tile .v{font:800 18px var(--mono);margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -654,7 +660,7 @@ body.mdrawer #pageCalc .rcol{transform:none;opacity:1;visibility:visible;pointer
 .dsec h3{margin-top:0}.dsec .dmgcurve{background:rgba(0,0,0,.18);border-color:color-mix(in srgb,var(--line) 70%,transparent)}.dsec .legend{margin-top:8px}.dsec .mile{margin-bottom:0}
 .dslot table.mini{width:100%;table-layout:fixed;margin-top:12px!important;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel2)}.dslot table.mini td:first-child{white-space:normal;overflow-wrap:anywhere}.dslot table.mini td:last-child{width:38%;text-align:right;white-space:nowrap}
 .ptitle{margin:4px 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.ptitle small{text-transform:none;letter-spacing:0;color:var(--dim);font-weight:500;margin-left:4px}
-@media (max-width:900px){#pageCalc .rcol{top:64px;left:8px;right:8px;bottom:8px;width:auto;grid-template-columns:1fr;overflow:auto}#pageCalc .rcol > .panel{max-height:none;overflow:visible}}
+@media (max-width:900px){#pageCalc .rcol{top:8px;left:8px;right:8px;bottom:8px;width:auto;height:auto;align-self:stretch;justify-self:stretch;grid-template-columns:1fr;align-content:start;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;z-index:9999}#pageCalc .rcol > .panel{max-height:none;overflow:visible}}
 @media (max-width:900px){#pageCalc .rcol .rside{max-height:none;overflow:visible}}
 .iact{flex-wrap:wrap;justify-content:flex-end}.iact .btn{min-width:30px}
 .iclose{border-color:color-mix(in srgb,var(--bad) 45%,var(--line2))!important;color:#fca5a5}.iclose:hover{background:color-mix(in srgb,var(--bad) 18%,transparent)}
@@ -5687,6 +5693,7 @@ document.addEventListener("click", ev => {
   }
   // while scrolling, freeze the synthwave grid so the page itself gets every frame
   let scrT = 0; addEventListener("scroll", () => { if (!document.body.classList.contains("st6")) return; document.body.classList.add("scrolling"); clearTimeout(scrT); scrT = setTimeout(() => document.body.classList.remove("scrolling"), 160); }, {passive:true});
+  box.addEventListener("click", ev => { if (ev.target.tagName === "SPAN") box.classList.toggle("open"); });
   box.addEventListener("click", ev => { const b = ev.target.closest("[data-st]"); if (b) apply(b.dataset.st); });
   apply(cur);
 })();
@@ -6342,7 +6349,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796641398";
+const BUILD_VER = "1796680974";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
@@ -6883,5 +6890,17 @@ function toast(html){ const t = $("toast"); t.innerHTML = html; t.classList.add(
 renderAll();
 })();
 </script>
+
+<style>
+@media (max-width:900px){
+  #pageCalc .rcol > .panel,#pageCalc .rcol #insp,#pageCalc .rcol .rside > .panel{max-height:none!important;height:auto!important;overflow:visible!important}
+  #pageCalc .rcol .rside{max-height:none!important;overflow:visible!important}
+}
+@media (max-width:700px){
+  .ttrow .ttname{min-width:0;overflow:hidden}.ttrow .ttname *{max-width:100%}
+  .ttrow .ttname a,.ttrow .ttname span:not(.wkbg){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ttrow .ttstat b{font-size:13px}.ttrow .ttstat small{font-size:9px;white-space:nowrap}
+}
+</style>
 </body>
 </html>
