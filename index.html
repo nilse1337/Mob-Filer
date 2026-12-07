@@ -6279,7 +6279,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796618729";
+const BUILD_VER = "1796619410";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
@@ -6500,7 +6500,7 @@ document.addEventListener("click", ev => { const b = ev.target.closest("[data-sf
 $("kofiTab").onclick = () => { const f = $("kofiFrame"); if (!f.firstChild) f.innerHTML = '<iframe src="https://ko-fi.com/damagecheck/?hidefeed=true&widget=true&embed=true&preview=true" title="Ko-fi" style="border:none;width:100%;display:block;background:#f9f9f9" height="640"></iframe>'; $("kofiModal").classList.add("open"); };
 /* contact form: messages go by e-mail through a form service (the address itself is only stored there, never in this page).
    Spam guard: hidden trap field, a minimum time on the form, link limit, and at most 2 messages per day per browser */
-const CF_KEY = "__CF_KEY__";
+const CF_KEY = "2a05b34f-6a24-4fd8-8be1-ffe4ce137d09";
 let cfType = "bug", cfOpenedAt = 0;
 const cfSetType = t => { cfType = t; document.querySelectorAll("[data-cftype]").forEach(b => b.classList.toggle("on", b.dataset.cftype === t));
   $("cfHint").textContent = t === "idea" ? "An idea for the tool, a feature you miss, or something that could be clearer? We read every suggestion." : "Found a bug, a wrong number or a monster that's missing? Tell us what you were doing, your job and level.";
