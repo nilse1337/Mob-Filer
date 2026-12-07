@@ -1066,6 +1066,10 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 
 /* ---- debug style switcher ---- */
 .dbgstyle{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:9998;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 5px;border-radius:0 10px 10px 0;background:#0f1522;border:1px solid var(--line2);border-left:0;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.sf-kofi{color:var(--accent);font-weight:700;text-decoration:none}.sf-kofi:hover{text-decoration:underline}
+.dbgstyle{animation:dbgpop .7s cubic-bezier(.2,1.6,.4,1) .6s both}
+@keyframes dbgpop{0%{transform:translate(-120%,-50%) scale(.6);opacity:0}55%{transform:translate(6px,-50%) scale(1.12);opacity:1}75%{transform:translate(-2px,-50%) scale(.96)}100%{transform:translate(0,-50%) scale(1)}}
+@media (prefers-reduced-motion:reduce){.dbgstyle{animation:none}}
 .dbgstyle span{font:800 8.5px/1 var(--mono);letter-spacing:.1em;color:var(--muted);writing-mode:vertical-rl;transform:rotate(180deg);margin-bottom:2px}
 .dbgstyle button{width:26px;height:26px;border-radius:7px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font:800 12px var(--mono);cursor:pointer}.dbgstyle button.on{background:var(--accent);color:#111;border-color:var(--accent)}
 /* ---- style 2: digital point-silhouette look (near-black, electric yellow dots, cyan + magenta, hard pixel shadows) ---- */
@@ -1403,6 +1407,7 @@ body.st6 .ftip,body.st6 #toast,body.st6 .savetoast,body.st6 .updtoast{background
       <button type="button" data-sfpop="sfContact">✉ Contact</button>
       <button type="button" data-sfpop="sfAbout">About &amp; credits</button>
       <button type="button" data-sfpop="sfLegal">Disclaimer</button>
+      <a class="sf-kofi" href="https://ko-fi.com/damagecheck" target="_blank" rel="noopener">☕ Support me on Ko-fi</a>
     </nav>
   </div>
   <div class="sf-legal">© <span id="sfYear">2026</span> MS Classic Damage Simulator · Fan-made tool, not affiliated with Nexon. MapleStory is a trademark of Nexon.</div>
@@ -5605,6 +5610,18 @@ document.addEventListener("click", ev => {
     document.body.classList.toggle("st2", v === "2"); document.body.classList.toggle("st3", v === "3"); document.body.classList.toggle("st4", v === "4"); document.body.classList.toggle("st5", v === "5"); document.body.classList.toggle("st6", v === "6");
     box.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.st === v));
     fonts(v); if (v === "2") startCloud(); else stopCloud(); synth(v === "6");
+    kofi();
+  }
+  // Ko-fi "Support me" button (bottom left), in the colours of the chosen style; redrawn when the style changes
+  let kofiState = 0;   // 0 = not loaded, 1 = loading, 2 = ready, -1 = blocked
+  function kofi(){
+    if (kofiState === 1 || kofiState === -1) return;
+    if (kofiState === 0){ kofiState = 1; const sc = document.createElement("script"); sc.src = "https://storage.ko-fi.com/cdn/scripts/overlay-widget.js";
+      sc.onload = () => { kofiState = 2; kofi(); }; sc.onerror = () => { kofiState = -1; }; document.head.appendChild(sc); return; }
+    if (!window.kofiWidgetOverlay) return;
+    document.querySelectorAll(".floatingchat-container-wrap,.floatingchat-container-wrap-mobi,.floating-chat-kofi-popup-iframe,.floating-chat-kofi-popup-iframe-mobi").forEach(n => n.remove());
+    const cs = getComputedStyle(document.body), bg = (cs.getPropertyValue("--accent") || "#f59e0b").trim();
+    try { kofiWidgetOverlay.draw("damagecheck", {"type":"floating-chat", "floating-chat.donateButton.text":"Support me", "floating-chat.donateButton.background-color":bg, "floating-chat.donateButton.text-color":"#111"}); } catch(e){}
   }
   box.addEventListener("click", ev => { const b = ev.target.closest("[data-st]"); if (b) apply(b.dataset.st); });
   apply(cur);
@@ -6172,7 +6189,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796260614";
+const BUILD_VER = "1796616939";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
@@ -6321,8 +6338,9 @@ $("btnApplyEst").onclick = () => { S.baseAcc = classAcc(S.bClass, S.level, S.bPr
   $("blTip").dataset.tip = `<b>Hidden suggestions</b><ul><li>Monsters you removed with the ✕ (clicked twice) in "Best EXP per hit".</li><li>They still show in the monster list — only the top 5 suggestions skip them.</li><li>Click a name here to bring it back into the suggestions.</li></ul>`; }
 $("btnResetAll").addEventListener("click", ev => { ev.stopImmediatePropagation(); $("setModal").classList.remove("open"); $("resetModal").classList.add("open"); }, true);
 function resetEverything(){ window.__resetting = true; try { history.scrollRestoration = "manual"; } catch(e){} window.scrollTo(0, 0); S.gear = {}; try { localStorage.removeItem("msacc-gear-img-v1"); } catch(e){} const keep = {pinned:S.pinned, overrides:S.overrides, customMobs:S.customMobs, theme:S.theme}; try { localStorage.setItem(KEY, JSON.stringify(keep)); } catch(e){} location.hash = ""; location.reload(); }   // start clean: every part sets up its own defaults again
-$("btnNewScan").onclick = () => { try { if (histDirty()){ histSnapshot("Saved before a new scan"); toast(`💾 ${S.charName || "Your character"} saved to your history`); } } catch(e){} $("resetNew").onclick(); };
-$("resetNew").onclick = () => { $("resetModal").classList.remove("open"); IMPW.only = null; IMPW.step = "stat"; IMPW.live = false; IMPW.slots = {}; $("impModal").classList.add("open"); try { renderLive(); } catch(e){} };
+var NEWSCAN_NOTOUR = false, FROM_WELCOME = false;
+$("btnNewScan").onclick = () => { NEWSCAN_NOTOUR = !FROM_WELCOME; FROM_WELCOME = false; try { if (histDirty()){ histSnapshot("Saved before a new scan"); toast(`💾 ${S.charName || "Your character"} saved to your history`); } } catch(e){} $("resetNew").onclick(); };
+$("resetNew").onclick = () => { if ($("resetModal").classList.contains("open")) NEWSCAN_NOTOUR = true; $("resetModal").classList.remove("open"); IMPW.only = null; IMPW.step = "stat"; IMPW.live = false; IMPW.slots = {}; $("impModal").classList.add("open"); try { renderLive(); } catch(e){} };
 $("resetAll").onclick = () => { histClear(); resetEverything(); };
 $("btnResetAll").onclick = () => { $("btnResetAll").classList.remove("sure"); $("btnResetAll").textContent = "Reset everything"; resetEverything(); };
 
@@ -6375,11 +6393,12 @@ $("tourOn").onchange = () => { S.tour = $("tourOn").checked ? "on" : "off"; save
 // first visit (or switched on again): start the tour
 const tourPending = () => S.tour === undefined || S.tour === "on";
 // the tour only comes after a complete import (stat window → equipment → build → Apply)
-function tourAfterImport(){ S.importDone = Date.now(); save(); if (!tourPending()) return false; setTimeout(() => { $("tourSkip").checked = false; tourShow(0); }, 450); return true; }
+window.__tourAfterImport = () => tourAfterImport();
+function tourAfterImport(){ S.importDone = Date.now(); if (NEWSCAN_NOTOUR){ NEWSCAN_NOTOUR = false; if (S.tour === undefined) S.tour = "off"; save(); return false; } save(); if (!tourPending()) return false; setTimeout(() => { $("tourSkip").checked = false; tourShow(0); }, 450); return true; }
 setTimeout(() => { if (S.importDone && tourPending() && !$("setModal").classList.contains("open") && !$("impModal").classList.contains("open")) tourShow(0); }, 400);
 var WELCOME_PEEK = false;
 $("welcomeClose").onclick = () => { WELCOME_PEEK = true; $("welcome").classList.remove("on"); };
-$("welcomeGo").onclick = () => { $("btnNewScan").click(); };
+$("welcomeGo").onclick = () => { FROM_WELCOME = true; $("btnNewScan").click(); };
 $("resetYes").onclick = () => { try { if (histDirty()) histSnapshot("Saved before a reset"); } catch(e){} resetEverything(); };   // the history is never touched here: only "Reset all characters" clears it
 $("btnFilters").onclick = ev => { ev.stopPropagation(); $("fPanel").classList.toggle("open"); };
 document.addEventListener("click", ev => { if ($("fPanel").classList.contains("open") && !ev.composedPath().some(n => n.classList && n.classList.contains("fwrap"))) $("fPanel").classList.remove("open"); });
