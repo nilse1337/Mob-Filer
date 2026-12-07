@@ -153,6 +153,10 @@ td.num{font-family:var(--mono)}
 .mile .got{border-color:color-mix(in srgb,var(--good) 50%,transparent)}
 .mini{width:100%;font-size:12.5px}.mini td,.mini th{padding:6px 8px;position:static;cursor:default}
 .mini td:last-child{text-align:right;font-family:var(--mono);font-weight:700}
+.dprog{margin:4px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.dprog-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.dprog-top b{color:var(--text)}
+.dprog-bar{height:8px;border-radius:99px;background:var(--line);margin:8px 0 5px;overflow:hidden}.dprog-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#eab308,#10b981)}
+.dprog-sub{font-size:11px;color:var(--dim)}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:6px}
 .elbox{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .elcell{border-radius:10px;padding:9px 10px;border:1px solid var(--line)}
@@ -919,7 +923,7 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 .btn.morebtn{position:relative;overflow:hidden;border:1px solid var(--line2);color:var(--text);background:var(--panel2);font-weight:700}
 .btn.morebtn{border-top:2px solid var(--accent)}
 .btn.morebtn:hover{background:color-mix(in srgb,var(--accent) 10%,var(--panel2));color:var(--text);border-color:var(--line2);border-top-color:var(--accent)}
-.ttstat.kotwo b{color:#fcd34d}
+.ttstat.kotwo b{color:#fcd34d;white-space:nowrap}.ttstat .kopct{display:inline;font-size:.62em;opacity:.8;font-weight:700}
 .ftoggle{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin:0 0 10px;cursor:pointer;padding:8px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}.ftoggle input{accent-color:var(--accent);width:16px;height:16px}
 .logo svg{display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
 .imapmob{display:inline-grid;place-items:center;width:20px;height:18px;margin-left:2px;vertical-align:middle}.imapmob .mobpic{width:20px;height:18px;display:grid;place-items:center}.imapmob img{max-width:20px;max-height:18px;object-fit:contain}.imapmob .mobpic.none{display:none}
@@ -2388,16 +2392,16 @@ function damageVs(mob, rr, hit){
   const best = critHi > 0 ? Math.ceil(mob.hp / (critHi*rr.at.hits)) : Infinity;
   const worst = lo > 0 ? Math.ceil(mob.hp / (lo*rr.at.hits)) : Infinity;
   const out = {def, defF, em, ls, lo, hi, critHi, avgHit, perCast, ko, best, worst, hitP, c, cm:1 + d, k, hp:mob.hp, lines:rr.at.hits};
-  out.koAvg = ko; out.ko = reliableKo(out);   // count on a number of hits only when it kills at least 80% of the time
+  out.koAvg = ko; out.ko = reliableKo(out);   // count on a number of hits only when it kills more than 85% of the time
   return out;
 }
-/* fewest hits that kill at least 80% of the time (from the kill odds); a lower count with less than 80% isn't reliable */
+/* fewest hits that kill more than 85% of the time (from the kill odds); a lower count with 85% or less isn't reliable */
 const KO_CACHE = new Map();
 function reliableKo(dm){
   if (!Number.isFinite(dm.ko) || dm.ko > 40 || !(dm.hi > 0)) return dm.ko;
   const key = [dm.hp, dm.lo, dm.hi, dm.c, dm.cm, dm.hitP, dm.lines].join(",");
   if (KO_CACHE.has(key)) return KO_CACHE.get(key);
-  let r = dm.ko; try { const od = killOdds(dm); if (od){ let cum = 0; for (let n = 1; n <= 99; n++){ cum += od(n); if (cum >= 0.8 - 1e-9){ r = n; break; } } } } catch(e){}
+  let r = dm.ko; try { const od = killOdds(dm); if (od){ let cum = 0; for (let n = 1; n <= 99; n++){ cum += od(n); if (cum > 0.85 + 1e-9){ r = n; break; } } } } catch(e){}
   if (KO_CACHE.size > 5000) KO_CACHE.clear(); KO_CACHE.set(key, r); return r;
 }
 /* chance to kill in exactly n casts (simulated: random damage in the range, crits, misses) */
@@ -5823,14 +5827,14 @@ function renderSummary(){
   const bl = new Set(S.blacklist || []);
   // hits to kill from the low end, the average or the high end of your damage range (stat window range for physical classes)
   const km = S.koMode || "low";
-  // hits to kill from the kill odds: the lowest count you really reach (2%+). 80%+ chance at that count → the tool counts on it;
+  // hits to kill from the kill odds: the lowest count you really reach (2%+). 85%+ chance at that count → the tool counts on it;
   // less sure → both numbers it doubts between are shown (e.g. 2 (91%) – 3 (9%) → "2"; 2 (60%) – 3 (40%) → "2–3")
   const KOC = new Map();
   const koInfo = e => { if (KOC.has(e.id)) return KOC.get(e.id); const d = e.dmg; let r = {n:d.ko, txt:Number.isFinite(d.ko) ? String(d.ko) : '∞', tip:''};
     if (Number.isFinite(d.ko) && d.ko <= 40){ let od = null; try { od = killOdds(d); } catch(x){}
       if (od){ let b = 1; while (b < 60 && od(b) < 0.02) b++; const n = d.ko, p = od(b), pc = v => Math.round(v * 100) + '%';
-        // n = fewest hits that kill 80%+ of the time; when a lower count still has a real chance (20%+), both are shown
-        r = b < n && p >= 0.2 ? {n, txt:`${b}–${n}`, two:true, lowN:b, tip:`${b} hit${b > 1 ? 's' : ''} (${pc(p)}) – ${n} (${pc(od(n))}); counted as ${n}`}
+        // n = fewest hits that kill more than 85% of the time; when a lower count still has a real chance (20%+), both are shown
+        r = b < n && p >= 0.2 ? {n, txt:`${b} to ${n} <small class="kopct">(${pc(p)})</small>`, plain:`${b} to ${n}`, pct:pc(p), two:true, lowN:b, tip:`${b} hit${b > 1 ? 's' : ''} (${pc(p)}) – ${n} (${pc(od(n))}); counted as ${n}`}
           : {n, txt:String(n), tip:`${n} hit${n > 1 ? 's' : ''}: ${pc(od(n))}${b < n ? ` (${b}: ${pc(p)})` : ''}`}; } }
     KOC.set(e.id, r); return r; };
   const koCell = (e) => koInfo(e);
@@ -5874,7 +5878,7 @@ function renderSummary(){
   $("summary").innerHTML =
     tile("t-hit", `data-quick="100"`, "🎯", "You hit 100%", `<span class="ok">${hit100.length} / ${all.length}</span> <span class="vunit">monsters</span>`, all.length - hit100.length ? `${all.length - hit100.length} still miss sometimes` : "you hit everything", `<button class="tmore tgo">Show them ▸</button>`, hitChart) +
     tile(`t-acc ${S.topList === 'acc' ? 'open' : ''}`, `data-jump="${target?target.id:''}"`, "📈", "Next ACC goal", target ? vname(target, 'near') : `<span class="near">Everything!</span>`, target?`Lv ${target.level} · need <b>+${target.missing}</b> ACC`:'You hit every monster', target ? moreBtn("acc", accN) : '', '', target) +
-    tile(`t-exp ${S.topList === 'train' ? 'open' : ''}`, `data-jump="${train?train.id:''}"`, tg === 'mesos' ? "💰" : "⭐", {exp:"Best EXP per mob", exph:"Best EXP per hit", mesos:"Best mesos per hour"}[tg], train ? vname(train) : '—', train?`${train._ko} hit${train._ko>1?'s':''} to kill · ${tg === 'mesos' ? `${train._mz.est ? '~' : ''}${fmt(Math.round(train._mph/100)*100)} mesos/hr` : `${fmt(train.exp)} EXP`}`:'Set your stats first', moreBtn("train", Math.max(1, Math.min(5, pool.length))), '', train) +
+    tile(`t-exp ${S.topList === 'train' ? 'open' : ''}`, `data-jump="${train?train.id:''}"`, tg === 'mesos' ? "💰" : "⭐", {exp:"Best EXP per mob", exph:"Best EXP per hit", mesos:"Best mesos per hour"}[tg], train ? vname(train) : '—', train?`${(() => { const ki = km === 'low' ? koInfo(train) : null; return ki && ki.two ? `${ki.plain} hits to kill (${ki.pct})` : `${train._ko} hit${train._ko>1?'s':''} to kill`; })()} · ${tg === 'mesos' ? `${train._mz.est ? '~' : ''}${fmt(Math.round(train._mph/100)*100)} mesos/hr` : `${fmt(train.exp)} EXP`}`:'Set your stats first', moreBtn("train", Math.max(1, Math.min(5, pool.length))), '', train) +
     (sk.el ? tile(`${sk.el==='ice'?'ice':'fire'} ${S.topList === 'weak' ? 'open' : ''}`, `data-jump="${weakBest?weakBest.id:''}"`, ({fire:"🔥",ice:"❄",lightning:"⚡",holy:"✨",poison:"☠"}[sk.el] || "🔥"), weakLbl.replace(/^\S+\s/, ""), weakBest ? vname(weakBest) : '—', `${weakPool.length} weak monster${weakPool.length===1?'':'s'} you hit`, weakPool.length ? moreBtn("weak", Math.min(5, weakPool.length)) : '', '', weakBest)
       : (() => { // no element: the highest monster you can still hit at all (even at a low hit chance), and what you do to it
           const nb = all.filter(e => e.hit > 0.005 && !e.isBoss && !e.isPQ && !isSpecialMob(e)).sort((a, b) => b.level - a.level || b.hit - a.hit)[0];
@@ -6056,6 +6060,78 @@ function accTab(e){
     <div class="sec"><h3>ACC for 100% as you level</h3><table class="mini">${lvRows}</table></div>`;
 }
 
+/* damage tab: how the (reliable) hits to kill drop as your damage grows — where you are and what the next step needs */
+function koScaled(d, f){
+  const lo = d.lo * f, hi = d.hi * f, crit = d.critHi * f, pc = d.perCast * f;
+  if (!(pc > 0)) return Infinity;
+  const dm = Object.assign({}, d, {lo, hi, critHi:crit, perCast:pc, ko:Math.ceil(d.hp / pc), best:crit > 0 ? Math.ceil(d.hp / (crit * d.lines)) : Infinity});
+  return reliableKo(dm);
+}
+function koStepF(d, target){   // smallest damage factor (×your damage now) that brings the reliable hits to kill down to `target` or fewer
+  let lo = 1, hi = 1, g = 0; while (koScaled(d, hi) > target && g++ < 40) { lo = hi; hi *= 1.35; }
+  if (koScaled(d, hi) > target) return Infinity;
+  if (hi === 1) return 1;
+  for (let i = 0; i < 16; i++){ const m = (lo + hi) / 2; if (koScaled(d, m) > target) lo = m; else hi = m; }
+  return hi;
+}
+function koFloorF(d, n){   // lowest factor at which you are already at n hits (start of your current step)
+  let lo = 1, hi = 1, g = 0; while (koScaled(d, lo) <= n && lo > 0.05 && g++ < 40) { hi = lo; lo /= 1.35; }
+  if (koScaled(d, lo) <= n) return lo;
+  for (let i = 0; i < 16; i++){ const m = (lo + hi) / 2; if (koScaled(d, m) <= n) hi = m; else lo = m; }
+  return hi;
+}
+function dmgCurve(e){
+  const d = e.dmg, n = d.ko, at = RR.at, unit = at.hits > 1 ? 'cast' : 'hit';
+  if (!Number.isFinite(n) || n > 40 || !(d.perCast > 0) || !(d.hi > 0)) return '';
+  const avg = d.avgHit, pctTxt = f => (f >= 10 ? '×' + f.toFixed(1) : '+' + Math.max(0, Math.round((f - 1) * 100)) + '%');
+  const fNext = n > 1 ? koStepF(d, n - 1) : Infinity;
+  const fSure = d.lo > 0 && d.hitP >= 1 ? (d.hp / d.lines) / d.lo : Infinity;   // lowest roll one-shots it: a guaranteed 1 hit
+  const fStart = koFloorF(d, n);
+  // the chart: from a bit below your step to a few steps further
+  const tgtFar = Math.max(1, n - 3), fFar = koStepF(d, tgtFar);
+  const fMin = Math.min(fStart * 0.75, 0.7), fMax = Math.max(1.25, Number.isFinite(fFar) ? fFar * 1.12 : 1.6, n === 1 && Number.isFinite(fSure) ? Math.min(fSure * 1.08, 4) : 0);
+  const N = 90, pts = []; for (let i = 0; i <= N; i++){ const f = fMin + (fMax - fMin) * i / N; pts.push([f, koScaled(d, f)]); }
+  const yMax = Math.max(n + 1, Math.min(40, Math.max(...pts.map(p => Number.isFinite(p[1]) ? p[1] : 0)))), yMin = Math.max(0, Math.min(...pts.map(p => p[1])) - 1);
+  const W = 390, H = 180, P = {l:30, r:10, t:14, b:24};
+  const X = f => P.l + (f - fMin) / (fMax - fMin) * (W - P.l - P.r), Y = k => P.t + (1 - (Math.min(k, yMax) - yMin) / (yMax - yMin || 1)) * (H - P.t - P.b);
+  let path = '', prev = null; pts.forEach(([f, k], i) => { const x = X(f).toFixed(1), y = Y(k).toFixed(1); if (!i) path = `M${x},${y}`; else { if (k !== prev) path += `L${x},${Y(prev).toFixed(1)}`; path += `L${x},${y}`; } prev = k; });
+  const kcol = k => k <= 1 ? '#10b981' : k <= 3 ? '#22c55e' : k <= 6 ? '#eab308' : '#ef4444';
+  const yt = []; const ys = Math.max(1, Math.ceil((yMax - yMin) / 5)); for (let k = Math.ceil(yMin); k <= yMax; k += ys) if (k >= 1) yt.push(k);
+  const grid = yt.map(k => `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(k)}" y2="${Y(k)}" stroke="var(--line)"/><text x="${P.l - 5}" y="${Y(k) + 3}" font-size="9" fill="var(--dim)" text-anchor="end">${k}</text>`).join('');
+  const xt = [0, .25, .5, .75, 1].map(t => fMin + (fMax - fMin) * t).map(f => `<text x="${X(f)}" y="${H - 8}" font-size="9" fill="var(--dim)" text-anchor="middle">${fmt(avg * f)}</text>`).join('');
+  const vline = (f, col, lbl, dy, anchorEnd) => f > fMin && f <= fMax ? `<line x1="${X(f)}" x2="${X(f)}" y1="${P.t}" y2="${H - P.b}" stroke="${col}" stroke-dasharray="3 3"/><text x="${X(f) + (anchorEnd ? -3 : 3)}" y="${P.t + 9 + dy}" font-size="9" font-weight="700" fill="${col}" text-anchor="${anchorEnd ? 'end' : 'start'}">${lbl}</text>` : '';
+  // your step, shaded: where it started → where the next one begins
+  const segEnd = Math.min(n > 1 ? fNext : (Number.isFinite(fSure) ? fSure : fMax), fMax);
+  const band = `<rect x="${X(Math.max(fStart, fMin))}" y="${P.t}" width="${Math.max(0, X(segEnd) - X(Math.max(fStart, fMin)))}" height="${H - P.t - P.b}" fill="${kcol(n)}" opacity=".08"/>`;
+  const arrow = n > 1 && fNext <= fMax ? `<line x1="${X(1) + 9}" x2="${X(fNext) - 4}" y1="${Y(n) - 12}" y2="${Y(n) - 12}" stroke="var(--good)" stroke-width="1.5" marker-end="url(#dcA)" opacity=".9"/>` : '';
+  const svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" class="dmgcurve">
+    <defs><marker id="dcA" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--good)"/></marker>
+      <linearGradient id="dcG" x1="0" x2="0" y1="${Y(yMax)}" y2="${Y(Math.max(1, yMin))}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ef4444"/><stop offset=".55" stop-color="#eab308"/><stop offset="1" stop-color="#10b981"/></linearGradient></defs>
+    ${band}${grid}${xt}
+    <path d="${path}" fill="none" stroke="url(#dcG)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    ${n > 1 ? vline(fNext, 'var(--good)', `${n - 1} ${n - 1 > 1 ? unit + 's' : unit} · ${fmt(avg * fNext)}`, 0, X(fNext) > W - 120) : vline(fSure, 'var(--good)', `always 1 · ${fmt(avg * fSure)}`, 0, X(fSure) > W - 120)}
+    ${arrow}
+    <g transform="translate(${X(1)},${Y(n)})"><circle r="11" fill="var(--accent2)" opacity=".22" class="knobpulse"/><circle r="6.5" fill="var(--accent2)" stroke="var(--panel)" stroke-width="2.5"/><text y="${Y(n) - P.t < 30 ? 22 : -14}" font-size="10" font-weight="800" fill="var(--accent2)" text-anchor="middle">you</text></g>
+  </svg>`;
+  // how far along your current step you are
+  const goal = n > 1 ? fNext : fSure, prog = Number.isFinite(goal) && goal > fStart ? Math.max(0, Math.min(1, (1 - fStart) / (goal - fStart))) : 1;
+  const nextTxt = n > 1 ? (Number.isFinite(fNext) ? `<b>${n - 1} ${n - 1 > 1 ? unit + 's' : unit}</b> at ~${fmt(avg * fNext)} average per hit` : 'out of reach') : (fSure <= 1 ? `<b>already a guaranteed 1 ${unit}</b> — even your lowest roll kills it` : Number.isFinite(fSure) ? `<b>a guaranteed 1 ${unit}</b> (even your lowest roll kills) at ${fmt(d.lo * fSure)} min damage` : 'a guaranteed 1-hit needs you to always hit');
+  const need = n > 1 ? fNext : fSure;
+  const kv = `<div class="kv">
+      <div style="--kc:#3b82f6"><span class="lbl">${n > 1 ? `Damage for ${n - 1} ${n - 1 > 1 ? unit + 's' : unit}` : `Damage for a sure 1 ${unit}`}</span><b>${Number.isFinite(need) ? fmt(avg * need) : '—'}</b><small>you have ${fmt(avg)} average per hit</small></div>
+      <div style="--kc:${prog >= 0.75 ? '#10b981' : prog >= 0.4 ? '#eab308' : '#ef4444'}"><span class="lbl">Missing damage</span><b class="${prog >= 0.75 ? 'ok' : prog >= 0.4 ? 'near' : 'bad'}">${Number.isFinite(need) ? (need <= 1 ? '✓ done' : pctTxt(need)) : '—'}</b><small>${Number.isFinite(need) && need > 1 ? `+${fmt(avg * (need - 1))} per hit` : 'nothing to gain here'}</small></div>
+    </div>`;
+  const pbar = `<div class="dprog"><div class="dprog-top"><span>Now: <b>${n} ${n > 1 ? unit + 's' : unit}</b></span><span>Next: ${nextTxt}</span></div><div class="dprog-bar"><i style="width:${(prog * 100).toFixed(1)}%"></i></div><div class="dprog-sub">${Math.round(prog * 100)}% of the way through this step</div></div>`;
+  // damage needed per hits to kill
+  const tg = []; for (let k = n; k >= Math.max(1, n - 4); k--) tg.push(k);
+  const chips = tg.map(k => { const f = k === n ? 1 : koStepF(d, k); return `<div class="${k === n ? 'got' : ''}">${k} ${k > 1 ? unit + 's' : unit}<b>${k === n ? '✓ now' : Number.isFinite(f) ? pctTxt(f) : '—'}</b></div>`; });
+  if (Number.isFinite(fSure) && n <= 5) chips.push(`<div class="${fSure <= 1 ? 'got' : ''}">sure 1<b>${fSure <= 1 ? '✓' : pctTxt(fSure)}</b></div>`);
+  return `${kv}${pbar}
+    <div class="sec"><h3>Hits to kill vs. your damage</h3>${svg}
+      <div class="legend"><span><b style="color:var(--accent2)">●</b> you (${fmt(avg)} avg per hit)</span><span style="color:var(--good)">┊ next step</span><span>x = your average damage per hit · counts with more than 85% kill chance</span></div></div>
+    <div class="sec"><h3>Extra damage needed per hits to kill</h3><div class="mile">${chips.join('')}</div></div>`;
+}
+
 function dmgTab(e){
   const d = e.dmg, sk = RR.sk, at = RR.at;
   const mul = v => v === 1 ? S.weakMul : v === -1 ? S.strongMul : 1;
@@ -6068,6 +6144,7 @@ function dmgTab(e){
         return `<small class="kodds" data-tip="Chance to kill it in exactly that many ${at.hits > 1 ? 'casts' : 'hits'} — random damage in your range, crits${RR.type === 'phys' ? ' and misses' : ''} included">(${pc(od(d.best))}) – (${Number.isFinite(d.worst) ? pc(od(d.worst)) : '—'})</small>`; })()}</div></div>
     ${(() => { if (!Number.isFinite(d.ko) || !d.perCast) return ''; const n = Math.min(d.ko, 20), w = 100 / Math.max(1, e.hp / d.perCast);
       return `<div class="hpbar" title="Each block is one ${at.hits > 1 ? 'cast' : 'hit'} of average damage">${Array.from({length:n}, (_, i) => `<i style="width:${Math.min(w, 100)}%;--i:${n > 1 ? i / (n - 1) : 0}"></i>`).join('')}${d.ko > 20 ? '<em>…</em>' : ''}</div><div class="hpcap"><span>${fmt(e.hp)} HP</span><span>${d.ko > 20 ? 'first 20 of ' + d.ko : d.ko} ${at.hits > 1 ? 'casts' : 'hits'} · ~${fmt(Math.round(d.perCast))} each</span></div>`; })()}
+    ${(() => { try { return dmgCurve(e); } catch(x){ return ''; } })()}
     <table class="mini" style="margin-top:12px">
       <tr><td>Your damage per hit on ${esc(e.name)}</td><td>${fmt(d.lo)} – ${fmt(d.hi)}</td></tr>
       <tr><td>Your highest crit on ${esc(e.name)}</td><td>${fmt(d.critHi)}</td></tr>
@@ -6187,7 +6264,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796617716";
+const BUILD_VER = "1796618301";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
