@@ -2791,7 +2791,7 @@ function tessStart(){
     await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = OCR_BASE + core + ".js"; sc.onload = ok; sc.onerror = () => no(new Error("script")); document.head.appendChild(sc); });
     const M = await TesseractCore({locateFile: f => OCR_BASE + (f.endsWith(".wasm") ? core + ".wasm" : f)});
     let r = null; try { r = await fetch(OCR_BASE + "eng.traineddata"); if (!r.ok) r = null; } catch(e){}
-    if (!r) r = await fetch("https://nilse1337.github.io/Mob-Filer/ocr/eng.traineddata");
+    if (!r) r = await fetch("https://damagecheck.it/ocr/eng.traineddata");
     M.FS.writeFile("eng.traineddata", new Uint8Array(await r.arrayBuffer()));
     const api = new M.TessBaseAPI(); if (api.Init(null, "eng") !== 0) throw new Error("init");
     api.SetVariable("user_defined_dpi", "300");
@@ -5236,7 +5236,7 @@ function usefulOnSet(R){
 }
 /* ---------- usual Free Market prices (Cozy Markets), fetched by a GitHub Action into prices.json ---------- */
 const PRICES = {d:null, st:"idle"};
-const PRICE_URLS = ["prices.json", "https://nilse1337.github.io/Mob-Filer/prices.json"];
+const PRICE_URLS = ["prices.json", "https://damagecheck.it/prices.json"];
 function loadPrices(){
   if (PRICES.st !== "idle") return; PRICES.st = "loading";
   (async () => { for (const u of PRICE_URLS){ try { const r = await fetch(u, {cache:"no-cache"}); if (!r.ok) continue; const d = await r.json(); if (!d || !d.w) continue; PRICES.d = d; PRICES.st = "ok"; renderAll(); return; } catch(e){} } PRICES.st = "none"; })();
@@ -6279,7 +6279,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796619410";
+const BUILD_VER = "1796623123";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
