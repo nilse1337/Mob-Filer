@@ -7661,7 +7661,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796683820";
+const BUILD_VER = "1796684548";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
@@ -7761,7 +7761,7 @@ document.addEventListener("click", ev => {
     setTimeout(() => { S.tab = to; renderAll(); }, 220); return; }
   else if (t.dataset.pin){ ev.stopPropagation(); if (S.pinned[t.dataset.pin]) delete S.pinned[t.dataset.pin]; else S.pinned[t.dataset.pin] = true; }
   else if (t.dataset.quick){ if (t.dataset.quick === "100") S.status = S.status === "100" ? "all" : "100"; else S.elFilter = S.elFilter === t.dataset.quick ? "all" : t.dataset.quick; }
-  else if (t.dataset.jump !== undefined){ if (!t.dataset.jump) return; S.selectedId = t.dataset.jump; renderAll(); const row = document.querySelector(`#tbody tr[data-id="${CSS.escape(S.selectedId)}"]`); if (row) jumpToRow(row); return; }
+  else if (t.dataset.jump !== undefined){ if (!t.dataset.jump) return; S.selectedId = t.dataset.jump; renderAll(); const row = document.querySelector(`#tbody tr[data-id="${CSS.escape(S.selectedId)}"]`); if (row) jumpToRow(row); if (t.classList.contains("ttrow")) setDrawer(true); return; }
   else if (t.dataset.sort){ const [k, d] = S.sort.split(":"); const defDir = {hit:-1}[t.dataset.sort] || 1; S.sort = t.dataset.sort + ":" + (k === t.dataset.sort ? -d : defDir); }
   else if (t.dataset.id){ S.selectedId = t.dataset.id; renderAll(); setDrawer(true); return; }
   renderAll();
