@@ -1115,6 +1115,9 @@ main{grid-template-columns:minmax(0,1fr)}main > *{min-width:0}
 @media print{#kofiTab{display:none}}
 .amplv{margin-left:4px;padding:3px 6px;font-size:12px;border-radius:8px;background:var(--panel2);color:var(--text);border:1px solid var(--line2)}
 .qrwrap{background:#fff;border-radius:12px;padding:10px;max-width:340px;margin:4px auto 12px}.qrsvg{display:block;width:100%;height:auto}.syncsteps{margin:0 0 10px;padding-left:20px;font-size:13px;line-height:1.5}.syncact{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.impwarn{margin-top:10px;padding:10px 12px;border:1px solid rgba(245,158,11,.55);border-radius:10px;background:rgba(245,158,11,.1);font-size:12.5px}.impwarn b{color:#fbbf24}.impwarn ul{margin:6px 0;padding-left:18px}.impwarn li{margin:3px 0}.impwarn small{color:var(--muted)}
+.impok{margin-top:10px;padding:8px 12px;border:1px solid rgba(16,185,129,.4);border-radius:10px;background:rgba(16,185,129,.08);font-size:12.5px;color:#34d399}
+#impGrid input.warnfld{border-color:#f59e0b!important;box-shadow:0 0 0 2px rgba(245,158,11,.25)}
 .sf-kofi{color:var(--accent);font-weight:700;text-decoration:none}.sf-kofi:hover{text-decoration:underline}
 .dbgstyle{animation:dbgpop .7s cubic-bezier(.2,1.6,.4,1) .6s both}
 @keyframes dbgpop{0%{transform:translate(-120%,-50%) scale(.6);opacity:0}55%{transform:translate(6px,-50%) scale(1.12);opacity:1}75%{transform:translate(-2px,-50%) scale(.96)}100%{transform:translate(0,-50%) scale(1)}}
@@ -1446,11 +1449,12 @@ body.st6 .ftip,body.st6 #toast,body.st6 .savetoast,body.st6 .updtoast{background
       <div id="gearMsg"></div>
       <div class="gtool2">
         <button class="btn small" id="btnManualGear">✏️ Manual input equipment</button>
+        <button class="btn small" id="btnShotGear" title="Pick one or more screenshots of item tooltips (hover an item in game, screenshot the tooltip)">📷 Add from screenshots</button>
         <button class="btn ghost small" id="gearClear">Clear all gear</button>
         <label id="gearDrop" hidden><input type="file" id="gearFile" accept="image/*" multiple hidden></label>
         <div id="liveBox" hidden></div>
       </div>
-      <div class="note" style="margin-top:6px">Pick a slot and type its stats, or paste a tooltip screenshot (Ctrl+V).</div></div>
+      <div class="note" style="margin-top:6px">Your choice: type an item's stats yourself, or add screenshots of item tooltips (pick files, or paste one with Ctrl+V). Screenshots are read in your browser and never uploaded.</div></div>
     <div class="panel col"><div id="colScrHead"></div><div id="scrollList"></div><div id="scrTotals" class="ctot"></div></div>
     <div class="panel col" id="setCol"><div id="setFold"></div><div id="colSetHead"></div><div id="setList"></div><div id="setTotals" class="ctot"></div></div>
   </section>
@@ -1618,6 +1622,7 @@ body.st6 .ftip,body.st6 #toast,body.st6 .savetoast,body.st6 .updtoast{background
       <div><canvas id="impCanvas"></canvas><div class="status" id="impStatus"></div></div>
       <div>
         <div class="impgrid" id="impGrid"></div>
+        <div id="impCheck"></div>
         <div class="note" style="margin-top:10px">Check the values (red = not found). If ACC buffs were active in the screenshot, they're already inside ACCURACY.</div>
         <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="impRetry" title="Not right? Read the CHARACTER STAT window again">↻ Read again</button><button class="btn" data-close="impModal" style="margin-left:auto">Cancel</button><button class="btn primary" id="impApply">Apply</button><button class="btn primary" id="impNext" style="display:none">Looks good — next: equipment ▸</button></div>
       </div>
@@ -7661,7 +7666,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796684548";
+const BUILD_VER = "1796685874";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
@@ -7999,6 +8004,7 @@ $("btnManualGear").onclick = () => {   // open the fill-in form on the selected 
   S.gearSel = sl; S.gearEdit = sl; renderAll();
   setTimeout(() => { const f = document.querySelector("#gearSlots input, #gearSlots select"); if (f){ f.scrollIntoView({block:"center", behavior:"smooth"}); f.focus(); } }, 50);
 };
+$("btnShotGear").onclick = () => $("gearFile").click();
 $("gearFile").addEventListener("change", e => { const fs = [...e.target.files]; if (fs.length) handleGearFiles(fs, null); e.target.value = ""; });
 const gdrop = $("gearDrop");
 ["dragenter","dragover"].forEach(t => gdrop.addEventListener(t, e => { e.preventDefault(); gdrop.classList.add("over"); }));
@@ -8076,8 +8082,49 @@ function statShow(res, pic, sc, djIn){
       IMP_FIELDS.map(([k,l]) => { const ph = k === "level" && v.level === undefined ? (levelFromStats(v) ? "≈" + levelFromStats(v) + " (from stats)" : "") : k === "accuracy" && v.accuracy === undefined ? "auto from stats" : "";
         return `<div><label>${l}</label><input class="txt mono ${v[k]===undefined && !ph?'miss':''}" data-imp="${k}" value="${v[k] ?? ''}" placeholder="${ph}" inputmode="numeric"></div>`; }).join("");
     $("impResult").style.display = "";
+    try { renderImpCheck(); } catch(e){}
     return n;
 }
+/* sanity check of the read values against level, job and the other stats: flags numbers that look too high or too low */
+function statSanity(v, jobId){
+  const j = (typeof JOBS !== "undefined" && JOBS[jobId]) || {}, cls = j.cls || jobId || "beginner";
+  const lv = v.level || levelFromStats(v) || S.level, out = [];
+  const tot = k => v[k], base = k => v[k + "Base"] !== undefined ? v[k + "Base"] : null;
+  const bad = (k, msg) => out.push({k, msg});
+  // base stats: 25 at the start + 5 AP per level
+  const bs = ["str","dex","int","luk"].map(base);
+  if (bs.every(x => x != null)){ const sum = bs.reduce((a, b) => a + b, 0), want = 25 + 5 * (lv - 1);
+    if (Math.abs(sum - want) > 10) bad("level", `Your base stats add up to ${sum}, but a Lv ${lv} character has about ${want}. Check the level or one of the stats.`); }
+  ["str","dex","int","luk"].forEach(k => { const t = tot(k), b = base(k); if (t != null && t < 4) bad(k, `${k.toUpperCase()} ${t} is below the minimum of 4.`); if (t != null && b != null && t < b) bad(k, `${k.toUpperCase()} ${t} is lower than its base value ${b}.`);
+    if (t != null && b != null && t - b > 30 + 2.2 * lv) bad(k, `${k.toUpperCase()} from gear is +${t - b}, which is a lot for Lv ${lv}.`); });
+  // magic = INT / 2 + magic attack from gear and buffs
+  if (v.magic != null && v.int != null){ const fromInt = Math.floor(v.int / 2), extra = v.magic - fromInt;
+    if (extra < -2) bad("magic", `Magic ${v.magic} is lower than INT / 2 (${fromInt}). That can't be right: check Magic and INT.`);
+    else if (cls === "magician" && extra > 40 + 1.9 * lv) bad("magic", `Magic ${v.magic} is on the high side: that would be +${extra} magic attack from gear and buffs, while a Lv ${lv} mage usually has up to about +${Math.round(40 + 1.9 * lv)}. Check if it was read right (e.g. a 3 read as a 4).`);
+    else if (cls !== "magician" && extra > 40) bad("magic", `Magic ${v.magic} is high for a non-magician (INT / 2 is ${fromInt}). Check if it was read right.`); }
+  // accuracy: what your stats give, plus ACC from gear and buffs
+  if (v.accuracy != null && CLASSES[cls]){ const prim = cls === "magician" ? v.int : v.dex;
+    if (prim != null && v.luk != null){ const fromStats = classAcc(cls, lv, prim, v.luk), extra = v.accuracy - fromStats;
+      if (extra < -3) bad("accuracy", `Accuracy ${v.accuracy} is lower than your stats alone give (${fromStats}). Check Accuracy, DEX/INT, LUK and level.`);
+      else if (extra > 25 + 1.2 * lv) bad("accuracy", `Accuracy ${v.accuracy} is high: +${extra} from gear and buffs on top of ${fromStats} from your stats. Check if it was read right.`); } }
+  // attack range
+  if (v.attackMin != null && v.attackMax != null){ if (v.attackMin > v.attackMax) bad("attackMin", `Attack min ${v.attackMin} is higher than attack max ${v.attackMax}.`);
+    else if (v.attackMax > 0 && v.attackMin / v.attackMax < .08) bad("attackMin", `Attack ${v.attackMin}~${v.attackMax}: the minimum is unusually low compared to the maximum.`); }
+  if (v.critRate != null && (v.critRate < 0 || v.critRate > 100)) bad("critRate", `Crit rate ${v.critRate}% isn't possible.`);
+  return out;
+}
+window.__statSanity = (v, j) => statSanity(v, j);
+function renderImpCheck(){
+  const box = $("impCheck"); if (!box) return;
+  const v = {}; ["str","dex","int","luk"].forEach(k => { if (impLast && impLast[k + "Base"] !== undefined) v[k + "Base"] = impLast[k + "Base"]; });
+  document.querySelectorAll("[data-imp]").forEach(el => { const n = parseInt(el.value, 10); if (Number.isFinite(n)) v[el.dataset.imp] = n; });
+  ["str","dex","int","luk"].forEach(k => { if (impLast && v[k] !== impLast[k]) delete v[k + "Base"]; });
+  const w = statSanity(v, $("impCls") ? $("impCls").value : "");
+  document.querySelectorAll("[data-imp]").forEach(el => el.classList.toggle("warnfld", w.some(x => x.k === el.dataset.imp)));
+  box.innerHTML = w.length ? `<div class="impwarn"><b>⚠ Please double-check ${w.length > 1 ? "these" : "this"}</b><ul>${w.map(x => `<li>${esc(x.msg)}</li>`).join("")}</ul><small>Just a sanity check against your level, job and other stats. If the numbers are right, you can save anyway.</small></div>` : `<div class="impok">✓ These numbers fit your level and job.</div>`;
+}
+document.addEventListener("input", ev => { if (ev.target.closest && ev.target.closest("#impGrid")) renderImpCheck(); });
+document.addEventListener("change", ev => { if (ev.target.id === "impCls") renderImpCheck(); });
 /* level from base stats: you start with 25 stat points and get 5 AP per level */
 function levelFromStats(v){
   const b = ["str","dex","int","luk"].map(k => v[k+"Base"] !== undefined ? v[k+"Base"] : v[k]);
