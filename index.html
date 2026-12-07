@@ -638,15 +638,16 @@ th{padding:8px 8px!important}
 @media (max-width:760px){#tbody .hit .bar{display:none}#tbody .emul{display:none}#mobTable td,#mobTable th{padding-left:6px!important;padding-right:6px!important}}
 
 /* drawer */
-.mshade{position:fixed;inset:0;z-index:65;background:rgba(4,7,12,.5);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s}
+.mshade{position:fixed;inset:0;z-index:65;background:rgba(4,7,12,.62);opacity:0;pointer-events:none;transition:opacity .2s}
 body.mdrawer .mshade{opacity:1;pointer-events:auto}
-#pageCalc .rcol{position:fixed;top:74px;right:16px;bottom:16px;width:min(920px,calc(100vw - 32px));z-index:70;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:12px;align-items:start;max-height:none;transform:translateY(24px) scale(.98);opacity:0;visibility:hidden;transition:transform .28s cubic-bezier(.2,.85,.25,1),opacity .2s,visibility 0s linear .28s;pointer-events:none}
-body.mdrawer #pageCalc .rcol{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .28s cubic-bezier(.2,.85,.25,1),opacity .2s,visibility 0s}
+#pageCalc .rcol{position:fixed;top:74px;right:16px;bottom:16px;width:min(920px,calc(100vw - 32px));z-index:70;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:12px;align-items:start;max-height:none;transform:translateY(16px);opacity:0;visibility:hidden;will-change:transform,opacity;transition:transform .22s cubic-bezier(.2,.85,.25,1),opacity .18s,visibility 0s linear .22s;pointer-events:none}
+body.mdrawer #pageCalc .rcol{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .22s cubic-bezier(.2,.85,.25,1),opacity .18s,visibility 0s}
 #pageCalc .rcol > .panel{max-height:calc(100vh - 90px);overflow:auto;margin:0;border-radius:16px;border-color:var(--line2);box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03)}
 #pageCalc .rcol .insp{position:static;padding:16px}
 #pageCalc .rcol .rside{display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 90px);overflow:auto;scrollbar-width:none;border-radius:16px}#pageCalc .rcol .rside::-webkit-scrollbar{display:none}
 #pageCalc .rcol .rside > .panel{margin:0;border-radius:16px;border-color:var(--line2);box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03);flex:none}
 #pageCalc .rcol .dside{padding:16px}
+.dslot{min-height:420px}
 .ptitle{margin:4px 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.ptitle small{text-transform:none;letter-spacing:0;color:var(--dim);font-weight:500;margin-left:4px}
 @media (max-width:900px){#pageCalc .rcol{top:64px;left:8px;right:8px;bottom:8px;width:auto;grid-template-columns:1fr;overflow:auto}#pageCalc .rcol > .panel{max-height:none;overflow:visible}}
 @media (max-width:900px){#pageCalc .rcol .rside{max-height:none;overflow:visible}}
@@ -6123,13 +6124,13 @@ function koStepF(d, target){   // smallest damage factor (×your damage now) tha
   let lo = 1, hi = 1, g = 0; while (koScaled(d, hi) > target && g++ < 40) { lo = hi; hi *= 1.35; }
   if (koScaled(d, hi) > target) return Infinity;
   if (hi === 1) return 1;
-  for (let i = 0; i < 16; i++){ const m = (lo + hi) / 2; if (koScaled(d, m) > target) lo = m; else hi = m; }
+  for (let i = 0; i < 11; i++){ const m = (lo + hi) / 2; if (koScaled(d, m) > target) lo = m; else hi = m; }
   return hi;
 }
 function koFloorF(d, n){   // lowest factor at which you are already at n hits (start of your current step)
   let lo = 1, hi = 1, g = 0; while (koScaled(d, lo) <= n && lo > 0.05 && g++ < 40) { hi = lo; lo /= 1.35; }
   if (koScaled(d, lo) <= n) return lo;
-  for (let i = 0; i < 16; i++){ const m = (lo + hi) / 2; if (koScaled(d, m) <= n) hi = m; else lo = m; }
+  for (let i = 0; i < 11; i++){ const m = (lo + hi) / 2; if (koScaled(d, m) <= n) hi = m; else lo = m; }
   return hi;
 }
 function dmgCurve(e){
@@ -6142,7 +6143,7 @@ function dmgCurve(e){
   // the chart: from a bit below your step to a few steps further
   const tgtFar = Math.max(1, n - 3), fFar = koStepF(d, tgtFar);
   const fMin = Math.min(fStart * 0.75, 0.7), fMax = Math.max(1.25, Number.isFinite(fFar) ? fFar * 1.12 : 1.6, n === 1 && Number.isFinite(fSure) ? Math.min(fSure * 1.08, 4) : 0);
-  const N = 90, pts = []; for (let i = 0; i <= N; i++){ const f = fMin + (fMax - fMin) * i / N; pts.push([f, koScaled(d, f)]); }
+  const N = 48, pts = []; for (let i = 0; i <= N; i++){ const f = fMin + (fMax - fMin) * i / N; pts.push([f, koScaled(d, f)]); }
   const yMax = Math.max(n + 1, Math.min(40, Math.max(...pts.map(p => Number.isFinite(p[1]) ? p[1] : 0)))), yMin = Math.max(0, Math.min(...pts.map(p => p[1])) - 1);
   const W = 390, H = 180, P = {l:30, r:10, t:14, b:24};
   const X = f => P.l + (f - fMin) / (fMax - fMin) * (W - P.l - P.r), Y = k => P.t + (1 - (Math.min(k, yMax) - yMin) / (yMax - yMin || 1)) * (H - P.t - P.b);
@@ -6263,11 +6264,14 @@ function renderInspector(){
       const chip = ([id, n]) => { const nm = MAP_NAMES[id] || [id, ""]; return `<a class="imap" href="https://meowdb.com/msclassic/maps/${id}" target="_blank" rel="noopener" data-tip="${esc(spawnMapHtml(id, mobNo, scol) + `<b>${n} ${esc(e.name)}</b> spawn on ${esc(nm[0])}${nm[1] ? ' · ' + esc(nm[1]) : ''}.<br>Click to open it on MeowDB.`)}">📍 ${esc(nm[0])} <span class="imapn">👾 <b>${n}</b></span></a>`; };
       const more = maps.length - 3;
       return `<div class="imaps ${MAPS_OPEN ? 'all' : ''}">${maps.map((m, i) => i < 3 ? chip(m) : chip(m).replace('class="imap"', 'class="imap imx"')).join("")}${more > 0 ? `<button type="button" class="imore" data-mapsmore="1">${MAPS_OPEN ? 'Show fewer' : `+${more} more map${more > 1 ? 's' : ''}`}</button>` : ''}</div>`; })() : ''}
-    ${WIDE.matches ? `<h3 class="ptitle">🎯 Accuracy</h3>${accTab(e)}` : `<div class="tabs sw ${S.tab==='dmg'?'dmg':''}" title="Switch between accuracy and damage"><button data-tab="acc" class="${S.tab==='acc'?'on':''}">🎯 Accuracy</button><span class="swhint">⇄</span><button data-tab="dmg" class="${S.tab==='dmg'?'on':''}">⚔ Damage</button></div>
+    ${WIDE.matches ? `<h3 class="ptitle">⚔ Damage</h3><div id="dmgSlot" class="dslot"></div>` : `<div class="tabs sw ${S.tab==='dmg'?'dmg':''}" title="Switch between accuracy and damage"><button data-tab="acc" class="${S.tab==='acc'?'on':''}">🎯 Accuracy</button><span class="swhint">⇄</span><button data-tab="dmg" class="${S.tab==='dmg'?'on':''}">⚔ Damage</button></div>
     ${S.tab === "dmg" ? dmgTab(e) : accTab(e)}`}
     ${editBox(e)}`;
-  { const dp = $("dmgPanel"); if (dp){ if (WIDE.matches){ dp.hidden = false; dp.innerHTML = `<h3 class="ptitle">⚔ Damage <small>${esc(e.name)}</small></h3>${dmgTab(e)}`; } else { dp.hidden = true; dp.innerHTML = ""; } } }
+  { const dp = $("dmgPanel"); if (dp){ if (WIDE.matches){ dp.hidden = false; dp.innerHTML = `<h3 class="ptitle">🎯 Accuracy <small>${esc(e.name)}</small></h3>${accTab(e)}`; } else { dp.hidden = true; dp.innerHTML = ""; } } }
   bindInspector(e);
+  // the damage block (kill odds, chart) is the heavy part: draw it right after the drawer is on screen
+  if (WIDE.matches){ const tok = (window.__dmgTok = (window.__dmgTok || 0) + 1);
+    requestAnimationFrame(() => setTimeout(() => { if (tok !== window.__dmgTok) return; const sl = $("dmgSlot"); if (sl) sl.innerHTML = dmgTab(e); }, 0)); }
 }
 
 function bindInspector(e){
@@ -6320,7 +6324,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796639306";
+const BUILD_VER = "1796639577";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
