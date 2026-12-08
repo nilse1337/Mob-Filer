@@ -6965,8 +6965,11 @@ async function unzipStr(bytes){ const ds = new DecompressionStream("deflate-raw"
 
 /* what goes along: your character, gear and settings, plus as many recent history snapshots as fit */
 async function syncPayload(){
-  const st = JSON.parse(JSON.stringify(S)); delete st.histFav;
-  const snaps = (typeof HIST !== "undefined" ? HIST.snaps : []).slice().reverse().map(s => { const c = Object.assign({}, s); delete c.pic; delete c.img; return c; });
+  // leave out pictures and other big blobs (screenshots, character pictures): they don't fit in a QR code
+  const slim = (o, d) => { if (!o || typeof o !== "object" || d > 6) return o; if (Array.isArray(o)) return o.map(x => slim(x, d + 1)); const r = {};
+    for (const k in o){ const x = o[k]; if (typeof x === "string" && (x.length > 600 || /^data:|^blob:/.test(x))) continue; r[k] = slim(x, d + 1); } return r; };
+  const st = slim(JSON.parse(JSON.stringify(S)), 0); delete st.histFav;
+  const snaps = (typeof HIST !== "undefined" ? HIST.snaps : []).slice().reverse().map(s => slim(s, 0));
   let take = snaps.length, buf, total = snaps.length;
   for (;;){
     const body = JSON.stringify({v:1, S:st, H:snaps.slice(0, take).reverse(), fav:S.histFav || []});
@@ -6974,6 +6977,7 @@ async function syncPayload(){
     if (buf.byteLength <= SYNC_MAX || take === 0) break;
     take = take > 8 ? Math.floor(take * .7) : take - 1;
   }
+  if (buf.byteLength > 2900) throw new Error("your data is too big for one QR code");
   return {url: location.origin + location.pathname + "#sync=" + b64u(buf), snaps:take, total, bytes:buf.byteLength};
 }
 function qrSvg(text){
@@ -6991,7 +6995,7 @@ async function openSync(){
       <p class="note">Comes along: your character, stats, gear and settings${p.total ? `, and ${p.snaps === p.total ? `all ${p.total}` : `the latest ${p.snaps} of ${p.total}`} history snapshot${p.total > 1 ? "s" : ""}` : ""}. Screenshots and character pictures stay on this computer. Nothing is uploaded: everything is inside the code itself.</p>
       <div class="syncact"><button class="btn small" id="syncCopy">🔗 Copy link instead</button><span class="note" id="syncMsg"></span></div>`;
     $("syncCopy").onclick = async () => { try { await navigator.clipboard.writeText(p.url); $("syncMsg").textContent = "✓ Copied. Send it to yourself to open it on your phone."; } catch(e){ $("syncMsg").textContent = "Couldn't copy here."; } };
-  } catch(e){ box.innerHTML = `<p class="note">This browser can't make the code. Try Chrome, Edge, Firefox or Safari.</p>`; }
+  } catch(e){ box.innerHTML = typeof CompressionStream === "undefined" ? `<p class="note">This browser can't make the code. Try Chrome, Edge, Firefox or Safari.</p>` : `<p class="note">Couldn't make the code (${esc(e && e.message || "unknown error")}).</p>`; }
 }
 document.addEventListener("click", ev => { if (ev.target.closest("[data-phonesync]")) { ev.preventDefault(); openSync(); } });
 
@@ -7666,7 +7670,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796685874";
+const BUILD_VER = "1796689774";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;

@@ -63,7 +63,7 @@ async function get(path, params, tries){
   const gap = 350 - (Date.now() - lastCall); if (gap > 0) await wait(gap); lastCall = Date.now();
   let r;
   try { r = await fetch(u, {headers:{Authorization:"Bearer " + token, "Content-Type":"application/json"}}); }
-  catch(e){ if (tries < 3){ await wait(1200 * (tries + 1)); return get(path, params, tries + 1); } throw new Error("GoatCounter didn't answer (" + path + ")"); }
+  catch(e){ if (tries < 2){ await wait(1200 * (tries + 1)); return get(path, params, tries + 1); } throw Object.assign(new Error("GoatCounter didn't answer (" + path + ")"), {blocked:true}); }
   if (r.status === 429 && tries < 3){ await wait(1500 * (tries + 1)); return get(path, params, tries + 1); }
   if (r.status === 401 || r.status === 403) throw Object.assign(new Error("auth"), {auth:true});
   if (!r.ok) throw new Error(path + ": HTTP " + r.status);
@@ -126,7 +126,7 @@ async function load(){
     $("#out").onclick = () => { try { localStorage.removeItem(KEY); } catch(e){} token = ""; login(); };
   } catch(e){
     if (e.auth){ try { localStorage.removeItem(KEY); } catch(x){} token = ""; return login("That token was not accepted. Check that it has 'Read statistics' permission."); }
-    $("#app").innerHTML = `<div class="login"><h1>📊 Visitor stats</h1><p class="err">Couldn't load the stats: ${esc(e.message)}</p><p class="note">If this keeps happening, open the full dashboard: <a href="https://${SITE}.goatcounter.com" target="_blank" rel="noopener">${SITE}.goatcounter.com</a></p><button class="btn" onclick="load()">Try again</button> <button class="btn" onclick="localStorage.removeItem('${KEY}');location.reload()">Use another token</button></div>`;
+    $("#app").innerHTML = `<div class="login"><h1>📊 Visitor stats</h1><p class="err">Couldn't load the stats: ${esc(e.message)}</p>${e.blocked ? `<p class="note"><b>Most likely an ad blocker</b> (uBlock Origin, AdBlock, Brave shields…): they block GoatCounter. Allow it on damagecheck.it, or pause the blocker on this page, then press Try again.</p>` : ""}<p class="note">If this keeps happening, open the full dashboard: <a href="https://${SITE}.goatcounter.com" target="_blank" rel="noopener">${SITE}.goatcounter.com</a></p><button class="btn" onclick="load()">Try again</button> <button class="btn" onclick="localStorage.removeItem('${KEY}');location.reload()">Use another token</button></div>`;
   }
 }
 load();
