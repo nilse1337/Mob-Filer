@@ -1222,7 +1222,7 @@ body.st4 a{color:#42b4ff}
 body.st5{--bg:#1b130d;--panel:#2a1d14;--panel2:#352619;--line:#4d3824;--line2:#6b4e2f;--text:#f3e6c8;--muted:#c2a97f;--dim:#8a744f;
   --accent:#d9a441;--accent2:#f0c869;--good:#9ccc65;--warn:#e6b450;--bad:#d9573f;--c-char:#d9a441;--c-glance:#c0562f;--c-mobs:#7fa36b;
   --r:6px;--rb:6px;--rc:4px;font-family:"Crimson Text",Georgia,serif;font-size:15px;
-  background:radial-gradient(1200px 600px at 20% -10%,rgba(217,164,65,.12),transparent 60%),repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 2px,transparent 2px 9px),linear-gradient(180deg,#22170f,#160f0a)}
+  background:radial-gradient(1200px 600px at 20% -10%,rgba(217,164,65,.12),transparent 60%),linear-gradient(180deg,#22170f,#160f0a);background-attachment:fixed}
 body.st5 h1,body.st5 h2,body.st5 h3,body.st5 h4,body.st5 .sechead b,body.st5 .title b,body.st5 .lbl,body.st5 .tile .v,body.st5 .kst span,body.st5 .ulbl,body.st5 .hpanel h5,body.st5 th{font-family:"Cinzel",Georgia,serif!important;letter-spacing:.04em}
 body.st5 header{background:linear-gradient(180deg,#2c1f15,#20160f);border-bottom:2px solid #6b4e2f;box-shadow:0 2px 0 rgba(217,164,65,.25)}
 body.st5 .panel,body.st5 .tile,body.st5 .hrow,body.st5 .gcard,body.st5 .tablewrap,body.st5 .fpanel,body.st5 .modal .panel{background:linear-gradient(180deg,rgba(255,240,200,.04),transparent 40%),#2a1d14;border:1px solid #6b4e2f!important;box-shadow:inset 0 0 0 3px #2a1d14,inset 0 0 0 4px rgba(217,164,65,.35),0 6px 18px rgba(0,0,0,.45)!important}
@@ -1365,7 +1365,7 @@ body.st6 .ftip,body.st6 #toast,body.st6 .savetoast,body.st6 .updtoast{background
     <div class="more" id="more">
       <div id="moreBuild" class="morebuild"></div>
       <div class="more-grid">
-        <div class="group"><h4 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">Stats <span class="note">(filled automatically by 📷 import)</span><button class="btn small updbtn" data-update="stat" style="margin-left:auto" title="Read your CHARACTER STAT window again (after a level-up, new AP or new buffs)">📷 Update stat window</button></h4>
+        <div class="group mgrp mstats"><h4 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">📊 Stats <span class="note">(filled automatically by 📷 import)</span><button class="btn small updbtn" data-update="stat" style="margin-left:auto" title="Read your CHARACTER STAT window again (after a level-up, new AP or new buffs)">📷 Update stat window</button></h4>
           <div class="statgrid">
             <div><label class="lbl">STR</label><input class="txt mono" data-char="str" inputmode="numeric"></div>
             <div><label class="lbl">DEX</label><input class="txt mono" data-char="dex" inputmode="numeric"></div>
@@ -1378,16 +1378,15 @@ body.st6 .ftip,body.st6 #toast,body.st6 .savetoast,body.st6 .updtoast{background
             <div><label class="lbl">Crit damage %</label><input class="txt mono" data-char="critDmg" inputmode="numeric"></div>
           </div>
         </div>
-        <div class="group"><h4>Potions</h4>
-          <label class="lbl">Potions &amp; food buffs</label>
-          <select id="inPotion"></select>
-          <div class="chips" id="potChips" style="margin-top:6px"></div>
+        <div class="group mgrp mpots mgfold"><h4>🧪 Potions &amp; food <span class="note">tap to use · one per kind</span></h4>
+          <select id="inPotion" hidden></select>
+          <div id="potChips" class="itgrid"></div>
           <label class="lbl" style="margin-top:10px">Extra gear / misc ACC</label>
           <div class="step"><button data-step="extraAcc:-1">−</button><input id="inExtra" inputmode="numeric"><button data-step="extraAcc:1">+</button></div>
         </div>
-        <div class="group"><h4>Buffs</h4>
-          <div class="chips" id="buffChips"></div>
-          <div class="chips" id="dmgBuffs" style="margin-top:8px"></div>
+        <div class="group mgrp mbuffs mgfold"><h4>✨ Buffs <span class="note">tap to switch on</span></h4>
+          <div class="itgrid" id="buffChips"></div>
+          <div class="itgrid" id="dmgBuffs" style="margin-top:8px"></div>
         </div>
       </div>
     </div>
@@ -1470,10 +1469,10 @@ body.st6 .ftip,body.st6 #toast,body.st6 .savetoast,body.st6 .updtoast{background
     <span class="sf-brand">MS Classic Damage Check</span>
     <nav class="sf-links">
       <button type="button" data-sfpop="sfContact">✉ Contact</button>
-      <button type="button" data-sfpop="sfContact" data-cfopen="idea">💡 Give a suggestion</button>
-      <button type="button" data-sfpop="sfAbout">About &amp; credits</button>
+      <button type="button" data-sfpop="sfContact" data-cfopen="idea">💡 <span class="sfl">Give a s</span><span class="sfs">S</span>uggestion</button>
+      <button type="button" data-sfpop="sfAbout">About<span class="sfl"> &amp; credits</span></button>
       <button type="button" data-sfpop="sfLegal">Disclaimer</button>
-      <a class="sf-kofi" href="https://ko-fi.com/damagecheck" target="_blank" rel="noopener">☕ Support me on Ko-fi</a>
+      <a class="sf-kofi" href="https://ko-fi.com/damagecheck" target="_blank" rel="noopener">☕ <span class="sfl">Support me on </span>Ko-fi</a>
     </nav>
   </div>
   <div class="sf-legal">© <span id="sfYear">2026</span> MS Classic Damage Check · damagecheck.it · Fan-made tool, not affiliated with Nexon. MapleStory is a trademark of Nexon.</div>
@@ -3948,6 +3947,19 @@ function impNextGear(){
   // stays out of the window and the totals). Skipping the step puts the old gear back.
   if (IMPW.only !== "gear" && !IMPW.gearStash){ IMPW.gearStash = S.gear || {}; S.gear = {}; IMPW.slots = {}; }
   IMPW.step = "gear"; LIVE.mode = "gear"; LIVE.last = ""; LIVE.msg = ""; renderAll(); renderLive(); }
+/* phones: no screen sharing; take a photo of the game window on your screen with the phone camera, or pick a picture */
+function phoneShot(kind){
+  const what = kind === "gear" ? "an item tooltip (hover the item in game)" : "your CHARACTER STAT window (with DETAIL open)";
+  return `<div class="mphoto"><b>📸 Scan with your phone</b><small>Take a photo of ${what} on your computer screen, or pick a screenshot.</small>
+    <div class="mpbtns"><label class="btn go">📷 Take a photo<input type="file" accept="image/*" capture="environment" hidden data-mphoto="${kind}"></label>
+    <label class="btn">🖼 Choose a picture<input type="file" accept="image/*" ${kind === "gear" ? "multiple" : ""} hidden data-mphoto="${kind}"></label></div>
+    <small class="mptip">Tip: hold the phone straight in front of the screen, let the window fill most of the photo, avoid glare. A screenshot always reads best.</small></div>`;
+}
+document.addEventListener("change", e => {
+  const inp = e.target.closest && e.target.closest("[data-mphoto]"); if (!inp) return;
+  const fs = [...inp.files]; inp.value = ""; if (!fs.length) return;
+  if (inp.dataset.mphoto === "gear") handleGearFiles(fs, null); else loadImage(fs[0]);
+});
 function renderImp(){
   const im = $("impLive"); if (!im) return;
   const show = (id, on) => { const e = $(id); if (e) e.style.display = on ? "" : "none"; };
@@ -3957,15 +3969,16 @@ function renderImp(){
   { const nx = $("impNext"); if (nx) nx.textContent = live ? "Looks good — next: character ▸" : IMPW.only === "stat" ? "Looks good ▸" : "Looks good — next: equipment ▸"; }
   if (!live && IMPW.only === "gear"){   // update gear: share the screen first
     im.className = "implive"; im.style.display = "";
-    im.innerHTML = `<span class="scico">🖥</span><span class="sctxt"><b>Update your gear: share your Maple screen</b><small>Then open your EQUIPMENT inventory and hover your items — they're read one by one.</small></span><button class="btn small go" data-liveupdgear="1">Share Maple screen</button>`;
+    im.innerHTML = matchMedia("(max-width:900px)").matches ? phoneShot("gear") : `<span class="scico">🖥</span><span class="sctxt"><b>Update your gear: share your Maple screen</b><small>Then open your EQUIPMENT inventory and hover your items — they're read one by one.</small></span><button class="btn small go" data-liveupdgear="1">Share Maple screen</button>`;
     ["impIntro","drop","impResult"].forEach(i => show(i, false)); show("impApply", false); show("impNext", false);
     ["impSteps","impSumStat","impSumGear","impGear","impBuild","impSumBuild","impDone"].forEach(i => set(i, ""));
     return;
   }
   if (!live){   // plain screenshot import (with the option to share the screen)
     im.className = "implive"; im.style.display = "";
-    im.innerHTML = `<span class="scico">🖥</span><span class="sctxt"><b>Easiest: share your Maple screen</b><small>Stats and equipment are read straight from MapleStory — step by step.</small></span><button class="btn small go" data-livestat="1">Share Maple screen</button>`;
-    ["impIntro","drop"].forEach(i => show(i, true)); show("impApply", true); show("impNext", false);
+    const phone = matchMedia("(max-width:900px)").matches;
+    im.innerHTML = phone ? phoneShot("stat") : `<span class="scico">🖥</span><span class="sctxt"><b>Easiest: share your Maple screen</b><small>Stats and equipment are read straight from MapleStory — step by step.</small></span><button class="btn small go" data-livestat="1">Share Maple screen</button>`;
+    ["impIntro","drop"].forEach(i => show(i, !phone)); show("impApply", true); show("impNext", false);
     ["impSteps","impSumStat","impSumGear","impGear","impDone"].forEach(i => set(i, ""));
     return;
   }
@@ -7082,6 +7095,112 @@ document.addEventListener("click", ev => { if (ev.target.closest("[data-phonesyn
 })();
 window.__syncPayload = syncPayload;
 
+/* ---------- phone layout helpers: shorter lists with "show more", a foldable character editor, a slim sticky header ---------- */
+(function(){
+  const MQ = matchMedia("(max-width:900px)");
+  const isM = () => MQ.matches;
+
+  /* long lists: show the first few, then a "Show more" button (phones only) */
+  const LISTS = [
+    {box:"tbody", item:"tr[data-id]", first:15, step:25, what:"monsters", table:true, auto:true, half:true},
+    {box:"scrollList", item:".urow", first:5, step:50, what:"upgrades"},
+  ];
+  const shown = {};
+  function page(L){
+    const box = document.getElementById(L.box); if (!box) return;
+    box.querySelectorAll(":scope > .mmore").forEach(e => e.remove());
+    const items = [...box.querySelectorAll(":scope > " + L.item)];
+    const first = L.half ? Math.max(L.first, Math.ceil(items.length / 2)) : L.first;
+    const lim = shown[L.box] || first;
+    items.forEach((e, i) => e.classList.toggle("mhid", isM() && i >= lim));
+    const rest = items.length - lim;
+    if (!isM() || rest <= 0) return;
+    const n = Math.min(rest, L.step), lbl = `Show ${n === rest ? "all " : ""}${n} more ${L.what} ▾`;
+    const btn = `<button type="button" class="btn mmorebtn" data-mmore="${L.box}">${lbl}<small>${items.length - rest} of ${items.length} shown</small></button>`;
+    box.insertAdjacentHTML("beforeend", L.table ? `<tr class="mmore"><td colspan="99">${btn}</td></tr>` : `<div class="mmore">${btn}</div>`);
+    // the monster list loads the next ones by itself when you scroll to its end
+    if (L.auto && "IntersectionObserver" in window){
+      const m = box.querySelector(":scope > .mmore");
+      if (!L.io) L.io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) more(L); }, {rootMargin:"0px 0px 300px 0px"});
+      L.io.disconnect(); L.io.observe(m);
+    }
+  }
+  function more(L){ const box = document.getElementById(L.box), n = box ? box.querySelectorAll(":scope > " + L.item).length : 0;
+    const first = L.half ? Math.max(L.first, Math.ceil(n / 2)) : L.first; shown[L.box] = (shown[L.box] || first) + L.step; busy.add(L.box); page(L); setTimeout(() => busy.delete(L.box), 0); }
+  const busy = new Set();
+  function watch(L){
+    const box = document.getElementById(L.box); if (!box || box.__mw) return; box.__mw = true;
+    new MutationObserver(() => { if (busy.has(L.box)) return; busy.add(L.box); try { page(L); } finally { setTimeout(() => busy.delete(L.box), 0); } }).observe(box, {childList:true});
+    page(L);
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-mmore]"); if (!b) return;
+    const L = LISTS.find(x => x.box === b.dataset.mmore); if (!L) return;
+    more(L);
+  });
+  // a new search / filter starts the monster list short again
+  document.addEventListener("input", e => { if (e.target.closest("#inSearch, .toolbar, #filterPanel")) delete shown.tbody; }, true);
+
+  /* character editor folds away on phones once a character is loaded: the card on top already shows level, job and ACC */
+  function cbButton(){
+    const a = document.querySelector("#charbar .cb-actions"); if (!a || a.querySelector(".cbedit")) return;
+    a.insertAdjacentHTML("afterbegin", `<button type="button" class="btn small cbedit" aria-expanded="false">✎ Edit character &amp; buffs <span>▾</span></button>`);
+  }
+  function cbSync(){ const b = document.querySelector("#charbar .cbedit"); if (!b) return; const on = document.body.classList.contains("cbopen"); b.setAttribute("aria-expanded", on); b.querySelector("span").textContent = on ? "▴" : "▾"; b.firstChild.textContent = on ? "✎ Close editor " : "✎ Edit character & buffs "; }
+  document.addEventListener("click", e => {
+    if (!e.target.closest("#charbar .cbedit")) return;
+    // one editor on phones: level / ACC / job / skill and the stats, potions and buffs open together
+    const on = !document.body.classList.contains("cbopen"); document.body.classList.toggle("cbopen", on);
+    try { const S = window.__mf.getS(); if (!!S.moreOpen !== on){ S.moreOpen = on; window.__mf.renderAll(); } } catch(x){}
+    cbSync();
+    if (document.body.classList.contains("cbopen")){ const g = document.querySelector("#charbar .cb-groups"); if (g) setTimeout(() => g.scrollIntoView({behavior:"smooth", block:"start"}), 30); }
+  });
+
+  /* sticky header: on phones only the page tabs stay on screen, the rest scrolls away */
+  function hdr(){
+    const h = document.querySelector("body > header, header"), n = h && h.querySelector(".nav"); if (!h || !n) return;
+    document.documentElement.style.setProperty("--hdrHide", isM() ? Math.max(0, n.offsetTop - 6) + "px" : "0px");
+    document.documentElement.style.setProperty("--navH", isM() ? (n.offsetHeight + 12) + "px" : "0px");
+    const f = document.querySelector("body > .sitefoot"); if (f) document.documentElement.style.setProperty("--footH", isM() ? f.offsetHeight + "px" : "0px");
+  }
+
+  /* an opened top-5 list (and other fold-outs) scrolls into view below the sticky tabs */
+  document.addEventListener("click", e => {
+    const f = e.target.closest("[data-ttfold]"); if (!f || !isM() || f.closest("#topTrain")) return;
+    setTimeout(() => { const t = document.getElementById("topTrain"); if (t && t.style.display !== "none" && t.offsetHeight > 40 && t.closest("#summary")){ const r = t.getBoundingClientRect(); if (r.top > innerHeight * 0.4 || r.top < 0) t.scrollIntoView({behavior:"smooth", block:"start"}); } }, 150);
+  }, true);
+
+  /* top-5 options (damage range, hits to kill, priority) */
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-ttopts]"); if (!b) return;
+    window.TTOPTS = !window.TTOPTS; const o = b.parentElement.querySelector(".ttopts"); if (o) o.classList.toggle("open", window.TTOPTS);
+    const sp = b.querySelector("span"); if (sp) sp.textContent = window.TTOPTS ? "▴" : "▾";
+  });
+
+  /* fold-outs in the monster page */
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-mfold]"); if (!b) return;
+    const k = b.dataset.mfold, box = b.parentElement.querySelector(`[data-mfoldbox="${k}"]`); if (!box) return;
+    const on = !box.classList.contains("open"); box.classList.toggle("open", on); if (k === "acc") window.MFOLD_ACC = on;
+    b.firstChild.textContent = on ? "Fewer accuracy numbers ▴" : "More accuracy numbers ▾";
+    if (on) setTimeout(() => box.scrollIntoView({behavior:"smooth", block:"nearest"}), 30);
+  });
+
+  /* phone editor: tap a folded section's title to open it */
+  document.addEventListener("click", e => {
+    if (!isM()) return;
+    const h = e.target.closest("#more .mgfold > h4, #moreBuild .bhead > b"); if (!h || e.target.closest("button:not(h4 *), a")) { if (!h) return; }
+    const box = h.closest(".mgfold") || document.getElementById("moreBuild"); box.classList.toggle("gopen");
+    if (box.classList.contains("gopen")) setTimeout(() => box.scrollIntoView({behavior:"smooth", block:"nearest"}), 30);
+  });
+
+  function all(){ LISTS.forEach(watch); LISTS.forEach(page); cbButton(); cbSync(); hdr(); }
+  MQ.addEventListener("change", all);
+  addEventListener("resize", hdr);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(all, 0)); else setTimeout(all, 0);
+  setTimeout(all, 800);
+})();
+
 
 const TIP_EXPH = `<b>EXP / Mob — how it's ranked</b><ul><li>Only the monster's <b>EXP per kill</b> counts: the most EXP first.</li><li>Ties: the one you kill in fewer hits wins.</li><li>Pick <b>EXP / Hit</b> to also weigh how fast you kill it.</li></ul>`;
 const TIP_EXP = `<b>EXP — how it's ranked</b><ul><li><b>EXP / hit</b> = the monster's EXP ÷ the hits you need to kill it (using the damage range you picked: lowest, average or highest hit).</li><li>Hits to kill include your skill, the monster's defense (M.DEF / P.DEF), element and level difference.</li><li><b>EXP</b> is the base EXP per kill from MeowDB — no party bonus, EXP coupons or events.</li><li><b>Without potions</b> (unless you switched some on under Settings → Potions): attack/magic potions would lower your hits to kill and raise EXP / hit.</li></ul>`;
@@ -7241,6 +7360,22 @@ function normSkill(){
 }
 const setVal = (id, v) => { const el = $(id); if (document.activeElement !== el) el.value = v; };
 
+/* styles 2–6 have their own dark colours: the sun/moon button flips them to a light version of the same style */
+function syncLightInv(){
+  const b = document.body, st26 = /\bst[2-6]\b/.test(b.className), light = S.theme === "light";
+  // style 1 has its own light colours; styles 2–6 get theirs flipped (their pictures stay as they are)
+  if (b.classList.contains("light") !== (light && !st26)) b.classList.toggle("light", light && !st26);
+  if (b.classList.contains("day") !== (light && st26)) b.classList.toggle("day", light && st26);   // styles 2–6: their own daytime version
+  document.documentElement.classList.remove("lightinv");
+}
+new MutationObserver(syncLightInv).observe(document.body, {attributes:true, attributeFilter:["class"]});
+/* ---------- in-game pictures for potions and buffs (MapleStory icons from maplestory.io; an emoji when there's no known icon) ---------- */
+const POT_ICON = {warrior:2002004, drake:2012000, cider:2022002, magicpot:2002002, sniper:2002005};
+const POT_EMO = {turkey:"🍗", sap:"🌳", cranberry:"🍒", inkwell:"✒️", ricecake:"🍡", ssniper:"🎯", sharp:"🗡️", keeneye:"👁️", destruct:"💥"};
+const BUFF_ICON = {nimble:4000000, focus:3001003, bless:2301004};
+const BUFF_EMO = {precise:"🎯", mastery:"📘", glove:"🧤"};
+const itIcon = (id, emo, kind) => id ? `<span class="itic"><img src="https://maplestory.io/api/GMS/83/${kind}/${id}/icon" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('i'),{textContent:'${emo}'}))"></span>` : `<span class="itic"><i>${emo}</i></span>`;
+const potEffect = st => Object.entries(st).map(([k, v]) => `${v > 0 ? '+' : '−'}${Math.abs(v)} ${({watk:"W.ATK", matk:"M.ATK", acc:"ACC", critRate:"crit %", critDamage:"crit dmg %"})[k] || k}`).join(' · ');
 /* ---------- render: character ---------- */
 function renderChar(){
   const ch = S.char, sk = RR.sk, at = RR.at;
@@ -7248,7 +7383,12 @@ function renderChar(){
   { const mine = S.pots || [], magic = RR && RR.type === "magic";
     $("inPotion").innerHTML = `<option value="">＋ Add a potion…</option>` + Object.entries(POT_GROUPS).map(([g, gl]) => `<optgroup label="${gl}">` + POTIONS.filter(p => p[2] === g).map(p => `<option value="${p[0]}" ${mine.includes(p[0]) ? 'disabled' : ''}>${esc(p[1])} (${Object.entries(p[3]).map(([k, v]) => (v > 0 ? '+' : '') + v + ' ' + ({watk:"W.ATK", matk:"M.ATK", acc:"ACC", critRate:"crit %", critDamage:"crit dmg %"})[k]).join(', ')})${(g === "atk" && magic) || (g === "matk" && !magic) ? ' — no effect for you' : ''}</option>`).join("") + `</optgroup>`).join("");
     $("inPotion").value = "";
-    $("potChips").innerHTML = mine.map(id => { const p = POTIONS.find(x => x[0] === id); return p ? `<span class="chip on" data-potdel="${id}" title="Remove">${esc(p[1])} ✕</span>` : ''; }).join(""); } $("cCls").innerHTML = jobOptions(ch.job, statClass());
+    // tiles with the in-game picture: tap to use, tap again to stop
+    $("potChips").innerHTML = Object.entries(POT_GROUPS).filter(([g]) => magic ? !["atk", "crit", "critd"].includes(g) : g !== "matk").map(([g, gl]) => `<div class="itgh">${gl}</div>` + POTIONS.filter(p => p[2] === g).map(p => {
+      const on = mine.includes(p[0]);
+      return `<button type="button" class="ittile ${on ? 'on' : ''} ${/\(event\)/.test(p[1]) && !on ? 'evt' : ''}" ${on ? `data-potdel="${p[0]}"` : `data-potadd="${p[0]}"`} title="${on ? 'Using it — tap to stop' : 'Tap to use'}">${itIcon(POT_ICON[p[0]], POT_EMO[p[0]] || '🧪', 'item')}<span><b>${esc(p[1])}</b><small>${potEffect(p[3])}</small></span>${on ? '<i class="itok">✓</i>' : ''}</button>`; }).join("")).join("") + `<button type="button" class="itmore" data-potev="1">${window.POT_EV ? 'Hide event items ▴' : 'Show event items ▾'}</button>`;
+    $("potChips").classList.toggle("showev", !!window.POT_EV);
+    $("potChips").querySelectorAll(".itgh").forEach(h => { let n = h.nextElementSibling, vis = false; while (n && n.classList.contains("ittile")){ if (!n.classList.contains("evt")) vis = true; n = n.nextElementSibling; } h.classList.toggle("evt", !vis); }); } $("cCls").innerHTML = jobOptions(ch.job, statClass());
   const list = skillsForJob();
   $("cSkill").innerHTML = list.map(s => `<option value="${s.k}" ${s.k===S.skill?'selected':''}>${esc(s.name)} · ${esc(s.job)}</option>`).join("");
   $("skillInfo").innerHTML = `<b>${Math.round(at.S*100)}%</b>${at.hits>1?`×${at.hits}`:''} ${elPill(sk.el)} <span class="note">raw ${fmt(RR.min)}–${fmt(RR.max)}</span>`;
@@ -7262,11 +7402,19 @@ function renderChar(){
   $("accSrc").innerHTML = sw ? tag(S.baseAcc, sw.acc, sw.accSrc, "baseAcc") : "";
   $("accNote").innerHTML = `Total ACC <b class="mono" style="color:var(--accent2)">${totalAcc()}</b>${extra ? ` <span class="note">(${S.baseAcc} + ${extra} from potions/buffs/gear)</span>` : ''}${sk.note ? ` · <span class="note">${sk.note}</span>` : ''}`;
   document.querySelectorAll("[data-char]").forEach(el => { if (document.activeElement !== el) el.value = ch[el.dataset.char]; });
-  $("buffChips").innerHTML = BUFFS.map(([k,n,v]) => `<span class="chip ${S.buffs[k]?'on':''}" data-buff="${k}">${n} +${v}</span>`).join("");
+  // only the buffs your class can get: its own skills, plus Bless (a party buff from a Cleric) and the glove scroll anyone can use
+  const BUFF_FOR = {nimble:["thief"], focus:["bowman"], precise:["warrior"], mastery:["warrior","bowman","thief"]};
+  { let chg = false; BUFFS.forEach(([k]) => { if (BUFF_FOR[k] && !BUFF_FOR[k].includes(ch.cls) && S.buffs[k]){ S.buffs[k] = false; chg = true; } });
+    const magic = RR && RR.type === "magic", okG = g => magic ? !["atk", "crit", "critd"].includes(g) : g !== "matk";
+    const keep = (S.pots || []).filter(id => { const p = POTIONS.find(x => x[0] === id); return p && okG(p[2]); });
+    if (keep.length !== (S.pots || []).length){ S.pots = keep; chg = true; }
+    if (chg) setTimeout(() => renderAll(), 0); }   // another class: drop buffs and potions it can't use
+  $("buffChips").innerHTML = BUFFS.filter(([k]) => !BUFF_FOR[k] || BUFF_FOR[k].includes(ch.cls)).map(([k,n,v]) => `<button type="button" class="ittile ${S.buffs[k]?'on':''}" data-buff="${k}">${itIcon(BUFF_ICON[k], BUFF_EMO[k] || '✨', 'skill')}<span><b>${n}</b><small>+${v} ACC</small></span>${S.buffs[k] ? '<i class="itok">✓</i>' : ''}</button>`).join("");
   $("dmgBuffs").innerHTML = ch.cls === "magician"
     ? (() => { const tg = (JOBS[ch.job] || {}).tags || [], fpil = tg.includes("F/P") || tg.includes("I/L"), third = tg.includes("F/P Mage") || tg.includes("I/L Mage"), alv = +S.dmgBuffs.ampLv || 30;
-        return (fpil ? `<span class="chip ${S.dmgBuffs.meditation?'on':''}" data-dbuff="meditation">Meditation +25 Magic</span>` : '')
-          + (third ? `<span class="chip ${S.dmgBuffs.amp?'on':''}" data-dbuff="amp">Element Amp ×${(ampMul() > 1 ? ampMul() : (alv >= 30 ? 1.35 : (104 + alv) / 100)).toFixed(2)}</span><select class="amplv" data-amplv="1" title="Your Element Amplification skill level">${Array.from({length:30}, (_, i) => `<option value="${i+1}" ${alv === i+1 ? 'selected' : ''}>Lv ${i+1}</option>`).join('')}</select>` : '')
+        const il = tg.includes("I/L") || tg.includes("I/L Mage");
+        return (fpil ? `<button type="button" class="ittile ${S.dmgBuffs.meditation?'on':''}" data-dbuff="meditation">${itIcon(il ? 2201001 : 2101001, '🧘', 'skill')}<span><b>Meditation</b><small>+25 Magic</small></span>${S.dmgBuffs.meditation ? '<i class="itok">✓</i>' : ''}</button>` : '')
+          + (third ? `<button type="button" class="ittile ${S.dmgBuffs.amp?'on':''}" data-dbuff="amp">${itIcon(il ? 2210001 : 2110001, '🔮', 'skill')}<span><b>Element Amp</b><small>×${(ampMul() > 1 ? ampMul() : (alv >= 30 ? 1.35 : (104 + alv) / 100)).toFixed(2)} damage</small></span>${S.dmgBuffs.amp ? '<i class="itok">✓</i>' : ''}</button><select class="amplv" data-amplv="1" title="Your Element Amplification skill level">${Array.from({length:30}, (_, i) => `<option value="${i+1}" ${alv === i+1 ? 'selected' : ''}>Lv ${i+1}</option>`).join('')}</select>` : '')
           || '<span class="note">No damage buffs for this job.</span>'; })() : "";
   $("more").classList.toggle("open", S.moreOpen);
   try { const mb = $("moreBuild"); if (mb){ const bc = S.moreOpen ? buildCard() : ""; mb.innerHTML = bc; mb.style.display = bc ? "" : "none"; } } catch(e){}   // your build, also here in More stats & buffs
@@ -7406,7 +7554,8 @@ function renderSummary(){
   }
   $("topTrain").style.display = tc ? "none" : "";
   $("topTrain").innerHTML = tc ? "" : `<div class="tthead"><button class="ttfold" data-ttfold="1" title="Hide the list">▴</button><b data-ttfold="1" style="cursor:pointer">🏆 ${{exp:"Best EXP per mob", exph:"Best EXP per hit", mesos:"Best mesos per hour"}[tg]}</b>
-    ${trCtrls}
+    <button type="button" class="ttoptbtn" data-ttopts="1">⚙ ${{low:"Lowest hit", avg:"Average hit", high:"Highest hit"}[km] || "Lowest hit"} · ${[,"1 hit","2 hits","3+ hits"][S.hitsKill || 0] || "Any hits"} · ${{exph:"EXP / Hit", exp:"EXP / Mob", mesos:"Mesos"}[tg] || ""} <span>${window.TTOPTS ? "▴" : "▾"}</span></button>
+    <div class="ttopts ${window.TTOPTS ? "open" : ""}">${trCtrls}</div>
     </div>
     ${tc ? '' : top.length ? `<div class="ttlist">${top.map(trRow).join("")}</div>`
     : `<div class="note">No monster within 15 levels that you can hit every time${(S.hitsKill||0) ? ` and kill in ${S.hitsKill}${S.hitsKill>=3?'+':''} hit${S.hitsKill>1?'s':''} (try another hits-to-kill option)` : ''}${bl.size ? ' (some are hidden — see Settings)' : ''}.</div>`}`;
@@ -7513,14 +7662,12 @@ function accTab(e){
   return `
     <div class="hero" style="--hc:${e.raw >= 1 ? '#10b981' : e.missing <= 10 ? '#eab308' : '#ef4444'}"><div><span class="lbl">Your hit chance${S.darkness?` (darkness ${S.darkness}%)`:''}</span><div class="big" style="color:${col}">${pct(e.hit)}</div></div>
       <div style="margin-left:auto;text-align:right"><span class="lbl">100% when</span><b class="mono ${e.when.cls}" style="font-size:16px">${e.when.txt}</b></div></div>
-    <div class="kv">
-      <div style="--kc:#3b82f6"><span class="lbl">ACC for 100%</span><b>${e.acc100}</b><small>you have ${acc}</small></div>
-      <div style="--kc:${e.raw>=1?'#10b981':'#ef4444'}"><span class="lbl">${e.raw>=1?'Spare ACC':'Missing ACC'}</span><b class="${e.raw>=1?'ok':'bad'}">${e.raw>=1?'+'+e.spare:e.missing}</b><small>${e.level>S.level?`level penalty: +${e.level-S.level} Lv`:'no level penalty'}</small></div>
-    </div>
-    <div class="sec"><h3>Hit rate vs. total ACC</h3>${curveSvg(e)}
-      <div class="legend"><span><b style="color:var(--accent2)">●</b> you (${acc})</span><span style="color:var(--bad)">┊ min ${e.accMin}</span><span style="color:var(--good)">┊ 100% ${e.acc100}</span><span class="draghint">⇆ drag the dot (or click) to try another ACC</span></div></div>
+    <div class="sec cvsec"><h3>Hit rate vs. total ACC <button type="button" class="cvreset" id="cvReset" hidden title="Back to your own ACC">↺ Reset</button></h3>${curveSvg(e)}
+      <div class="legend"><span><b style="color:var(--accent2)">●</b> you (${acc})</span><span style="color:var(--bad)">┊ min ${e.accMin}</span><span style="color:var(--good)">┊ 100% ${e.acc100}</span><span class="draghint" id="cvHint">⇆ drag the dot (or tap) to try another ACC — just a preview, your character stays the same</span></div></div>
+    <button type="button" class="mfoldbtn" data-mfold="acc">${window.MFOLD_ACC ? "Fewer accuracy numbers ▴" : "More accuracy numbers ▾"}<small>ACC per hit rate · ACC as you level</small></button>
+    <div class="mfold ${window.MFOLD_ACC ? "open" : ""}" data-mfoldbox="acc">
     <div class="sec"><h3>ACC needed per hit rate</h3><div class="mile">${miles}</div></div>
-    <div class="sec"><h3>ACC for 100% as you level</h3><table class="mini">${lvRows}</table></div>`;
+    <div class="sec"><h3>ACC for 100% as you level</h3><table class="mini">${lvRows}</table></div></div>`;
 }
 
 /* damage tab: how the (reliable) hits to kill drop as your damage grows — where you are and what the next step needs */
@@ -7589,10 +7736,11 @@ function dmgCurve(e){
   const tg = []; for (let k = n; k >= Math.max(1, n - 4); k--) tg.push(k);
   const chips = tg.map(k => { const f = k === n ? 1 : koStepF(d, k); return `<div class="${k === n ? 'got' : ''}">${k} ${k > 1 ? unit + 's' : unit}<b>${k === n ? '✓ now' : Number.isFinite(f) ? pctTxt(f) : '—'}</b></div>`; });
   if (Number.isFinite(fSure) && n <= 5) chips.push(`<div class="${fSure <= 1 ? 'got' : ''}">sure 1<b>${fSure <= 1 ? '✓' : pctTxt(fSure)}</b></div>`);
-  return `${kv}${pbar}
+  // the big banner above and "What it takes to 1-, 2- or 3-hit" below already say how many hits and how much damage you need:
+  // the damage cards, the "Now / Next" bar and the per-hits chips said the same again, so they're gone
+  return `
     <div class="sec dsec"><h3>Hits to kill vs. your damage</h3>${svg}
-      <div class="legend"><span><b style="color:var(--accent2)">●</b> you (${fmt(avg)} avg per hit)</span><span style="color:var(--good)">┊ next step</span><span>x = your average damage per hit · counts with more than 85% kill chance</span></div></div>
-    <div class="sec dsec"><h3>Extra damage needed per hits to kill</h3><div class="mile">${chips.join('')}</div></div>`;
+      <div class="legend"><span><b style="color:var(--accent2)">●</b> you (${fmt(avg)} avg per hit)</span><span style="color:var(--good)">┊ next step</span><span>x = your average damage per hit · counts with more than 85% kill chance</span></div></div>`;
 }
 
 function dmgTab(e){
@@ -7611,9 +7759,7 @@ function dmgTab(e){
     <table class="mini" style="margin-top:12px">
       <tr><td>Your damage per hit on ${esc(e.name)}</td><td>${fmt(d.lo)} – ${fmt(d.hi)}</td></tr>
       <tr><td>Your highest crit on ${esc(e.name)}</td><td>${fmt(d.critHi)}</td></tr>
-      <tr><td>Your average per ${at.hits>1?`cast (${at.hits} hits)`:'hit'} on ${esc(e.name)}${RR.type==='phys'?' incl. misses':''}</td><td>${fmt(d.perCast)}</td></tr>
-      <tr><td>${esc(e.name)}'s HP</td><td>${fmt(e.hp)}</td></tr>
-      <tr><td>EXP from one ${esc(e.name)}</td><td>${e.exp?fmt(e.exp):'—'}</td></tr>
+      ${at.hits>1 ? `<tr><td>Your average per cast (${at.hits} hits) on ${esc(e.name)}${RR.type==='phys'?' incl. misses':''}</td><td>${fmt(d.perCast)}</td></tr>` : ''}
     </table>
     <div class="note" style="margin-top:6px">${RR.type==='magic'?'M.DEF':'P.DEF'} ${d.def} (×${d.defF.toFixed(2)}) · element ×${d.em} · level gap ×${d.ls.toFixed(2)}${sk.note?` · ${sk.note}`:''}</div>
     ${d.em === 0 ? '<div class="note bad" style="margin-top:6px">Immune to this skill\'s element.</div>' : ''}
@@ -7716,9 +7862,21 @@ function bindInspector(e){
   svg.addEventListener("pointerenter", measure);
   svg.addEventListener("pointermove", queue);
   svg.addEventListener("pointerleave", () => { if (rafId) cancelAnimationFrame(rafId), rafId = 0; if (hov && !drag) hov.style.display = "none"; });
-  const commit = a => { S.baseAcc = Math.max(0, a - (totalAcc() - S.baseAcc)); renderAll(); };
-  svg.addEventListener("pointerdown", ev => { drag = true; measure(); svg.setPointerCapture(ev.pointerId); queue(ev); });
-  svg.addEventListener("pointerup", ev => { if (!drag) return; drag = false; commit(Math.min(toAcc(ev.clientX), xmax)); });
+  // trying another ACC is only a preview: it moves the dot and shows the hit chance, it never changes your character
+  const home = knob ? knob.getAttribute("transform") : "", homeTxt = kt ? kt.textContent : "", rb = $("cvReset"), hint = $("cvHint");
+  const show = a => {
+    if (a == null){ if (knob){ knob.setAttribute("transform", home); kt.textContent = homeTxt; } if (rb) rb.hidden = true; if (hint) hint.textContent = "⇆ drag the dot (or tap) to try another ACC — just a preview, your character stays the same"; return; }
+    const p = hitAt(a), x = 36 + (Math.min(a, xmax) / xmax) * (390 - 46);
+    if (knob){ knob.setAttribute("transform", `translate(${x},${12 + (1 - p) * (180 - 12 - 24)})`); kt.textContent = `${a} → ${pct(p)}`; }
+    if (rb) rb.hidden = false; if (hint) hint.innerHTML = `Trying <b>ACC ${a}</b> → <b>${pct(p)}</b> hit chance · your own ACC is ${totalAcc()}`;
+  };
+  const tryAcc = a => { window.CV_TRY = a == null ? null : {id:e.id, a}; show(a); };
+  if (window.CV_TRY && window.CV_TRY.id === e.id) show(window.CV_TRY.a); else window.CV_TRY = null;
+  if (rb) rb.onclick = () => tryAcc(null);
+  svg.style.touchAction = "pan-y";   // scrolling over the chart on a phone scrolls the page, it doesn't pick an ACC
+  svg.addEventListener("pointerdown", ev => { drag = true; measure(); try { svg.setPointerCapture(ev.pointerId); } catch(x){} queue(ev); });
+  svg.addEventListener("pointercancel", () => { drag = false; if (hov) hov.style.display = "none"; show(window.CV_TRY && window.CV_TRY.id === e.id ? window.CV_TRY.a : null); });
+  svg.addEventListener("pointerup", ev => { if (!drag) return; drag = false; tryAcc(Math.min(toAcc(ev.clientX), xmax)); if (hov && ev.pointerType !== "mouse") hov.style.display = "none"; });
 }
 
 /* ---------- render: settings ---------- */
@@ -7735,12 +7893,12 @@ function renderSettings(){
   const c = CLASSES[S.bClass]; $("lblPrimary").textContent = c.stat;
   $("outEst").textContent = classAcc(S.bClass, S.level, S.bPrimary, S.bLuk) + S.bGear;
   $("estNote").textContent = `floor((1.2 × ${c.stat.split(" ")[1]} + 2 × Lv + 0.6 × LUK) / ${c.div} + ${c.add}) + gear`;
-  document.body.classList.toggle("light", S.theme === "light"); $("btnTheme").textContent = S.theme === "light" ? "☾" : "☀";
+  document.body.classList.toggle("light", S.theme === "light"); $("btnTheme").textContent = S.theme === "light" ? "☾" : "☀"; syncLightInv();
 }
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796699677";
+const BUILD_VER = "1796707076";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
@@ -7862,10 +8020,13 @@ document.querySelectorAll("[data-char]").forEach(el => {
 $("cCls").onchange = e => { setJob(e.target.value); renderAll(); };
 $("cSkill").onchange = e => { S.skill = e.target.value; S.skillLv = skillByKey(S.skill).max; renderAll(); };
 $("btnMore").onclick = () => { S.moreOpen = !S.moreOpen; renderAll(); };
-$("inPotion").onchange = e => { const id = e.target.value; if (!id) return; const p = POTIONS.find(x => x[0] === id);
+function addPotion(id){ const p = POTIONS.find(x => x[0] === id); if (!p) return;
   // same group (or a combined attack buff) replaces the old one, like in game
   const clash = q => q[2] === p[2] || (p[2] === "both" && (q[2] === "atk" || q[2] === "matk")) || (q[2] === "both" && (p[2] === "atk" || p[2] === "matk"));
-  S.pots = (S.pots || []).filter(x => { const q = POTIONS.find(y => y[0] === x); return q && !clash(q); }).concat(id); renderAll(); };
+  S.pots = (S.pots || []).filter(x => { const q = POTIONS.find(y => y[0] === x); return q && !clash(q); }).concat(id); renderAll(); }
+$("inPotion").onchange = e => { if (e.target.value) addPotion(e.target.value); };
+document.addEventListener("click", ev => { const a = ev.target.closest("[data-potadd]"); if (a) addPotion(a.dataset.potadd); if (ev.target.closest("[data-potev]")){ window.POT_EV = !window.POT_EV; renderAll(); } });
+document.addEventListener("click", ev => { const n = ev.target.closest("#moreBuild .buildcard .note"); if (n && !ev.target.closest("a,button")) n.classList.toggle("nfull"); });
 document.addEventListener("click", ev => { const d = ev.target.closest("[data-potdel]"); if (d){ S.pots = (S.pots || []).filter(x => x !== d.dataset.potdel); renderAll(); } });
 $("inMode").onchange = e => { S.mode = e.target.value; renderAll(); };
 $("fRegion").onchange = e => { S.region = e.target.value;
@@ -8010,7 +8171,7 @@ function renderSaveSlot(){
   let sig = ""; try { sig = st ? snapSig(snapNow("")) : ""; } catch(e){}
   const tt = $("saveToast");
   if (st && hasChar() && sig !== SAVE_DISMISS){
-    tt.innerHTML = `<span class="sti">💾</span><div><b>${st === 'new' ? `${esc(S.charName || 'This character')} isn't in your history yet` : `${esc(S.charName || 'Your character')} changed`}</b><small>${st === 'new' ? 'Save it to get a slot in your character history.' : 'Save it to keep this version in your character history.'}</small></div><button class="btn savechar" data-savechar="1">💾 Save current character to history</button><button class="stx" data-savedismiss="1" title="Not now" aria-label="Close">✕</button>`;
+    tt.innerHTML = `<span class="sti">💾</span><div><b>${st === 'new' ? `${esc(S.charName || 'This character')} isn't in your history yet` : `${esc(S.charName || 'Your character')} changed`}</b><small>${st === 'new' ? 'Save it to get a slot in your character history.' : 'Save it to keep this version in your character history.'}</small></div><button class="btn savechar" data-savechar="1">💾 <span class="lbl-l">Save current character to history</span><span class="lbl-s">Save</span></button><button class="stx" data-savedismiss="1" title="Not now" aria-label="Close">✕</button>`;
     tt.dataset.sig = sig; if (!tt.classList.contains("on")) requestAnimationFrame(() => tt.classList.add("on"));
   } else tt.classList.remove("on");
   box.innerHTML = (st ? `<button class="btn small savechar" data-savechar="1" title="${st === 'new' ? 'This character has no slot in your history yet' : 'Your character changed since it was last saved'}">💾 ${st === 'new' ? 'Save new character' : 'Save current character'}</button>` : '') + (hasChar() ? `<button class="btn small" data-phonesync="1" title="Open this site on your phone with everything you loaded here">📱 To phone</button>` : '');
@@ -8379,6 +8540,251 @@ renderAll();
 .eqcell.seenc{animation:eqSeen .45s cubic-bezier(.2,.9,.3,1.3) both;box-shadow:0 0 0 2px rgba(34,197,94,.8),0 0 10px rgba(34,197,94,.5)}
 .eqcell.seenc img{opacity:.92}
 @keyframes eqSeen{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+
+
+
+/* ===== styles 2–5 by day: the same style a few shades lighter (pictures untouched) ===== */
+body.st2.day{--bg:#b7b1da;--panel:#c9c4e6;--panel2:#bfb9e0;--line:#a39bcf;--line2:#867cbd;--text:#17142f;--muted:#433e6b;--dim:#6a6592;background:#b7b1da;color:#17142f}
+body.st2.day header{background:rgba(190,184,224,.97);border-bottom-color:#867cbd}
+body.st2.day main{background:none}
+body.st2.day .panel,body.st2.day .hrow,body.st2.day .gcard,body.st2.day .tablewrap,body.st2.day .fpanel,body.st2.day .modal .panel{background:#c9c4e6!important;border-color:#a39bcf!important;box-shadow:0 4px 18px rgba(40,25,10,.10)!important}
+body.st2.day #summary .tile{background:linear-gradient(180deg,color-mix(in srgb,var(--tc,var(--accent)) 30%,#c9c4e6),#c9c4e6 80%)!important;border-color:color-mix(in srgb,var(--tc,var(--accent)) 45%,#a39bcf)!important;color:#17142f}
+body.st2.day #summary .tile .v,body.st2.day .tvname{text-shadow:none}
+body.st2.day .btn:not(.primary):not(.resetbtn){background:#bfb9e0;border-color:#867cbd;color:#17142f}
+body.st2.day .seg{background:#bfb9e0;border-color:#867cbd}
+body.st2.day input.txt,body.st2.day select{background:#d5d1ec;color:#17142f;border-color:#867cbd}
+body.st2.day #tbody tr{background:#c9c4e6!important;border-color:#a39bcf!important}
+body.st2.day #tbody tr:hover{background:#bfb9e0!important}
+body.st2.day .kst,body.st2.day .heq,body.st2.day .hgi,body.st2.day .heqi{background:#bfb9e0;border-color:#a39bcf}
+body.st2.day .ftip,body.st2.day #toast,body.st2.day .savetoast,body.st2.day .updtoast{background:#c9c4e6!important;color:#17142f!important}
+body.st2.day .sitefoot{background:#bfb9e0}
+body.st2.day .sechead b,body.st2.day .v .ok,body.st2.day .tvname,body.st2.day .wkchip,body.st2.day .lvpill,body.st2.day td.num,body.st2.day .tag,body.st2.day .mname,body.st2.day .kneed,body.st2.day .klv b,body.st2.day .pchip,body.st2.day .ttstat b,body.st2.day .hchip b,body.st2.day .kst b,body.st2.day .elpill{filter:brightness(.55) saturate(1.4)}
+body.st3.day{--bg:#c8b997;--panel:#d7c9aa;--panel2:#cec09e;--line:#b6a37a;--line2:#9c875a;--text:#1e1833;--muted:#4f4766;--dim:#776f89;background:#c8b997;color:#1e1833}
+body.st3.day header{background:rgba(204,190,158,.97);border-bottom-color:#9c875a}
+body.st3.day main{background:none}
+body.st3.day .panel,body.st3.day .hrow,body.st3.day .gcard,body.st3.day .tablewrap,body.st3.day .fpanel,body.st3.day .modal .panel{background:#d7c9aa!important;border-color:#b6a37a!important;box-shadow:0 4px 18px rgba(40,25,10,.10)!important}
+body.st3.day #summary .tile{background:linear-gradient(180deg,color-mix(in srgb,var(--tc,var(--accent)) 30%,#d7c9aa),#d7c9aa 80%)!important;border-color:color-mix(in srgb,var(--tc,var(--accent)) 45%,#b6a37a)!important;color:#1e1833}
+body.st3.day #summary .tile .v,body.st3.day .tvname{text-shadow:none}
+body.st3.day .btn:not(.primary):not(.resetbtn){background:#cec09e;border-color:#9c875a;color:#1e1833}
+body.st3.day .seg{background:#cec09e;border-color:#9c875a}
+body.st3.day input.txt,body.st3.day select{background:#e1d6bb;color:#1e1833;border-color:#9c875a}
+body.st3.day #tbody tr{background:#d7c9aa!important;border-color:#b6a37a!important}
+body.st3.day #tbody tr:hover{background:#cec09e!important}
+body.st3.day .kst,body.st3.day .heq,body.st3.day .hgi,body.st3.day .heqi{background:#cec09e;border-color:#b6a37a}
+body.st3.day .ftip,body.st3.day #toast,body.st3.day .savetoast,body.st3.day .updtoast{background:#d7c9aa!important;color:#1e1833!important}
+body.st3.day .sitefoot{background:#cec09e}
+body.st3.day .sechead b,body.st3.day .v .ok,body.st3.day .tvname,body.st3.day .wkchip,body.st3.day .lvpill,body.st3.day td.num,body.st3.day .tag,body.st3.day .mname,body.st3.day .kneed,body.st3.day .klv b,body.st3.day .pchip,body.st3.day .ttstat b,body.st3.day .hchip b,body.st3.day .kst b,body.st3.day .elpill{filter:brightness(.55) saturate(1.4)}
+body.st4.day{--bg:#b1bfcd;--panel:#c3cfda;--panel2:#b9c7d3;--line:#9daebf;--line2:#8196ab;--text:#111b25;--muted:#3c4c5b;--dim:#647585;background:#b1bfcd;color:#111b25}
+body.st4.day header{background:rgba(184,198,211,.97);border-bottom-color:#8196ab}
+body.st4.day main{background:none}
+body.st4.day .panel,body.st4.day .hrow,body.st4.day .gcard,body.st4.day .tablewrap,body.st4.day .fpanel,body.st4.day .modal .panel{background:#c3cfda!important;border-color:#9daebf!important;box-shadow:0 4px 18px rgba(40,25,10,.10)!important}
+body.st4.day #summary .tile{background:linear-gradient(180deg,color-mix(in srgb,var(--tc,var(--accent)) 30%,#c3cfda),#c3cfda 80%)!important;border-color:color-mix(in srgb,var(--tc,var(--accent)) 45%,#9daebf)!important;color:#111b25}
+body.st4.day #summary .tile .v,body.st4.day .tvname{text-shadow:none}
+body.st4.day .btn:not(.primary):not(.resetbtn){background:#b9c7d3;border-color:#8196ab;color:#111b25}
+body.st4.day .seg{background:#b9c7d3;border-color:#8196ab}
+body.st4.day input.txt,body.st4.day select{background:#d1dbe4;color:#111b25;border-color:#8196ab}
+body.st4.day #tbody tr{background:#c3cfda!important;border-color:#9daebf!important}
+body.st4.day #tbody tr:hover{background:#b9c7d3!important}
+body.st4.day .kst,body.st4.day .heq,body.st4.day .hgi,body.st4.day .heqi{background:#b9c7d3;border-color:#9daebf}
+body.st4.day .ftip,body.st4.day #toast,body.st4.day .savetoast,body.st4.day .updtoast{background:#c3cfda!important;color:#111b25!important}
+body.st4.day .sitefoot{background:#b9c7d3}
+body.st4.day .sechead b,body.st4.day .v .ok,body.st4.day .tvname,body.st4.day .wkchip,body.st4.day .lvpill,body.st4.day td.num,body.st4.day .tag,body.st4.day .mname,body.st4.day .kneed,body.st4.day .klv b,body.st4.day .pchip,body.st4.day .ttstat b,body.st4.day .hchip b,body.st4.day .kst b,body.st4.day .elpill{filter:brightness(.55) saturate(1.4)}
+body.st5.day{--bg:#c8ab7a;--panel:#d7bf91;--panel2:#ceb483;--line:#ae8f59;--line2:#92733d;--text:#24180c;--muted:#58401f;--dim:#7d6340;background:#c8ab7a;color:#24180c}
+body.st5.day header{background:linear-gradient(180deg,#d3ba8b,#c6a873);border-bottom-color:#92733d}
+body.st5.day main{background:none}
+body.st5.day .panel,body.st5.day .hrow,body.st5.day .gcard,body.st5.day .tablewrap,body.st5.day .fpanel,body.st5.day .modal .panel{background:#d7bf91!important;border-color:#ae8f59!important;box-shadow:0 4px 18px rgba(40,25,10,.10)!important}
+body.st5.day #summary .tile{background:linear-gradient(180deg,color-mix(in srgb,var(--tc,var(--accent)) 30%,#d7bf91),#d7bf91 80%)!important;border-color:color-mix(in srgb,var(--tc,var(--accent)) 45%,#ae8f59)!important;color:#24180c}
+body.st5.day #summary .tile .v,body.st5.day .tvname{text-shadow:none}
+body.st5.day .btn:not(.primary):not(.resetbtn){background:#ceb483;border-color:#92733d;color:#24180c}
+body.st5.day .seg{background:#ceb483;border-color:#92733d}
+body.st5.day input.txt,body.st5.day select{background:#e0cca3;color:#24180c;border-color:#92733d}
+body.st5.day #tbody tr{background:#d7bf91!important;border-color:#ae8f59!important}
+body.st5.day #tbody tr:hover{background:#ceb483!important}
+body.st5.day .kst,body.st5.day .heq,body.st5.day .hgi,body.st5.day .heqi{background:#ceb483;border-color:#ae8f59}
+body.st5.day .ftip,body.st5.day #toast,body.st5.day .savetoast,body.st5.day .updtoast{background:#d7bf91!important;color:#24180c!important}
+body.st5.day .sitefoot{background:#ceb483}
+body.st5.day .sechead b,body.st5.day .v .ok,body.st5.day .tvname,body.st5.day .wkchip,body.st5.day .lvpill,body.st5.day td.num,body.st5.day .tag,body.st5.day .mname,body.st5.day .kneed,body.st5.day .klv b,body.st5.day .pchip,body.st5.day .ttstat b,body.st5.day .hchip b,body.st5.day .kst b,body.st5.day .elpill{filter:brightness(.55) saturate(1.4)}
+body.st2.day::after{opacity:.4}
+body.st4.day .btn:not(.primary):not(.resetbtn){color:#08507f;border-color:#3f86ba}body.st4.day .btn.newscan{color:#0f5f2c;border-color:#1f8a4a}body.st4.day .nav a{color:#111b25}body.st4.day .seg button{color:#08507f}body.st4.day .seg button.on{color:#fff!important}body.st4.day a{color:#08507f}
+body.st5.day .sechead b{color:#6e430a}body.st5.day a{color:#6e430a}body.st5.day .btn.newscan{color:#24180c}
+body.day #summary .tile .tvname{filter:none!important;color:color-mix(in srgb,var(--tc,var(--accent)) 55%,#120c22)!important;-webkit-text-fill-color:currentColor}
+body.day #summary .tile .v .ok{filter:none!important;color:color-mix(in srgb,var(--tc,var(--good)) 60%,#0b1a14)!important}
+body.st2.day .btn.resetbtn,body.st3.day .btn.resetbtn,body.st4.day .btn.resetbtn{background:var(--panel2)!important;color:#a3201c;border-color:#c0443c}
+body.day #summary .tile .th .lbl,body.day #summary .tile .lbl{color:color-mix(in srgb,var(--tc,var(--accent)) 55%,#1a1430)!important;-webkit-text-fill-color:currentColor;text-shadow:none!important}
+body.day #summary .tile .sub,body.day #summary .tile small{color:var(--muted)}
+body.st2.day .btn{color:#1c1a10}body.st2.day::after{opacity:.4}
+body.st4.day .btn{background:#fff}body.st4.day .nav a{color:#16191f}body.st4.day .seg button{color:#0073bb}body.st4.day .seg button.on{color:#fff!important}body.st4.day a{color:#0073bb}
+body.st5.day .btn{color:#2b1d10}body.st5.day .sechead b{color:#8a5a12}body.st5.day a{color:#8a5a12}
+/* ===== style 6 by day: same synthwave look, bright sky and a full sun ===== */
+body.st6.day{--bg:#e2a6cf;--panel:rgba(240,196,227,.88);--panel2:rgba(233,182,218,.92);--line:#d48dbf;--line2:#c06fa8;--text:#2a0b4d;--muted:#7a4f95;--dim:#a787bd;
+  --accent:#e0168f;--accent2:#ff4fb8;--good:#0aa886;--warn:#d98200;--bad:#e3264a;--c-char:#0aa886;--c-glance:#e0168f;--c-mobs:#d98200;background:#e2a6cf}
+body.st6.day #st6bg{background:linear-gradient(180deg,#5aa9dc 0%,#8cc6ea 30%,#e9a6d2 52%,#e08cc4 62%,#e2a6cf 62.2%)}
+body.st6.day #st6bg .sun{background:linear-gradient(180deg,#fff7a8 0%,#ffd23f 45%,#ff8a3d 100%);opacity:.95;-webkit-mask:none;mask:none;box-shadow:none}
+body.st6.day #st6bg::before{background:radial-gradient(circle,rgba(255,214,64,.45) 0%,rgba(255,170,60,.12) 45%,transparent 70%)}
+body.st6.day #st6bg .grid{opacity:.4}
+body.st6.day #st6bg .grid::before{background-image:linear-gradient(rgba(224,22,143,.55) 2px,transparent 2px),linear-gradient(90deg,rgba(10,168,134,.45) 2px,transparent 2px)}
+body.st6.day header{background:rgba(232,178,216,.96);border-bottom-color:#e0168f;box-shadow:0 1px 0 rgba(224,22,143,.25)}
+body.st6.day .title b{background:linear-gradient(180deg,#7a1fff 0%,#e0168f 55%,#ff8a3d 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+body.st6.day .sechead b{color:#2a0b4d;text-shadow:0 0 10px color-mix(in srgb,var(--sc,#ff2fb3) 45%,transparent)}
+body.st6.day .panel,body.st6.day .hrow,body.st6.day .gcard,body.st6.day .tablewrap,body.st6.day .fpanel,body.st6.day .modal .panel{background:rgba(240,196,227,.9);border:1px solid rgba(190,20,120,.4)!important;box-shadow:0 6px 24px rgba(224,22,143,.10)!important}
+body.st6.day .btn{background:#ebbadc;border-color:#e79ad3;color:#2a0b4d}
+body.st6.day .btn:hover{border-color:#0aa886;box-shadow:0 0 10px rgba(10,168,134,.3)}
+body.st6.day .btn.primary,body.st6.day .seg button.on{background:linear-gradient(90deg,#ff2fb3,#ff9a3c)!important;color:#fff!important}
+body.st6.day .seg{background:#ebbadc;border-color:#d48dbf}
+body.st6.day input.txt,body.st6.day select{background:#f3cfe7;border-color:#e79ad3;color:#2a0b4d}
+body.st6.day #tbody tr{background:rgba(240,196,227,.9)!important;border-color:#d48dbf!important}
+body.st6.day #tbody tr:hover{border-color:#0aa886!important;box-shadow:0 0 12px rgba(10,168,134,.25)}
+body.st6.day #summary .tile.t-hit{--tc:#0aa886!important}body.st6.day #summary .tile.t-acc{--tc:#6a4cff!important}body.st6.day #summary .tile.t-exp{--tc:#e0168f!important}body.st6.day #summary .tile.neutral{--tc:#d98200!important}
+body.st6.day #summary .tile .v,body.st6.day .tvname{text-shadow:none}
+body.st6.day .ftip,body.st6.day #toast,body.st6.day .savetoast,body.st6.day .updtoast{background:rgba(242,204,230,.97)!important;color:#2a0b4d;border-color:#e0168f!important;box-shadow:0 6px 20px rgba(224,22,143,.2)!important}
+body.st6.day .sitefoot{background:rgba(232,178,216,.96)!important}
+/* text colours made for the night sky: darker by day so they stay readable */
+body.st6.day .v .ok,body.st6.day .tvname,body.st6.day .wkchip,body.st6.day .lvpill,body.st6.day td.num,body.st6.day .tag,body.st6.day .mname,body.st6.day .kneed,body.st6.day .klv b,body.st6.day .sclear,body.st6.day .pchip,body.st6.day .ttstat b,body.st6.day .hchip b,body.st6.day .kst b,body.st6.day .elpill{filter:brightness(.62) saturate(1.35)}
+body.st6.day #summary .tile{background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 32%,#efc2e2) 0%,#efc2e2 100%)!important;color:#2a0b4d}
+body.st6.day #summary .tile .lbl,body.st6.day #summary .tile .th{color:#2a0b4d}
+/* ACC chart: preview reset button */
+.cvsec h3{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cvreset{font:700 11.5px inherit;letter-spacing:0;text-transform:none;padding:5px 10px;border-radius:8px;border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line2));background:color-mix(in srgb,var(--accent) 16%,var(--panel2));color:var(--text);cursor:pointer}
+.cvreset[hidden]{display:none}
+@media (max-width:900px){.cvreset{min-height:36px;padding:6px 14px;font-size:13px}}
+/* ===== phone layout (≤900px) ===== */
+.cbedit,.mmore,.lbl-s,.ttoptbtn,.mfoldbtn,.sfs{display:none}.ttopts,.mfold{display:contents}
+@media (max-width:900px){
+  /* phone editor: Character, Attack and Stats open one under the other; Build, Potions and Buffs folded (tap the title) */
+  #charbar #more.open{display:flex!important;flex-direction:column;gap:12px}
+  #charbar #more .more-grid{display:contents!important}
+  #more .mstats{order:1}#moreBuild{order:2}#more .mpots{order:3}#more .mbuffs{order:4}
+  #more .mgfold > h4,#moreBuild .bhead > b{cursor:pointer;user-select:none;min-height:30px;display:flex;align-items:center}
+  #more .mgfold > h4::after,#moreBuild .bhead > b::after{content:"▾";margin-left:auto;color:var(--muted);font-size:13px;padding-left:10px}
+  #more .mgfold.gopen > h4::after,#moreBuild.gopen .bhead > b::after{content:"▴"}
+  #more .mgfold:not(.gopen) > :not(h4){display:none!important}
+  #more .mgfold:not(.gopen) > h4{margin:0}
+  #more .mgfold:not(.gopen) > h4 .note{display:none}
+  #moreBuild:not(.gopen) .buildcard > .note,#moreBuild:not(.gopen) .bhead > .seg{display:none!important}
+  #moreBuild .bhead > b{width:100%}
+  #moreBuild .bcur{font-weight:600;color:var(--accent);font-size:12.5px;margin-left:8px}
+  /* footer: always visible at the bottom of the screen, compact */
+  body > .sitefoot{position:sticky!important;bottom:0;z-index:40!important;margin-top:16px;padding:6px 10px calc(4px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+  .sitefoot .sf-row{display:block;margin:0}
+  .sitefoot .sf-brand,.sitefoot .sfl{display:none}.sitefoot .sfs{display:inline}
+  .sitefoot .sf-links{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;scrollbar-width:none;justify-content:space-between}
+  .sitefoot .sf-links::-webkit-scrollbar{display:none}
+  .sitefoot .sf-links > *{flex:0 0 auto;white-space:nowrap;font-size:12px;padding:6px 6px;min-height:32px}
+  .sitefoot .sf-legal{font-size:9.5px;line-height:1.3;margin-top:2px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #kofiTab{display:none!important}
+  .totop{bottom:calc(var(--footH, 70px) + 12px)!important;right:14px!important}
+  .savetoast{bottom:calc(var(--footH, 70px) + 8px)!important}
+  body:has(.savetoast.on) #toast{bottom:calc(var(--footH, 70px) + 76px)}
+  #toast{bottom:calc(var(--footH, 70px) + 10px)}
+  /* monster page header: no previous/next buttons on phones; the name wraps instead of running under the buttons */
+  .iact .inav{display:none!important}
+  .ihead2{align-items:flex-start}
+  .iwho{min-width:0}
+  .iwho h2{overflow-wrap:anywhere;line-height:1.15;font-size:clamp(17px,5.4vw,22px)!important}
+  .iact{flex-wrap:nowrap!important;flex:0 0 auto}
+  /* top-5 options fold into one line that says what's picked */
+  .ttoptbtn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;margin:8px 0 2px;padding:8px 14px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font:600 13.5px inherit;text-align:left;cursor:pointer}
+  #topTrain .tthead{flex-wrap:wrap}
+  .ttopts{display:none}.ttopts.open{display:flex;flex-direction:column;gap:6px;width:100%;padding:4px 0 6px}
+  .ttopts.open .seg{width:100%}.ttopts.open .seg button{flex:1 1 0}
+  /* top-5 rows: one line of map info; the rest is in the monster's page (tap the row) */
+  #topTrain .ttplan .tpl + .tpl{display:none}
+  #topTrain .ttplan .pchip{font-size:11px;padding:2px 7px}
+  /* monster page tables: labels wrap so the numbers stay on screen */
+  #pageCalc .rcol table.mini{width:100%;table-layout:fixed}
+  #pageCalc .rcol table.mini td{white-space:normal!important;overflow-wrap:anywhere}
+  #pageCalc .rcol table.mini td:last-child{width:34%;text-align:right}
+  /* extra numbers in the monster page fold away */
+  .mfoldbtn{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;min-height:50px;margin:10px 0;padding:8px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font:700 14px inherit;cursor:pointer}
+  .mfoldbtn small{font-weight:500;font-size:11.5px;color:var(--muted)}
+  .mfold{display:none}.mfold.open{display:block}
+  /* import window on phones: camera / picture buttons */
+  #impLive .mphoto{display:flex;flex-direction:column;gap:8px;width:100%}
+  #impLive .mphoto > b{font-size:15px}#impLive .mphoto small{color:var(--muted);font-size:12.5px;line-height:1.4}
+  #impLive .mpbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #impLive .mpbtns .btn{min-height:52px;justify-content:center;font-size:14.5px;cursor:pointer}
+  /* import window: the screen-share card stacks */
+  #impLive.implive{flex-wrap:wrap}#impLive.implive .btn{flex:1 1 100%;min-height:46px}#impLive .sctxt{flex:1 1 0;min-width:0}
+  /* header: logo, then the page tabs, then the buttons; when scrolling, tabs + buttons stay */
+  body > header{position:sticky!important;top:calc(-1 * var(--hdrHide, 0px))!important;z-index:30!important}
+  body.mdrawer > header,body.mdrawer > .sitefoot{z-index:0!important}
+  body > header .logo,body > header .title{order:0}
+  body > header .nav{order:2!important}
+  body > header .hbtns{order:3;flex:1 1 100%;margin-left:0;justify-content:space-between}
+  body > header .hbtns .worldsel{flex:1 1 auto}
+  #topTrain,#charbar .cb-groups,.mmore{scroll-margin-top:var(--navH, 60px)}
+  /* character editor folds away */
+  .cbedit{display:inline-flex}
+  body:not(.cbopen) #charbar .cb-groups,body:not(.cbopen) #charbar #more{display:none!important}
+  #btnMore{display:none!important}
+  #charbar .cbedit{flex:1 1 100%;justify-content:center}
+  #charbar #more{margin-top:12px}
+  #more .more-grid{display:flex;flex-direction:column;gap:12px}
+  #charbar .cb-actions{display:flex;flex-wrap:wrap;gap:8px}
+  #charbar .cb-actions .btn{min-height:42px;padding:8px 14px;font-size:14px}
+  /* bigger tap targets */
+  .btn{min-height:40px}
+  .seg button,.seg a{min-height:38px}
+  /* rows of tabs and buttons never push the page sideways: they wrap or scroll inside themselves */
+  .seg{max-width:100%;flex-wrap:wrap;height:auto}
+  .seg > *{flex:1 1 auto}
+  .colhead,.colhead > div{min-width:0;max-width:100%}.colhead .note{white-space:normal}
+  .hmain{min-width:0}.hchips{max-width:100%}
+  /* history rows: picture + name + level on top, stats below, buttons at the bottom */
+  #pageHist .hmain{grid-template-columns:28px 52px minmax(0,1fr) auto!important;row-gap:10px}
+  #pageHist .hmain > .hchips,#pageHist .hmain > .hgsum{grid-column:1/-1}
+  #pageHist .hmain > .huse{grid-column:1/4;justify-content:flex-start}
+  #pageHist .hmain > .hdel{grid-column:4}
+  #pageHist .hmain > .hcaret{grid-column:1/-1;justify-self:center}
+  #pageHist .hmain .hchip{font-size:12px}
+  #pageHist .seg{flex-wrap:nowrap;flex:1 1 100%;width:100%}
+  #pageHist :has(> .seg){flex-wrap:wrap}
+  #btnShotGear{white-space:nowrap}
+  #btnShotGear,#gearClear{flex:0 0 auto}
+  :has(> #btnShotGear){display:flex;flex-wrap:wrap;gap:8px}
+  .hchips{flex-wrap:wrap;max-width:100%}
+  #pageHist .panel, #pageHist .hrow{max-width:100%;overflow:hidden}
+  #pageHist .hrow{margin-left:0!important}
+  /* monster list: no box-in-a-box scrolling, the page scrolls; "show more" below */
+  #pageCalc .tablewrap{max-height:none!important;overflow:visible!important}
+  .mhid{display:none!important}
+  .mmore{display:block;text-align:center;padding:10px 0 4px}
+  tr.mmore{display:table-row}tr.mmore td{padding:10px 8px!important;text-align:center;border:0!important;background:none!important}
+  .mmorebtn{width:100%;min-height:52px;font-size:15px;font-weight:800;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:14px;background:color-mix(in srgb,var(--accent) 14%,var(--panel2));border:1px solid color-mix(in srgb,var(--accent) 50%,var(--line2))}
+  .mmorebtn small{font-size:11.5px;font-weight:500;color:var(--muted)}
+  /* "save to history" bar: one compact line */
+  .savetoast{left:10px!important;right:10px!important;bottom:12px;max-width:none!important;transform:translate(0,0)!important;padding:8px 8px 8px 12px;gap:8px}
+  .savetoast:not(.on){transform:translate(0,140%)!important}
+  .savetoast small,.savetoast .lbl-l{display:none!important}.savetoast .lbl-s{display:inline}
+  .savetoast b{font-size:13px;line-height:1.25}
+  .savetoast > *:not(.btn):not(.stx):not(.sti){flex:1 1 auto;min-width:0}
+  .savetoast .btn{min-height:40px;padding:8px 12px}
+  .savetoast .stx{flex:0 0 auto;min-width:36px;min-height:36px}
+  body:has(.savetoast.on) #toast{bottom:80px}
+}
+
+/* More stats & buffs: tidy cards and picture tiles */
+#more .mgrp{background:color-mix(in srgb,var(--panel2) 70%,transparent);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+#more .mgrp h4{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+#more .mgrp h4 .note{font-weight:500;text-transform:none;letter-spacing:0}
+.itgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#potChips:not(.showev) .evt{display:none}
+.itmore{grid-column:1/-1;justify-self:start;background:none;border:0;color:var(--accent);font:600 12.5px inherit;cursor:pointer;padding:4px 2px}
+.itgh{grid-column:1/-1;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:6px 0 -2px}
+.itgh:first-child{margin-top:0}
+.ittile{position:relative;display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 10px;border-radius:12px;border:1px solid var(--line2);background:var(--panel);color:var(--text);text-align:left;cursor:pointer;font:inherit;transition:border-color .15s,background .15s}
+.ittile:hover{border-color:var(--accent)}
+.ittile.on{padding-right:26px;border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--panel))}
+.ittile span:not(.itic){display:flex;flex-direction:column;min-width:0}.ittile b{font-size:13px;line-height:1.2}.ittile small{font-size:11.5px;color:var(--muted)}
+.ittile.on small{color:var(--good)}
+.itic{flex:0 0 36px;height:36px;display:grid;place-items:center;border-radius:9px;background:color-mix(in srgb,#fff 8%,transparent)}
+.itic img{max-width:32px;max-height:32px;image-rendering:pixelated}.itic i{font-style:normal;font-size:20px}
+.itok{position:absolute;top:6px;right:8px;font-style:normal;color:var(--good);font-weight:800;font-size:13px}
+#dmgBuffs:empty{display:none}#dmgBuffs .note{grid-column:1/-1}#dmgBuffs select.amplv{align-self:center}
+#moreBuild .buildcard .note{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+#moreBuild .buildcard .note.nfull{display:block}
+@media (max-width:900px){.itgrid{grid-template-columns:1fr 1fr}.ittile{min-height:56px}}
+@media (max-width:380px){.itgrid{grid-template-columns:1fr}}
 </style>
 </body>
 </html>
