@@ -7130,7 +7130,7 @@ window.__syncPayload = syncPayload;
 
   /* long lists: show the first few, then a "Show more" button (phones only) */
   const LISTS = [
-    {box:"tbody", item:"tr[data-id]", first:15, step:25, what:"monsters", table:true, auto:true, half:true, all:true},
+    {box:"tbody", item:"tr[data-id]", first:15, step:15, what:"monsters", table:true, auto:true, half:true, all:true},
     {box:"scrollList", item:".urow", first:5, step:50, what:"upgrades"},
   ];
   const shown = {};
@@ -7142,6 +7142,7 @@ window.__syncPayload = syncPayload;
     const lim = shown[L.box] || first;
     const on = isM() || L.all; items.forEach((e, i) => e.classList.toggle("mhid", on && i >= lim));
     const rest = items.length - lim;
+    const wrap = box.closest(".tablewrap"); if (wrap) wrap.classList.toggle("hasmore", on && rest > 0 && !!L.auto);
     if (!on || rest <= 0) return;
     const n = Math.min(rest, L.step), lbl = `Show ${n === rest ? "all " : ""}${n} more ${L.what} ▾`;
     const btn = `<button type="button" class="btn mmorebtn" data-mmore="${L.box}">${lbl}<small>${items.length - rest} of ${items.length} shown</small></button>`;
@@ -7149,7 +7150,7 @@ window.__syncPayload = syncPayload;
     // the monster list loads the next ones by itself when you scroll to its end
     if (L.auto && "IntersectionObserver" in window){
       const m = box.querySelector(":scope > .mmore");
-      if (!L.io) L.io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) more(L); }, {rootMargin:"0px 0px 300px 0px"});
+      if (!L.io) L.io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) more(L); }, {rootMargin:"0px 0px 600px 0px"});
       L.io.disconnect(); L.io.observe(m);
     }
   }
@@ -7189,7 +7190,7 @@ window.__syncPayload = syncPayload;
     const h = document.querySelector("body > header, header"), n = h && h.querySelector(".nav"); if (!h || !n) return;
     document.documentElement.style.setProperty("--hdrHide", isM() ? Math.max(0, n.offsetTop - 6) + "px" : "0px");
     document.documentElement.style.setProperty("--navH", isM() ? (n.offsetHeight + 12) + "px" : "0px");
-    const f = document.querySelector("body > .sitefoot"); if (f) document.documentElement.style.setProperty("--footH", isM() ? f.offsetHeight + "px" : "0px");
+    const f = document.querySelector("body > .sitefoot"); if (f) document.documentElement.style.setProperty("--footH", f.offsetHeight + "px");
   }
 
   /* an opened top-5 list (and other fold-outs) scrolls into view below the sticky tabs */
@@ -7926,7 +7927,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796756760";
+const BUILD_VER = "1796763369";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
@@ -8702,6 +8703,24 @@ h1.title{margin:0;font-size:inherit;font-weight:inherit;line-height:inherit}
 .seoabout{position:relative;z-index:2;max-width:1100px;margin:6px auto 0;padding:0 18px;color:var(--muted);font-size:12.5px;line-height:1.6}
 .seoabout h2{font-size:13px;margin:0 0 6px;color:var(--text);letter-spacing:.02em}
 .seoabout b{color:var(--text);font-weight:600}
+/* big screens (e.g. 1920×1080): a taller monster list */
+/* pc: the footer stays visible at the bottom of the screen and scrolls along */
+@media (min-width:901px){
+  body > .sitefoot{position:sticky!important;bottom:0;z-index:40!important;margin-top:12px;padding-top:8px!important;padding-bottom:8px!important;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+  body > .sitefoot .sf-row{margin:0}
+  body > .sitefoot .sf-legal{margin-top:2px}
+  body.mdrawer > .sitefoot{z-index:0!important}
+  .totop{bottom:calc(var(--footH, 64px) + 12px)!important}
+  #kofiTab{bottom:var(--footH, 64px)!important}
+  .savetoast{bottom:calc(var(--footH, 64px) + 10px)!important}
+  #toast{bottom:calc(var(--footH, 64px) + 12px)}
+  body:has(.savetoast.on) #toast{bottom:calc(var(--footH, 64px) + 86px)}
+}
+/* monster list: no scroll box — it unrolls with the page; a fade at the bottom while more is coming */
+#pageCalc .tablewrap{max-height:none!important;overflow:visible!important}
+#pageCalc .tablewrap.hasmore{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 220px),transparent calc(100% - 20px));mask-image:linear-gradient(180deg,#000 calc(100% - 220px),transparent calc(100% - 20px))}
+#pageCalc .tablewrap.hasmore tr.mmore td{padding:0!important;height:40px}
+#pageCalc .tablewrap.hasmore tr.mmore .mmorebtn{opacity:0;pointer-events:none}
 /* ACC chart: preview reset button */
 .cvsec h3{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .cvreset{font:700 11.5px inherit;letter-spacing:0;text-transform:none;padding:5px 10px;border-radius:8px;border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line2));background:color-mix(in srgb,var(--accent) 16%,var(--panel2));color:var(--text);cursor:pointer}
