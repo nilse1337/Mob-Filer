@@ -1471,10 +1471,6 @@ body.st6 .ftip,body.st6 #toast,body.st6 .savetoast,body.st6 .updtoast{background
   <div id="histBody"></div>
 </main>
 
-<section class="seoabout" aria-label="About this tool">
-  <h2>MapleStory Classic World damage &amp; accuracy calculator</h2>
-  <p>damagecheck.it is a free fan-made tool for <b>MapleStory Classic World (MSCW)</b>. Import your CHARACTER STAT window from a screenshot (or type your stats) and see, for every monster, your <b>hit chance</b>, the <b>accuracy you need</b> for 100%, how many <b>hits to kill</b> it takes with your skill, and how much <b>EXP per hit</b> you get. Find the best place to train for your level, see which monsters are weak to your element, and get the <b>gear and scroll upgrades</b> that add the most damage for your budget — with Windia and Zenith market prices. Works for every class: Warrior, Magician (F/P, I/L, Cleric), Bowman and Thief.</p>
-</section>
 <footer class="sitefoot">
   <div class="sf-row">
     <span class="sf-brand">MS Classic Damage Check</span>
@@ -1513,6 +1509,7 @@ body.st6 .ftip,body.st6 #toast,body.st6 .savetoast,body.st6 .updtoast{background
 <div class="modal" id="sfAbout"><div class="panel" style="max-width:480px">
   <div class="mhead"><h3>About &amp; credits</h3><button class="btn small" data-close="sfAbout" style="margin-left:auto">✕</button></div>
   <p class="note" style="margin:0 0 10px">MS Classic Damage Check works out your accuracy, damage and best upgrades against every monster in MapleStory Classic World — from your own stat window and gear.</p>
+  <p class="note" style="margin:0 0 10px">damagecheck.it is a free fan-made tool for <b>MapleStory Classic World (MSCW)</b>. Import your CHARACTER STAT window from a screenshot (or type your stats) and see, for every monster, your <b>hit chance</b>, the <b>accuracy you need</b> for 100%, how many <b>hits to kill</b> it takes with your skill, and how much <b>EXP per hit</b> you get. Find the best place to train for your level, see which monsters are weak to your element, and get the <b>gear and scroll upgrades</b> that add the most damage for your budget — with Windia and Zenith market prices. Works for every class: Warrior, Magician (F/P, I/L, Cleric), Bowman and Thief.</p>
   <ul class="sf-list"><li><b>Monster, map and item data</b> — MeowDB</li><li><b>Usual Free Market prices</b> — Cozy Markets</li><li>Everything runs in your browser. Your character and history stay on your own device.</li></ul>
 </div></div>
 <div class="modal" id="sfLegal"><div class="panel" style="max-width:480px">
@@ -7929,7 +7926,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796756294";
+const BUILD_VER = "1796756760";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
@@ -8701,7 +8698,8 @@ body.st6.day .v .ok,body.st6.day .tvname,body.st6.day .wkchip,body.st6.day .lvpi
 body.st6.day #summary .tile{background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 32%,#efc2e2) 0%,#efc2e2 100%)!important;color:#2a0b4d}
 body.st6.day #summary .tile .lbl,body.st6.day #summary .tile .th{color:#2a0b4d}
 h1.title{margin:0;font-size:inherit;font-weight:inherit;line-height:inherit}
-.seoabout{max-width:900px;margin:28px auto 12px;padding:0 18px;color:var(--muted);font-size:12.5px;line-height:1.6}
+@media (min-width:901px){main,#pageCalc.page{padding-bottom:16px!important}}
+.seoabout{position:relative;z-index:2;max-width:1100px;margin:6px auto 0;padding:0 18px;color:var(--muted);font-size:12.5px;line-height:1.6}
 .seoabout h2{font-size:13px;margin:0 0 6px;color:var(--text);letter-spacing:.02em}
 .seoabout b{color:var(--text);font-weight:600}
 /* ACC chart: preview reset button */
