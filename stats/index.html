@@ -98,26 +98,53 @@ function head(){ return `<header><h1>📊 Damage Check — visitors<small>damage
 function wire(busy){
   document.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { range = +b.dataset.r; load(); });
   const r = $("#refresh"); r.onclick = () => load(); r.classList.toggle("busy", !!busy); r.innerHTML = busy ? '<span class="spin" style="width:12px;height:12px;border-width:2px"></span> Loading' : "↻ Refresh";
-  $("#out").onclick = () => { try { localStorage.removeItem(KEY); } catch(e){} token = ""; login(); };
+  $("#out").onclick = () => { try { localStorage.removeItem(KEY); localStorage.removeItem(PKEY); } catch(e){} token = ""; pass = ""; load(); };
+}
+// Preferred: stats/data.json, fetched every hour by a GitHub Action (server side) and encrypted with your passphrase
+const PKEY = "dc-stats-pass"; let FILE = null, pass = ""; try { pass = localStorage.getItem(PKEY) || ""; } catch(e){}
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function decrypt(f, pw){
+  const enc = new TextEncoder(), base = await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:unb64(f.salt), iterations:200000, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM", iv:unb64(f.iv)}, key, unb64(f.data))));
+}
+async function loadFile(){
+  try { const r = await fetch("data.json?" + Date.now(), {cache:"no-store"}); if (!r.ok) return null; const f = await r.json(); return f && f.v === 1 ? f : null; } catch(e){ return null; }
+}
+function askPass(msg){
+  $("#app").innerHTML = `<div class="login"><h1>📊 Visitor stats</h1>
+    <p class="note">Enter the passphrase you saved as <b>STATS_PASS</b> in GitHub. It's kept only in this browser.</p>
+    <input id="pw" type="password" placeholder="Passphrase" autocomplete="current-password"><button class="btn primary" id="go">Show stats</button>
+    ${msg ? `<p class="err">${esc(msg)}</p>` : ""}</div>`;
+  $("#go").onclick = () => { pass = $("#pw").value; if (!pass) return; try { localStorage.setItem(PKEY, pass); } catch(e){} load(); };
+  $("#pw").onkeydown = e => { if (e.key === "Enter") $("#go").click(); };
 }
 async function load(){
-  if (!token) return login();
   DIAG = [];
+  const file = await loadFile(); FILE = null;
+  if (file){
+    if (!pass) return askPass();
+    try { FILE = await decrypt(file, pass); } catch(e){ try { localStorage.removeItem(PKEY); } catch(x){} pass = ""; return askPass("That passphrase doesn't open the stats."); }
+  } else if (!token) return login();
   // show the page right away, with loading spinners where the numbers come
   const sp = `<span class="spin"></span>`, kp = l => `<div class="kpi"><div class="l">${l}</div>${sp}<small>&nbsp;</small></div>`, cd = t => `<div class="card"><h2>${t}</h2><div class="ld">${sp}</div></div>`;
   $("#app").innerHTML = `${head()}
     <div class="kpis">${kp(`Visitors (${range === 1 ? "today" : range + " days"})`)}${kp("Today")}${kp("Average per day")}${kp("Busiest day")}</div>
     ${range > 1 ? `<div class="card"><h2>Visitors per day</h2><div class="ld big">${sp}</div></div>` : ""}
     <div class="grid">${["Where they come from (countries)", "Referring sites", "Pages", "Browsers", "Systems", "Screen sizes"].map(cd).join("")}</div>
-    <p class="note">Loading from GoatCounter…</p>`;
+    <p class="note">Loading…</p>`;
   wire(true);
-  const end = new Date(), start = new Date(Date.now() - (range - 1) * 864e5), p = {start:day(start), end:day(new Date(Date.now() + 864e5))};
+  const FR = FILE && FILE.ranges && FILE.ranges[range];
+  const start = FR && FR.start ? new Date(FR.start + "T12:00:00Z") : new Date(Date.now() - (range - 1) * 864e5), p = {start:day(start), end:day(new Date(Date.now() + 864e5))};
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
   try {
-    const tot = await get("/stats/total", p).catch(e => { if (e.auth || e.blocked) throw e; return {}; });
-    const hits = await get("/stats/hits", Object.assign({limit:20, daily:true}, p)).catch(() => ({}));
+    let tot, hits, refs, locs, brs, sys, sizes, camps;
+    if (FR){ ({tot, hits} = FR); refs = FR.toprefs; locs = FR.locations; brs = FR.browsers; sys = FR.systems; sizes = FR.sizes; camps = FR.campaigns; [tot, hits, refs, locs, brs, sys, sizes, camps] = [tot, hits, refs, locs, brs, sys, sizes, camps].map(x => x || {}); DIAG = (FILE.log || []).slice(); }
+    else {
+    tot = await get("/stats/total", p).catch(e => { if (e.auth || e.blocked) throw e; return {}; });
+    hits = await get("/stats/hits", Object.assign({limit:20, daily:true}, p)).catch(() => ({}));
     const opt = async path => { try { return await get(path, Object.assign({limit:20}, p)); } catch(e){ if (e.auth) throw e; return {}; } };
-    const refs = await opt("/stats/toprefs"), locs = await opt("/stats/locations"), brs = await opt("/stats/browsers"), sys = await opt("/stats/systems"), sizes = await opt("/stats/sizes"), camps = await opt("/stats/campaigns");
+    refs = await opt("/stats/toprefs"); locs = await opt("/stats/locations"); brs = await opt("/stats/browsers"); sys = await opt("/stats/systems"); sizes = await opt("/stats/sizes"); camps = await opt("/stats/campaigns"); }
     // visitors per day: from the totals (newer API) or summed over the pages
     const per = {}; for (let i = 0; i < range; i++) per[day(new Date(start.getTime() + i * 864e5))] = 0;
     const tStats = tot.stats || (tot.total && tot.total.stats) || [];
@@ -144,9 +171,9 @@ async function load(){
         ${list("Screen sizes", sizes.stats, x => x.name || x.id)}
         ${(camps.stats || []).length ? list("Campaigns", camps.stats, x => x.name || x.id) : ""}
       </div>
-      ${DIAG.length && DIAG.every(d => /empty reply/.test(d)) ? `<div class="card" style="border-color:#f59e0b"><h2 style="color:#f59e0b">⚠ GoatCounter sent back nothing</h2><p class="note" style="margin:0">Every answer came back empty (HTTP ${esc((DIAG[0].match(/HTTP (\d+)/) || [])[1] || "?")}), while the dashboard does have visits. GoatCounter itself never answers like that, so something in this browser is in between — usually an ad blocker or privacy extension. Quick test: open this page in an incognito / private window (extensions are off there). If it works there, allow <b>damagecheck.it</b> or <b>goatcounter.com</b> in that extension.</p></div>` : ""}
+      ${FILE && DIAG.length && DIAG.every(d => /, 0 bytes/.test(d)) ? `<div class="card" style="border-color:#f59e0b"><h2 style="color:#f59e0b">⚠ GoatCounter sent back nothing — also to GitHub</h2><p class="note" style="margin:0">So it's not your browser. Check that the GOAT_TOKEN token has the <b>Read statistics</b> permission in GoatCounter (Settings → API), or make a new one.</p></div>` : ""}${!FILE && DIAG.length && DIAG.every(d => /empty reply/.test(d)) ? `<div class="card" style="border-color:#f59e0b"><h2 style="color:#f59e0b">⚠ GoatCounter sent back nothing</h2><p class="note" style="margin:0">Every answer came back empty (HTTP ${esc((DIAG[0].match(/HTTP (\d+)/) || [])[1] || "?")}), while the dashboard does have visits. GoatCounter itself never answers like that, so something in this browser is in between — usually an ad blocker or privacy extension. Quick test: open this page in an incognito / private window (extensions are off there). If it works there, allow <b>damagecheck.it</b> or <b>goatcounter.com</b> in that extension.</p></div>` : ""}
       <details class="note"><summary>Connection details</summary><pre style="white-space:pre-wrap;font-size:11px">${esc(DIAG.join("\n"))}</pre></details>
-      <p class="note">Data: GoatCounter (no cookies, no personal data). Times in ${esc(tz)}. Updated ${new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit", second:"2-digit"})}. Full dashboard: <a href="https://${SITE}.goatcounter.com" target="_blank" rel="noopener">${SITE}.goatcounter.com</a></p>`;
+      <p class="note">Data: GoatCounter (no cookies, no personal data). Times in ${esc(tz)}. ${FILE ? `Numbers from ${new Date(FILE.t).toLocaleString([], {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"})} (updated every hour) · <a href="https://github.com/nilse1337/Mob-Filer/actions/workflows/stats.yml" target="_blank" rel="noopener">update now on GitHub</a> (Run workflow), then ↻ Refresh.` : `Updated ${new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit", second:"2-digit"})}.`} Full dashboard: <a href="https://${SITE}.goatcounter.com" target="_blank" rel="noopener">${SITE}.goatcounter.com</a></p>`;
     wire(false);
   } catch(e){
     if (e.auth){ try { localStorage.removeItem(KEY); } catch(x){} token = ""; return login("That token was not accepted. Check that it has 'Read statistics' permission."); }
