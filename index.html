@@ -7740,7 +7740,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796699438";
+const BUILD_VER = "1796699677";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
@@ -8372,6 +8372,7 @@ renderAll();
 
 @media (max-width:900px){[data-phonesync]{display:none!important}}
 @media (max-width:700px){.ttrow.ttrow2{grid-template-columns:18px 40px minmax(0,1fr) auto!important;gap:8px}.ttrow2 .ttstat ~ .ttstat{display:none!important}}
+@media (max-width:900px){html body #summary .tile.tile .tf{position:static!important;margin:12px 0 0!important;display:flex;justify-content:flex-end;padding:0!important}html body #summary .tile.tile .tmore.tmore{font-size:16px!important;padding:13px 20px!important;min-height:50px;min-width:160px;display:inline-flex;align-items:center;justify-content:center;gap:4px;border-radius:14px!important;touch-action:manipulation}}
 #summary > #topTrain{grid-column:1/-1;margin:0;min-width:0;max-width:100%;overflow:hidden}
 /* import equipment step: the window lights up once the game's EQUIPMENT window is recognised */
 .impeq.lit .eqwin{box-shadow:0 0 0 2px var(--good,#22c55e),0 0 22px rgba(34,197,94,.45);transition:box-shadow .4s}
