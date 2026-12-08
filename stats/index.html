@@ -62,7 +62,7 @@ async function get(path, params, tries){
   const u = new URL(API + path); Object.entries(params || {}).forEach(([k, v]) => u.searchParams.set(k, v));
   const gap = 350 - (Date.now() - lastCall); if (gap > 0) await wait(gap); lastCall = Date.now();
   let r;
-  try { r = await fetch(u, {headers:{Authorization:"Bearer " + token, "Content-Type":"application/json"}}); }
+  try { r = await fetch(u, {cache:"no-store", headers:{Authorization:"Bearer " + token, "Content-Type":"application/json"}}); }
   catch(e){ if (tries < 2){ await wait(1200 * (tries + 1)); return get(path, params, tries + 1); } throw Object.assign(new Error("GoatCounter didn't answer (" + path + ")"), {blocked:true}); }
   if (r.status === 429 && tries < 3){ await wait(1500 * (tries + 1)); return get(path, params, tries + 1); }
   if (r.status === 401 || r.status === 403) throw Object.assign(new Error("auth"), {auth:true});
@@ -107,6 +107,7 @@ async function load(){
     $("#app").innerHTML = `
       <header><h1>📊 Damage Check — visitors<small>damagecheck.it</small></h1><span class="sp"></span>
         <div class="seg">${[[1,"Today"],[7,"7 days"],[30,"30 days"],[90,"90 days"],[365,"1 year"]].map(([v, l]) => `<button data-r="${v}" class="${range === v ? "on" : ""}">${l}</button>`).join("")}</div>
+        <button class="btn" id="refresh" title="Fetch all numbers again">↻ Refresh</button>
         <button class="btn" id="out" title="Forget the token on this browser">Log out</button></header>
       <div class="kpis">
         <div class="kpi"><div class="l">Visitors (${range === 1 ? "today" : range + " days"})</div><b>${fmt(total)}</b><small>unique visits</small></div>
@@ -124,8 +125,9 @@ async function load(){
         ${list("Screen sizes", sizes.stats, x => x.name || x.id)}
         ${(camps.stats || []).length ? list("Campaigns", camps.stats, x => x.name || x.id) : ""}
       </div>
-      <p class="note">Data: GoatCounter (no cookies, no personal data). Times in ${esc(tz)}. Full dashboard: <a href="https://${SITE}.goatcounter.com" target="_blank" rel="noopener">${SITE}.goatcounter.com</a></p>`;
+      <p class="note">Data: GoatCounter (no cookies, no personal data). Times in ${esc(tz)}. Updated ${new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit", second:"2-digit"})}. Full dashboard: <a href="https://${SITE}.goatcounter.com" target="_blank" rel="noopener">${SITE}.goatcounter.com</a></p>`;
     document.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { range = +b.dataset.r; load(); });
+    $("#refresh").onclick = () => load();
     $("#out").onclick = () => { try { localStorage.removeItem(KEY); } catch(e){} token = ""; login(); };
   } catch(e){
     if (e.auth){ try { localStorage.removeItem(KEY); } catch(x){} token = ""; return login("That token was not accepted. Check that it has 'Read statistics' permission."); }
