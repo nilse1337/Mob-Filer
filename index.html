@@ -3406,16 +3406,16 @@ function noobGear(){
   if (ws.length){ const w = ws[Math.floor(Math.random() * ws.length)]; g.weapon = {sub:w.sub, st:{}, slots:0, name:w.name}; }
   return g;
 }
-function equipWindow(demo){
-  const sel = demo ? null : S.gearSel, GR = demo || S.gear;
+function equipWindow(demo, extra){
+  const sel = demo ? null : S.gearSel, GR = demo || (extra ? Object.assign({}, extra, S.gear) : S.gear);
   const cells = EQUIP_LAYOUT.map(([slot, col, row, label]) => {
     let key = slot, g = GR[slot], blocked = false;
     if (slot === "top" && !g && GR.overall){ key = "overall"; g = GR.overall; }
     if (slot === "bottom" && GR.overall && !g) blocked = true;
     const im = demo ? null : IMGS[key];
-    const inner = g ? (im && im.icon ? `<img src="${im.icon}" alt="">` : itemIconId(g.name) ? iconImg(itemIconId(g.name), SLOT_ICON[key], "eqico") : `<span class="eqemo">${SLOT_ICON[key]}</span>`) : blocked ? "" : `<span class="eqlbl">${label}</span>`;
-    const tip = demo ? (g ? `Example: ${g.name}` : label) : g ? `${SUBTYPES[g.sub]}: ${statLine(g.st)}${g.slots ? ' · ' + g.slots + ' slots left' : ''}` : blocked ? "Covered by your overall" : `Empty — paste a ${label.toLowerCase()} tooltip or click to fill in`;
-    return `<div class="eqcell ${g ? 'has' : ''} ${blocked ? 'blocked' : ''} ${sel === key ? 'sel' : ''}" style="grid-column:${col};grid-row:${row}" data-gsel="${key}" data-gslot="${key}" title="${esc(tip)}">${inner}${g && g.slots ? `<span class="eqslots">${g.slots}</span>` : ''}${blocked ? '<span class="eqlbl">BOTTOM</span>' : ''}</div>`;
+    const inner = g ? (g.pic ? `<img src="${g.pic}" alt="">` : im && im.icon ? `<img src="${im.icon}" alt="">` : itemIconId(g.name) ? iconImg(itemIconId(g.name), SLOT_ICON[key], "eqico") : `<span class="eqemo">${SLOT_ICON[key]}</span>`) : blocked ? "" : `<span class="eqlbl">${label}</span>`;
+    const tip = g && g.pic ? `${g.name || label} — seen in your equipment window, hover it in game for its stats` : demo ? (g ? `Example: ${g.name}` : label) : g ? `${SUBTYPES[g.sub]}: ${statLine(g.st)}${g.slots ? ' · ' + g.slots + ' slots left' : ''}` : blocked ? "Covered by your overall" : `Empty — paste a ${label.toLowerCase()} tooltip or click to fill in`;
+    return `<div class="eqcell ${g ? 'has' : ''} ${g && g.pic ? 'seenc' : ''} ${blocked ? 'blocked' : ''} ${sel === key ? 'sel' : ''}" style="grid-column:${col};grid-row:${row}" data-gsel="${key}" data-gslot="${key}" title="${esc(tip)}">${inner}${g && g.slots ? `<span class="eqslots">${g.slots}</span>` : ''}${blocked ? '<span class="eqlbl">BOTTOM</span>' : ''}</div>`;
   }).join("");
   return `<div class="eqwin"><div class="eqtitle">EQUIPMENT INVENTORY</div>
     <div class="eqbody">
@@ -3678,7 +3678,7 @@ function findTooltip(c){
   while (y1 - y > 80 && frac(x, y1, x1, y1) < 0.45) y1--;
   return {x, y, w: x1 - x + 1, h: y1 - y + 1, n: best.n};
 }
-window.__mfGear = {noobWin: () => equipWindow(noobGear()), findTooltip: c => findTooltip(c), trimTip: c => trimTip(c), tipBest: c => tipBest(c)};
+window.__mfGear = {imp: () => IMPW, live: () => LIVE, renderImp: () => renderImp(), nextGear: () => impNextGear(), noobWin: () => equipWindow(noobGear()), findTooltip: c => findTooltip(c), trimTip: c => trimTip(c), tipBest: c => tipBest(c)};
 /* ---------- EQUIPMENT INVENTORY window: find it on the shared screen and name every worn item from its picture.
    Stats are NOT taken from here — only from the tooltip when you hover an item. ---------- */
 // cell (row, column) of each slot in the 5-wide grid; 33 px per cell at the game's own size
@@ -3895,7 +3895,7 @@ function renderLive(){
 function openUpdate(what){
   IMPW.only = what; IMPW.slots = {}; IMPW.edit = null; IMPW.choose = null;
   if (what === "gear"){ IMPW.live = true; IMPW.step = "gear"; if (LIVE.stream){ impNextGear(); } }
-  else { IMPW.step = "stat"; IMPW.noob = null; if (LIVE.stream){ liveStart("stat"); } else IMPW.live = false; }
+  else { IMPW.step = "stat"; IMPW.noob = null; IMPW.gearStash = null; if (LIVE.stream){ liveStart("stat"); } else IMPW.live = false; }
   $("impModal").classList.add("open"); try { renderLive(); } catch(e){}
 }
 /* ---------- import wizard: 1 stats → 2 equipment → all set ---------- */
@@ -3910,7 +3910,14 @@ function applyCinfo(ci){   // picture, fame and (when it differs) level and job 
   if (ci.job && JOBS[ci.job] && ci.job !== S.char.job && (!S.char.cls || JOBS[ci.job].cls === S.char.cls || JOBS[ci.job].cls === "beginner")) setJob(ci.job);
   save();
 }
-function impNextGear(){ IMPW.step = "gear"; LIVE.mode = "gear"; LIVE.last = ""; LIVE.msg = ""; renderAll(); renderLive(); }
+document.addEventListener("click", ev => {   // closing the import mid-way with no items read: keep the old gear
+  if (ev.target.closest('[data-close="impModal"]') && IMPW.gearStash){ if (!Object.keys(S.gear || {}).length) S.gear = IMPW.gearStash; IMPW.gearStash = null; }
+}, true);
+function impNextGear(){
+  // a full import starts the equipment from empty: only items hovered now count (old or another character's gear
+  // stays out of the window and the totals). Skipping the step puts the old gear back.
+  if (IMPW.only !== "gear" && !IMPW.gearStash){ IMPW.gearStash = S.gear || {}; S.gear = {}; IMPW.slots = {}; }
+  IMPW.step = "gear"; LIVE.mode = "gear"; LIVE.last = ""; LIVE.msg = ""; renderAll(); renderLive(); }
 function renderImp(){
   const im = $("impLive"); if (!im) return;
   const show = (id, on) => { const e = $(id); if (e) e.style.display = on ? "" : "none"; };
@@ -3986,14 +3993,17 @@ function renderImp(){
     const head = !got.length
       ? `<div class="impcheck" style="border-color:var(--accent)"><span class="livedot"></span><div><b>${seen.length ? `Found your equipment window — ${seen.length} item${seen.length > 1 ? 's' : ''} recognised` : 'Waiting for your items…'}</b><div class="note">${seen.length ? 'Now hover each item in MapleStory so its exact stats (scrolls included) are read.' : 'Hover each item in your EQUIPMENT inventory in MapleStory.'}</div></div></div>`
       : `<div class="impcheck"><span style="font-size:24px">🔎</span><div><b>${got.length} item${got.length > 1 ? 's' : ''} read — please check</b><div class="note">Hover more items to add them, or the same item again to fix it.${LIVE.msg ? '<br>' + esc(LIVE.msg) : ''}</div></div></div>`;
-    set("impGear", `<div class="impgearwrap"><div class="impeq">${!got.length ? equipWindow(IMPW.noob || (IMPW.noob = noobGear())) : equipWindow()}${!got.length ? `<div class="impov"><div><b>${seen.length ? "✓ Equipment window found — now hover your items" : "👉 Open your EQUIPMENT inventory in MapleStory"}</b><div class="note">Press <kbd>E</kbd> in game, then hover your mouse over your items one by one${usesStars() ? ` (and your ${ammoName().toLowerCase()})` : ''}.<br>Each one is read and shows up here.</div></div></div>` : ''}</div>
+    set("impGear", `<div class="impgearwrap"><div class="impeq ${seen.length ? 'lit' : ''}">${(() => {
+        // items recognised in the game's EQUIPMENT window light up here with their own pictures; before that: example starter gear
+        const sg = {}; seen.forEach(([k, v]) => { const it = ITEMS.find(i => i.name === v.name); sg[k] = {name:v.name, sub:it ? it.sub : 0, st:{}, pic:v.pic}; });
+        return got.length ? equipWindow(null, sg) : seen.length ? equipWindow(sg) : equipWindow(IMPW.noob || (IMPW.noob = noobGear())); })()}${!got.length && !seen.length ? `<div class="impov"><div><b>${seen.length ? "✓ Equipment window found — now hover your items" : "👉 Open your EQUIPMENT inventory in MapleStory"}</b><div class="note">Press <kbd>E</kbd> in game, then hover your mouse over your items one by one${usesStars() ? ` (and your ${ammoName().toLowerCase()})` : ''}.<br>Each one is read and shows up here.</div></div></div>` : ''}</div>
       <div>${choosePanel || head}${TESS.state === 'loading' ? '<div class="note" style="margin:6px 2px">⏳ Loading the precise scanner (7 MB, only the first time)…</div>' : ''}<div class="impitems">${items}${seenRows}</div>${got.length ? (() => {   // everything your equipment adds up to
         const gs = Object.values(S.gear).filter(Boolean), tot = {}, ex = {};
         gs.forEach(g => { Object.entries(g.st || {}).forEach(([k, v]) => tot[k] = (tot[k] || 0) + v); Object.entries(g.ex || {}).forEach(([k, v]) => ex[k] = (ex[k] || 0) + v); });
         if (usesStars() && got.includes("stars")) tot.watk = (tot.watk || 0) + curStar()[1];
         const parts = GSTATS.filter(([k]) => tot[k]).map(([k, l]) => `<b>${l} ${tot[k] > 0 ? '+' : ''}${Math.round(tot[k]*10)/10}</b>`).concat(EXSTATS.filter(([k]) => ex[k]).map(([k, l]) => `${l} +${ex[k]}`));
         return parts.length ? `<div class="imptotal"><span>Total from your equipment</span><div>${parts.join(' · ')}</div></div>` : ''; })() : ''}${usesStars() ? `<div class="impammo"><div class="note"><b>Your ${ammoName().toLowerCase()}</b> — hover them in game, or pick them here:</div><div class="ammorow">${AMMO().map(x => `<button data-star="${esc(x[0])}" class="${x[0] === curStar()[0] && S[ammoKey()] ? 'on' : ''}" title="${esc(x[0])} · W.ATK +${x[1]}"><img src="https://cdn.meowdb.com/icons/${x[2]}.png" referrerpolicy="no-referrer" alt="" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'"><b>+${x[1]}</b></button>`).join("")}</div></div>` : ''}
-      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">${IMPW.only === "gear" ? `<button class="btn" data-close="impModal">Cancel</button>${got.length ? '<button class="btn primary" data-impgo="done">Looks good ▸</button>' : ''}` : `<button class="btn" data-impgo="build">Skip equipment</button>${got.length ? '<button class="btn primary" data-impgo="build">Looks good — next: build ▸</button>' : ''}`}</div></div></div>`);
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">${IMPW.only === "gear" ? `<button class="btn" data-close="impModal">Cancel</button>${got.length ? '<button class="btn primary" data-impgo="done">Looks good ▸</button>' : ''}` : `<button class="btn" data-impgo="build" data-impskip="1">Skip equipment</button>${got.length ? '<button class="btn primary" data-impgo="build">Looks good — next: build ▸</button>' : ''}`}</div></div></div>`);
   } else set("impGear", "");
   // step 3: the build, from your base stats (stat window minus the gear you just scanned)
   const gk = buildGroup(), G = gk ? BUILDS[gk] : null, auto = gk ? detectBuild() : null, bcur = gk ? ((S.builds && S.builds[gk]) || auto) : null;
@@ -4033,6 +4043,8 @@ document.addEventListener("click", ev => {
   const ib = ev.target.closest("[data-impbuild]");
   if (ib){ const [gk, k] = ib.dataset.impbuild.split(":"); S.builds = S.builds || {}; if (k === detectBuild()) delete S.builds[gk]; else S.builds[gk] = k; renderAll(); renderLive(); return; }
   if (go){ let st = go.dataset.impgo; if (st === "build" && !buildGroup()) st = "done"; IMPW.step = st;
+    if (go.dataset.impskip && IMPW.gearStash && !Object.keys(S.gear || {}).length) S.gear = IMPW.gearStash;
+    if (st === "build" || st === "done") IMPW.gearStash = null;
     if (st === "check"){ LIVE.mode = "idle"; $("impResult").style.display = ""; }
     if (st === "gear"){ impNextGear(); return; }
     if (st === "done" || st === "build") LIVE.mode = "idle";
@@ -7691,7 +7703,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796690476";
+const BUILD_VER = "1796691472";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
@@ -8320,6 +8332,12 @@ renderAll();
   .ttrow .ttname a,.ttrow .ttname span:not(.wkbg){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ttrow .ttstat b{font-size:13px}.ttrow .ttstat small{font-size:9px;white-space:nowrap}
 }
+
+/* import equipment step: the window lights up once the game's EQUIPMENT window is recognised */
+.impeq.lit .eqwin{box-shadow:0 0 0 2px var(--good,#22c55e),0 0 22px rgba(34,197,94,.45);transition:box-shadow .4s}
+.eqcell.seenc{animation:eqSeen .45s cubic-bezier(.2,.9,.3,1.3) both;box-shadow:0 0 0 2px rgba(34,197,94,.8),0 0 10px rgba(34,197,94,.5)}
+.eqcell.seenc img{opacity:.92}
+@keyframes eqSeen{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 </style>
 </body>
 </html>
