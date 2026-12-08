@@ -466,7 +466,11 @@ span.iicon.iemo{width:auto;height:auto;margin:0 2px 0 0;font-size:14px}
 .welcome .wgo{font-size:18px;padding:14px 34px;border-radius:12px;box-shadow:0 8px 30px rgba(245,158,11,.35)}
 .btn.resetbtn{background:#b4232c;border-color:#d43a43;color:#fff}.btn.resetbtn:hover{background:#c92a34}
 .tour{position:fixed;inset:0;z-index:46;display:none}.tour.on{display:block}
-.tspot{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(8,11,18,.62),0 0 0 2px var(--accent);pointer-events:none;transition:all .25s ease}
+.tspot{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(4,6,12,.80),0 0 0 3px var(--accent),0 0 22px 4px color-mix(in srgb,var(--accent) 60%,transparent);pointer-events:none;transition:all .25s ease;animation:tspotPulse 1.6s ease-in-out infinite}
+@keyframes tspotPulse{50%{box-shadow:0 0 0 9999px rgba(4,6,12,.80),0 0 0 3px var(--accent),0 0 34px 8px color-mix(in srgb,var(--accent) 70%,transparent)}}
+@media (prefers-reduced-motion:reduce){.tspot{animation:none}}
+html.touring body > header{z-index:20!important}
+html.touring .savetoast,html.touring .totop,html.touring #kofiTab,html.touring #toast{display:none!important}
 .tcard{position:fixed;background:var(--panel);border:1px solid var(--accent);border-radius:14px;padding:16px 16px 12px;box-shadow:0 14px 40px rgba(0,0,0,.5);transition:top .25s ease,left .25s ease}
 .tcard h4{margin:4px 0 6px;font-size:17px}.tcard .ttext{margin:0 0 12px;font-size:13.5px;line-height:1.5;color:var(--text)}.tcard .ttext ul{margin:6px 0 0;padding-left:18px}.tcard .ttext li{margin:2px 0}
 .tstep{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
@@ -5683,18 +5687,38 @@ window.__mf = {histSnapshot, renderHistory, findCharInfo, charInfoPic, readCharI
     if (tip && tip.classList.contains("live") && tip.classList.contains("on") && !el){ clearTimeout(grace); grace = setTimeout(hide, 300); return; }   // give time to move into it
     clearTimeout(grace); hide(); if (!el || !el.dataset.tip) return;
     cur = el;
-    timer = setTimeout(() => {
+    timer = setTimeout(() => showNow(el), 550);
+  });
+  function showNow(el, html){
+    {
       if (!tip){ tip = document.createElement("div"); tip.className = "ftip"; document.body.appendChild(tip); }
-      tip.innerHTML = el.dataset.tip; tip.style.display = "block"; tip.classList.toggle("live", !!tip.querySelector("[data-spawntog]"));
+      tip.innerHTML = html || el.dataset.tip; tip.style.display = "block"; tip.classList.toggle("live", !!tip.querySelector("[data-spawntog]"));
       const r = el.getBoundingClientRect(), w = Math.min(340, window.innerWidth - 20);
       tip.style.width = w + "px";
       tip.style.left = Math.max(10, Math.min(window.innerWidth - w - 10, r.left + r.width/2 - w/2)) + "px";
       const place = () => { const top = r.bottom + 8, h = tip.offsetHeight; tip.style.top = (top + h > window.innerHeight - 10 ? r.top - h - 8 : top) + "px"; };
       place(); tip.querySelectorAll("img").forEach(im => im.addEventListener("load", place, {once:true}));   // pictures (map previews) change the height
       requestAnimationFrame(() => tip.classList.add("on"));
-    }, 550);
-  });
-  document.addEventListener("scroll", hide, true);
+    }
+  }
+  // phones: press and hold something with an explanation to see it (same pop-up as hovering with a mouse)
+  let lp = null, lpXY = null, lpShown = false;
+  document.addEventListener("touchstart", ev => {
+    if (tip && tip.contains(ev.target)) return;
+    const el = ev.target.closest && ev.target.closest("[data-tip],[title]"); clearTimeout(lp);
+    if (lpShown){ hide(); lpShown = false; }
+    if (!el) return;
+    const t = ev.touches[0]; lpXY = [t.clientX, t.clientY];
+    lp = setTimeout(() => {
+      const html = el.dataset.tip || (el.getAttribute("title") ? esc(el.getAttribute("title")) : ""); if (!html) return;
+      cur = el; showNow(el, html); lpShown = true;
+      try { navigator.vibrate && navigator.vibrate(12); } catch(e){}
+    }, 480);
+  }, {passive:true});
+  document.addEventListener("touchmove", ev => { if (!lpXY) return; const t = ev.touches[0]; if (Math.abs(t.clientX - lpXY[0]) > 10 || Math.abs(t.clientY - lpXY[1]) > 10) clearTimeout(lp); }, {passive:true});
+  document.addEventListener("touchend", ev => { clearTimeout(lp); if (lpShown){ ev.preventDefault(); } }, {passive:false});   // a long press opens the pop-up, it doesn't also tap the button
+  document.addEventListener("contextmenu", ev => { if (lpShown || (ev.target.closest && ev.target.closest("[data-tip]") && matchMedia("(hover:none)").matches)) ev.preventDefault(); });
+  document.addEventListener("scroll", () => { hide(); lpShown = false; }, true);
 })();
 
 /* "Select a different monster": a pop-up with the monster list; clicking one picks it and closes the pop-up */
@@ -7898,7 +7922,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796707076";
+const BUILD_VER = "1796708635";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
@@ -8058,19 +8082,23 @@ $("btnResetAll").onclick = () => { $("btnResetAll").classList.remove("sure"); $(
 
 /* ---------- site tour: 6 steps on the dimmed page; first visit only (or switched on again in Settings) ---------- */
 const TOUR = [
-  {page:"calc", sel:"#charbar", t:"Your character", x:"Everything on the site is calculated from this character.<ul><li>Level, job, accuracy and skill — pick another skill to compare</li><li><b>More stats &amp; buffs</b>: potions, buffs and <b>Update stat window</b></li><li><b>💾 Save</b> appears when something changed, so it lands in your history</li></ul>"},
+  {page:"calc", sel:"#charbar", t:"Your character", x:"Everything on the site is calculated from this character.<ul><li>Level, job, accuracy and skill — pick another skill to compare</li><li><b>More stats &amp; buffs</b> (on a phone: <b>Edit character &amp; buffs</b>): potions, buffs and <b>Update stat window</b></li><li><b>💾 Save</b> appears when something changed, so it lands in your history</li></ul>"},
   {page:"calc", sel:"#summary", t:"At a glance", x:"Quick answers for your character:<ul><li>How many monsters you hit 100%</li><li>Your next accuracy goal</li><li>The best EXP — <b>See top 5</b> for the list</li><li>The best monster weak to your element, or without an element: the highest one you can still hit</li></ul>"},
   {page:"calc", sel:"#layoutMain", t:"Monsters", x:"Every MSCW monster with your hit rate and hits to kill.<ul><li>Search, or <b>⚙ Filters</b> for region, element and columns</li><li>★ pins a monster to the top</li><li>Click one for details, weaknesses and where it spawns</li></ul>"},
-  {page:"calc", sel:".hbtns", t:"Scan, reset & world", x:"<ul><li><b>📷 Make a new scan</b> (green): scan again or another character — the current one is saved first</li><li><b>↺ Reset data</b> (red): clear this character or everything. Your history stays unless you clear all</li><li><b>Windia / Zenith</b>: the world you play on, for the prices</li></ul>"},
+  {page:"calc", sel:".hbtns", t:"Scan, reset & world", x:"<ul><li><b>📷 Make a new scan</b>: scan again or another character — the current one is saved first</li><li><b>↺ Reset data</b>: clear this character or everything. Your history stays unless you clear all</li><li><b>Windia / Zenith</b>: the world you play on. It sets the item and scroll prices on the <b>Gear &amp; Upgrades</b> page</li></ul>"},
   {page:"gear", sel:"#colScrHead", t:"Gear & Upgrades", x:"This page is about your equipment.<ul><li>Pick your <b>build</b> — the advice follows it</li><li><b>Most useful upgrades</b>: what adds the most damage, with item + scroll prices</li><li><b>Best possible set</b> for your level, folded away until you open it</li></ul>"},
   {page:"hist", sel:"#histBody", t:"Character history", x:"Every scan and random character gets a row.<ul><li><b>💾 Save current character</b> adds a new row</li><li><b>Per character</b> (slots) or <b>One list</b></li><li><b>⇄ Use this</b> switches every page to that character</li></ul>"}
 ];
-let tourAt = -1;
+let tourAt = -1; window.__tourShow = i => tourShow(i);
 function tourShow(i){
   if ($("impModal").classList.contains("open")) return;   // never during the import window
   tourAt = i; const st = TOUR[i], want = {calc:"#calc", gear:"#gear", hist:"#history"}[st.page || "calc"];
   if ((location.hash || "#calc") !== want){ location.hash = want; setTimeout(() => tourAt === i && tourShow(i), 180); return; }   // switch page first, then point at it
-  const el = document.querySelector(st.sel); if (!el){ tourEnd(true); return; }
+  const el0 = document.querySelector(st.sel); if (!el0){ tourEnd(true); return; }
+  // point at the part together with its section title above it (YOUR CHARACTER, AT A GLANCE, MONSTERS), so you see what it is
+  let head = null; { let x = el0; for (let k = 0; k < 3 && x && !head; k++){ const p = x.previousElementSibling; if (p && p.classList.contains("sechead")) head = p; x = x.parentElement; } }
+  const el = {offsetHeight: el0.offsetHeight + (head ? head.offsetHeight + 12 : 0), scrollIntoView: o => (head || el0).scrollIntoView(o),
+    getBoundingClientRect: () => { const a = el0.getBoundingClientRect(); if (!head) return a; const b = head.getBoundingClientRect(); const top = Math.min(a.top, b.top), left = Math.min(a.left, b.left), right = Math.max(a.right, b.right), bottom = Math.max(a.bottom, b.bottom); return {top, left, right, bottom, width: right - left, height: bottom - top}; }};
   $("tour").classList.add("on"); $("welcome").classList.remove("on"); document.documentElement.classList.add("touring");
   const big = el.offsetHeight > window.innerHeight * 0.6;
   if (big){ const hh = (document.querySelector("header") || {offsetHeight:70}).offsetHeight; window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - hh - 50}); }
@@ -8082,6 +8110,14 @@ function tourShow(i){
     $("tourStep").textContent = `Step ${i+1} of ${TOUR.length}`; $("tourTitle").textContent = st.t; $("tourText").innerHTML = st.x;
     $("tourDots").innerHTML = TOUR.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join("");
     $("tourBack").style.visibility = i ? "visible" : "hidden"; $("tourNext").textContent = i === TOUR.length - 1 ? "Done ✓" : "Next →";
+    if (window.innerWidth <= 900){   // phone: full-width card at the bottom (or top), the highlighted part stays clear
+      c.style.width = (window.innerWidth - 20) + "px"; c.style.left = "10px";
+      const ch = c.offsetHeight, below = window.innerHeight - (top + h), above = top;
+      c.style.top = (below >= ch + 16 || below >= above ? Math.max(top + h + 10, window.innerHeight - ch - 10) : Math.max(8, Math.min(top - ch - 10, 8))) + "px";
+      if (below < ch + 16 && above < ch + 16){   // the part is too tall: shrink the highlight so the card fits underneath
+        const nh = Math.max(80, window.innerHeight - ch - 30 - top); sp.style.height = nh + "px"; c.style.top = (top + nh + 10) + "px"; }
+      return;
+    }
     const ch = c.offsetHeight; let y = top + h + 12; if (y + ch > window.innerHeight - 8) y = top - ch - 12; if (y < 8) y = Math.min(window.innerHeight - ch - 8, top + 20);
     c.style.top = y + "px"; c.style.left = Math.max(12, Math.min(window.innerWidth - cw - 12, r.left)) + "px";
   }));
@@ -8326,7 +8362,8 @@ function statDoubleCheck(got, dj){
     let dj2 = dj || undefined;   // the job as Tesseract read it, if it fits your level
     if (tv.job && JOBS[tv.job]){ const J = JOBS[tv.job], lv = m.values.level || S.level; if (!(J.third && lv < 70) && !(J.sub && !J.third && lv < 30)) dj2 = {job:tv.job, conf:0.95}; }
     statShow(m, got.c, got.sc, dj2);
-    const s2 = $("impStatus"); if (s2) s2.insertAdjacentHTML("beforeend", ' <span class="ok">· double-checked ✓</span>');
+    const nv = IMP_FIELDS.filter(([k]) => m.values[k] !== undefined).length;   // only when something was actually read
+    const s2 = $("impStatus"); if (s2 && nv) s2.insertAdjacentHTML("beforeend", ' <span class="ok">· double-checked ✓</span>');
   }).catch(() => { const d = $("impDbl"); if (d) d.remove(); });
 }
 function statShow(res, pic, sc, djIn){
@@ -8335,7 +8372,7 @@ function statShow(res, pic, sc, djIn){
     impLast = v;
     const dj = djIn || detectJob(res.job, v);
     $("impStatus").innerHTML = n ? `<span class="ok">Read ${n} of ${IMP_FIELDS.length} values.</span>${sc && sc < 0.93 ? ' <span class="near">Your stat window looks smaller than normal size, so some numbers may be off — please check.</span>' : ''}` : `<span class="bad">Couldn't find the stat window.</span> Use an uncropped screenshot with the CHARACTER STAT window and DETAIL panel fully visible.`;
-    $("impGrid").innerHTML = `<div style="grid-column:span 2"><label>Character name ${res.name ? '<span class="ok">✓ read — please check</span>' : '<span class="note">(optional)</span>'}</label><input class="txt" id="impName" value="${esc(res.name || S.charName || "")}" placeholder="e.g. Rokusho" maxlength="16" autocomplete="off"></div><div style="grid-column:span 2"><label>Job ${dj.conf < 0.6 ? '<span class="near">(please check)</span>' : '<span class="ok">✓ read</span>'}</label><select class="txt" id="impCls">${jobOptions(dj.job)}</select></div>` +
+    $("impGrid").innerHTML = `<div style="grid-column:span 2"><label>Character name ${res.name ? '<span class="ok">✓ read — please check</span>' : '<span class="note">(optional)</span>'}</label><input class="txt" id="impName" value="${esc(res.name || S.charName || "")}" placeholder="e.g. Rokusho" maxlength="16" autocomplete="off"></div><div style="grid-column:span 2"><label>Job ${!n || !(res.job || djIn) ? '<span class="note">(pick your job)</span>' : dj.conf < 0.6 ? '<span class="near">(please check)</span>' : '<span class="ok">✓ read</span>'}</label><select class="txt" id="impCls">${!n || !(res.job || djIn) ? '<option value="" selected>— pick your job —</option>' + jobOptions("") : jobOptions(dj.job)}</select></div>` +
       IMP_FIELDS.map(([k,l]) => { const ph = k === "level" && v.level === undefined ? (levelFromStats(v) ? "≈" + levelFromStats(v) + " (from stats)" : "") : k === "accuracy" && v.accuracy === undefined ? "auto from stats" : "";
         return `<div><label>${l}</label><input class="txt mono ${v[k]===undefined && !ph?'miss':''}" data-imp="${k}" value="${v[k] ?? ''}" placeholder="${ph}" inputmode="numeric"></div>`; }).join("");
     $("impResult").style.display = "";
@@ -8376,6 +8413,9 @@ function renderImpCheck(){
   const v = {}; ["str","dex","int","luk"].forEach(k => { if (impLast && impLast[k + "Base"] !== undefined) v[k + "Base"] = impLast[k + "Base"]; });
   document.querySelectorAll("[data-imp]").forEach(el => { const n = parseInt(el.value, 10); if (Number.isFinite(n)) v[el.dataset.imp] = n; });
   ["str","dex","int","luk"].forEach(k => { if (impLast && v[k] !== impLast[k]) delete v[k + "Base"]; });
+  // the check needs something to check: a level and at least two of STR / DEX / INT / LUK
+  const have = ["str","dex","int","luk"].filter(k => v[k] !== undefined).length;
+  if (v.level === undefined || have < 2){ box.innerHTML = ""; document.querySelectorAll("[data-imp]").forEach(el => el.classList.remove("warnfld")); return; }
   const w = statSanity(v, $("impCls") ? $("impCls").value : "");
   document.querySelectorAll("[data-imp]").forEach(el => el.classList.toggle("warnfld", w.some(x => x.k === el.dataset.imp)));
   box.innerHTML = w.length ? `<div class="impwarn"><b>⚠ Please double-check ${w.length > 1 ? "these" : "this"}</b><ul>${w.map(x => `<li>${esc(x.msg)}</li>`).join("")}</ul><small>Just a sanity check against your level, job and other stats. If the numbers are right, you can save anyway.</small></div>` : `<div class="impok">✓ These numbers fit your level and job.</div>`;
@@ -8498,7 +8538,18 @@ document.addEventListener("click", ev => {
 });
 $("inName").addEventListener("change", e => { const n = e.target.value.trim(); if (n !== (S.charName || "")){ S.charName = n; S.charLook = null; save(); renderAll(); } });
 $("inName").addEventListener("keydown", e => { if (e.key === "Enter") e.target.blur(); });
-$("impApply").onclick = () => { setTimeout(() => { try { histSnapshot("Stats imported"); } catch(e){} }, 0);
+/* nothing (or too little) read and not filled in: don't save — empty fields would silently keep the previous character's numbers */
+function impReady(){
+  const need = ["level","str","dex","int","luk"], miss = need.filter(k => { const el = document.querySelector(`[data-imp="${k}"]`); return !el || !Number.isFinite(parseInt(el.value, 10)); });
+  const jobEl = $("impCls"), noJob = jobEl && !jobEl.value; if (jobEl) jobEl.classList.toggle("miss", noJob);
+  if (noJob && !miss.length){ const box = $("impCheck"); if (box) box.innerHTML = `<div class="impwarn"><b>⚠ Pick your job first</b></div>`; jobEl.scrollIntoView({behavior:"smooth", block:"center"}); return false; }
+  if (!miss.length) return true;
+  miss.forEach(k => { const el = document.querySelector(`[data-imp="${k}"]`); if (el){ el.classList.add("miss"); } });
+  const box = $("impCheck"); if (box) box.innerHTML = `<div class="impwarn"><b>⚠ Not enough to save yet</b><ul><li>Fill in at least your level and STR, DEX, INT and LUK (red fields), or try another picture of your CHARACTER STAT window.</li></ul></div>`;
+  const f = document.querySelector(`[data-imp="${miss[0]}"]`); if (f){ f.scrollIntoView({behavior:"smooth", block:"center"}); setTimeout(() => f.focus(), 250); }
+  return false;
+}
+$("impApply").onclick = () => { if (!impReady()) return; setTimeout(() => { try { histSnapshot("Stats imported"); } catch(e){} }, 0);
   applyImpFields();
   $("impModal").classList.remove("open"); renderAll();
   toast(`✓ Character saved: ${jobOf().label}, Lv ${S.level}. It stays saved for next time.`);
@@ -8513,7 +8564,7 @@ $("impCanvas").onclick = () => {   // the cut-out, full size
   const o = document.createElement("div"); o.className = "zoomov"; const im = new Image(); im.src = $("impCanvas").toDataURL();
   im.style.width = Math.min(innerWidth*0.96, $("impCanvas").width * 1.5) + "px"; o.appendChild(im); o.onclick = () => o.remove(); document.body.appendChild(o);
 };
-$("impNext").onclick = () => { applyImpFields(); if (IMPW.live && LIVE.stream){ impCinfo(); return; } if (IMPW.only === "stat"){ IMPW.step = "done"; LIVE.mode = "idle"; renderAll(); renderLive(); return; } impNextGear(); };
+$("impNext").onclick = () => { if (!impReady()) return; applyImpFields(); if (IMPW.live && LIVE.stream){ impCinfo(); return; } if (IMPW.only === "stat"){ IMPW.step = "done"; LIVE.mode = "idle"; renderAll(); renderLive(); return; } impNextGear(); };
 function toast(html){ const t = $("toast"); t.innerHTML = html; t.classList.add("on"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("on"), 4000); }
 
 renderAll();
@@ -8609,7 +8660,7 @@ body.st4.day .btn:not(.primary):not(.resetbtn){color:#08507f;border-color:#3f86b
 body.st5.day .sechead b{color:#6e430a}body.st5.day a{color:#6e430a}body.st5.day .btn.newscan{color:#24180c}
 body.day #summary .tile .tvname{filter:none!important;color:color-mix(in srgb,var(--tc,var(--accent)) 55%,#120c22)!important;-webkit-text-fill-color:currentColor}
 body.day #summary .tile .v .ok{filter:none!important;color:color-mix(in srgb,var(--tc,var(--good)) 60%,#0b1a14)!important}
-body.st2.day .btn.resetbtn,body.st3.day .btn.resetbtn,body.st4.day .btn.resetbtn{background:var(--panel2)!important;color:#a3201c;border-color:#c0443c}
+
 body.day #summary .tile .th .lbl,body.day #summary .tile .lbl{color:color-mix(in srgb,var(--tc,var(--accent)) 55%,#1a1430)!important;-webkit-text-fill-color:currentColor;text-shadow:none!important}
 body.day #summary .tile .sub,body.day #summary .tile small{color:var(--muted)}
 body.st2.day .btn{color:#1c1a10}body.st2.day::after{opacity:.4}
@@ -8682,6 +8733,10 @@ body.st6.day #summary .tile .lbl,body.st6.day #summary .tile .th{color:#2a0b4d}
   .iwho{min-width:0}
   .iwho h2{overflow-wrap:anywhere;line-height:1.15;font-size:clamp(17px,5.4vw,22px)!important}
   .iact{flex-wrap:nowrap!important;flex:0 0 auto}
+  /* tour on phones */
+  .tcard{border-radius:16px;padding:14px 14px 10px;box-shadow:0 -6px 30px rgba(0,0,0,.6)}
+  .tcard h4{font-size:18px}.tcard .ttext{font-size:14px}
+  .tcard .btn{min-height:44px;padding:8px 16px}
   /* top-5 options fold into one line that says what's picked */
   .ttoptbtn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;margin:8px 0 2px;padding:8px 14px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font:600 13.5px inherit;text-align:left;cursor:pointer}
   #topTrain .tthead{flex-wrap:wrap}
@@ -8785,6 +8840,11 @@ body.st6.day #summary .tile .lbl,body.st6.day #summary .tile .th{color:#2a0b4d}
 #moreBuild .buildcard .note.nfull{display:block}
 @media (max-width:900px){.itgrid{grid-template-columns:1fr 1fr}.ittile{min-height:56px}}
 @media (max-width:380px){.itgrid{grid-template-columns:1fr}}
+
+/* the coloured header buttons stay fully coloured in every style (and its light version) */
+html body header .btn.newscan{background:linear-gradient(180deg,#22c55e,#16a34a)!important;border-color:#15803d!important;color:#fff!important;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+html body header .btn.resetbtn{background:linear-gradient(180deg,#ef4444,#dc2626)!important;border-color:#b91c1c!important;color:#fff!important;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+html body header .btn.newscan:hover{filter:brightness(1.08)}html body header .btn.resetbtn:hover{filter:brightness(1.08)}
 </style>
 </body>
 </html>
