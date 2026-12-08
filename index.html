@@ -3396,6 +3396,28 @@ function charCard(){
 }
 const EQUIP_LAYOUT = [["hat",3,1,"HAT"],["earrings",4,2,"EAR ACC"],["cape",1,3,"CAPE"],["top",2,3,"TOP"],["weapon",4,3,"WEAPON"],["shield",5,3,"SHIELD"],["gloves",1,4,"GLOVES"],["bottom",2,4,"BOTTOM"],["shoes",2,5,"SHOES"]];
 const SLOT_ICON = {weapon:"⚔", hat:"🎩", overall:"👘", top:"👕", bottom:"👖", gloves:"🧤", shoes:"👢", cape:"🧣", shield:"🛡", earrings:"💎"};
+/* gear another character left behind (older versions kept the previous character's gear when a new one was scanned):
+   drop every item this character can't wear — wrong class or a higher level than the character */
+function cleanGear(gear, cls, lv){
+  let n = 0; if (!gear) return 0;
+  for (const [k, g] of Object.entries(gear)){
+    if (!g || !g.name || k === "stars") continue;
+    const it = ITEMS.find(i => i.name === g.name); if (!it) continue;
+    const jobOk = !cls || cls === "beginner" ? it.job === 0 || cls === undefined : (it.job === 0 || (it.job & (JOB_BIT[cls] || 0)));
+    if (!jobOk || (lv && it.lv > lv)){ delete gear[k]; n++; }
+  }
+  return n;
+}
+function cleanAllGear(){
+  try {
+    let n = 0;
+    const cls = j => (JOBS[j] || {}).cls;
+    if (S.gear && (S.charImported || S.charTemplate)) n += cleanGear(S.gear, S.char && S.char.cls, S.level);
+    if (typeof HIST !== "undefined") for (const sn of HIST.snaps) if (sn.gear) n += cleanGear(sn.gear, cls(sn.job), sn.lv);
+    if (n){ save(); if (typeof histSave === "function") histSave(); renderAll(); }
+  } catch(e){ console.warn("cleanAllGear", e); }
+}
+setTimeout(cleanAllGear, 0);
 /* a random set of starter (noob) gear, only to show what the equipment window looks like before anything is scanned */
 function noobGear(){
   const pick = subs => { const l = ITEMS.filter(it => subs.includes(it.sub) && it.lv <= 10 && !it.job && itemIconId(it.name)); return l.length ? l[Math.floor(Math.random() * l.length)] : null; };
@@ -3760,6 +3782,14 @@ async function scanEquipWin(f){
     out[SUB_TO_SLOT(it0.sub)] = {name:it0.name, sub:it0.sub, d:d0, sure, alts: sure ? null : rk.slice(0, 3).filter(([d]) => d - d0 < 0.05).map(([, it]) => it.name), pic:fe.pic};
   }
   LIVE.inv = out;
+  // the equipment window is the truth: in the gear step, gear in a slot that's empty in the game goes
+  if (IMPW.live && IMPW.step === "gear" && Object.keys(cells).length){
+    const filled = new Set(Object.keys(cells)); if (filled.has("top")) filled.add("overall");
+    for (const k of Object.keys(S.gear || {})) if (k !== "stars" && !filled.has(k) && !(k === "overall" && filled.has("top"))){ delete S.gear[k]; if (IMPW.slots) delete IMPW.slots[k]; }
+    // and an item that's clearly another one than what the window shows
+    for (const [k, v] of Object.entries(out)) if (v.sure && S.gear[k] && S.gear[k].name && S.gear[k].name !== v.name && !(IMPW.slots && IMPW.slots[k])) delete S.gear[k];
+    if (IMPW.gearStash) for (const k of Object.keys(IMPW.gearStash)) if (k !== "stars" && !filled.has(k)) delete IMPW.gearStash[k];
+  }
   if (IMPW.live && IMPW.step === "gear") renderLive(); else renderLive();
 }
 setTimeout(() => { try { tessStart(); } catch(e){} }, 1200);
@@ -7703,7 +7733,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796691472";
+const BUILD_VER = "1796692189";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
