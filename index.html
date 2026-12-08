@@ -7274,6 +7274,13 @@ function renderChar(){
 }
 
 /* ---------- render: summary ---------- */
+/* phone: an opened top-5 list sits right under the tile that opened it (desktop: under all tiles) */
+function placeTopList(){
+  const t = $("topTrain"), sm = $("summary"); if (!t || !sm) return;
+  const open = matchMedia("(max-width:900px)").matches ? sm.querySelector(".open") : null;
+  if (open && t.style.display !== "none") open.after(t); else if (sm.contains(t)) sm.after(t);
+}
+matchMedia("(max-width:900px)").addEventListener("change", () => placeTopList());
 function renderSummary(){
   const all = EVAL.filter(e => !/\(alt\d*\)/i.test(e.name));   // "(alt)" copies of a monster (job tests, PQs) never show up in these tiles or their top 5s
   const hit100 = all.filter(e => e.raw >= 1);
@@ -7733,7 +7740,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796692189";
+const BUILD_VER = "1796699438";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
@@ -7789,7 +7796,7 @@ function renderAll(){
       RR = rawRange(); EVAL = monsters().map(m => evaluate(m, RR)); BYID = new Map(EVAL.map(e => [e.id, e]));
     } catch(e){ saved = null; prev = null; }
   }
-  renderChar(); renderSummary(); renderList(); renderInspector(); renderSettings();
+  renderChar(); { const t = $("topTrain"), sm = $("summary"); if (t && sm && sm.contains(t)) sm.after(t); } renderSummary(); placeTopList(); renderList(); renderInspector(); renderSettings();
   const bar = $("previewBar");
   if (prev){
     bar.style.display = "";
@@ -8363,6 +8370,9 @@ renderAll();
   .ttrow .ttstat b{font-size:13px}.ttrow .ttstat small{font-size:9px;white-space:nowrap}
 }
 
+@media (max-width:900px){[data-phonesync]{display:none!important}}
+@media (max-width:700px){.ttrow.ttrow2{grid-template-columns:18px 40px minmax(0,1fr) auto!important;gap:8px}.ttrow2 .ttstat ~ .ttstat{display:none!important}}
+#summary > #topTrain{grid-column:1/-1;margin:0;min-width:0;max-width:100%;overflow:hidden}
 /* import equipment step: the window lights up once the game's EQUIPMENT window is recognised */
 .impeq.lit .eqwin{box-shadow:0 0 0 2px var(--good,#22c55e),0 0 22px rgba(34,197,94,.45);transition:box-shadow .4s}
 .eqcell.seenc{animation:eqSeen .45s cubic-bezier(.2,.9,.3,1.3) both;box-shadow:0 0 0 2px rgba(34,197,94,.8),0 0 10px rgba(34,197,94,.5)}
