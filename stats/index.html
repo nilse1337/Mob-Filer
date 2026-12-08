@@ -66,7 +66,7 @@ async function get(path, params, tries){
   const u = new URL(API + path); Object.entries(params || {}).forEach(([k, v]) => u.searchParams.set(k, v));
   const gap = 350 - (Date.now() - lastCall); if (gap > 0) await wait(gap); lastCall = Date.now();
   let r;
-  try { r = await fetch(u, {cache:"no-store", headers:{Authorization:"Bearer " + token, "Content-Type":"application/json"}}); }
+  try { r = await fetch(u, {cache:"no-store", headers:{Authorization:"Bearer " + token}}); }
   catch(e){ if (tries < 2){ await wait(1200 * (tries + 1)); return get(path, params, tries + 1); } throw Object.assign(new Error("GoatCounter didn't answer (" + path + ")"), {blocked:true}); }
   if (r.status === 429 && tries < 3){ await wait(1500 * (tries + 1)); return get(path, params, tries + 1); }
   if (r.status === 401 || r.status === 403) throw Object.assign(new Error("auth"), {auth:true});
@@ -144,7 +144,7 @@ async function load(){
         ${list("Screen sizes", sizes.stats, x => x.name || x.id)}
         ${(camps.stats || []).length ? list("Campaigns", camps.stats, x => x.name || x.id) : ""}
       </div>
-      ${DIAG.length && DIAG.every(d => /empty reply/.test(d)) ? `<div class="card" style="border-color:#f59e0b"><h2 style="color:#f59e0b">⚠ GoatCounter sent back nothing</h2><p class="note" style="margin:0">Every answer came back empty, while the dashboard does have visits. That's almost always an ad blocker or privacy extension quietly emptying requests to goatcounter.com. Turn it off for <b>damagecheck.it</b> (or allow goatcounter.com) and press ↻ Refresh.</p></div>` : ""}
+      ${DIAG.length && DIAG.every(d => /empty reply/.test(d)) ? `<div class="card" style="border-color:#f59e0b"><h2 style="color:#f59e0b">⚠ GoatCounter sent back nothing</h2><p class="note" style="margin:0">Every answer came back empty (HTTP ${esc((DIAG[0].match(/HTTP (\d+)/) || [])[1] || "?")}), while the dashboard does have visits. GoatCounter itself never answers like that, so something in this browser is in between — usually an ad blocker or privacy extension. Quick test: open this page in an incognito / private window (extensions are off there). If it works there, allow <b>damagecheck.it</b> or <b>goatcounter.com</b> in that extension.</p></div>` : ""}
       <details class="note"><summary>Connection details</summary><pre style="white-space:pre-wrap;font-size:11px">${esc(DIAG.join("\n"))}</pre></details>
       <p class="note">Data: GoatCounter (no cookies, no personal data). Times in ${esc(tz)}. Updated ${new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit", second:"2-digit"})}. Full dashboard: <a href="https://${SITE}.goatcounter.com" target="_blank" rel="noopener">${SITE}.goatcounter.com</a></p>`;
     wire(false);
