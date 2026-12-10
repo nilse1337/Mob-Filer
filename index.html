@@ -719,7 +719,32 @@ body.mdrawer #pageCalc .rcol{transform:none;opacity:1;visibility:visible;pointer
 
 /* ---- monster toolbar: one search bar + Filters panel ---- */
 .toolbar.mtool{flex-wrap:nowrap;gap:8px;margin-bottom:6px}
-.mtool .msearch{flex:1;position:relative;min-width:0}
+.mtool .msearch{flex:0 1 300px;position:relative;min-width:150px}
+/* quick filters next to the search box */
+/* the three quick filters sit inside the search bar, at its right end */
+.mtool .msearch{flex:1 1 auto;--qw:0px}
+.mtool .msearch #inSearch{padding-right:calc(var(--qw) + 50px)}
+.mtool .msearch .sclear{right:calc(var(--qw) + 12px)}
+.toolbar.mtool{position:relative;z-index:25}
+.qbar{position:absolute;right:5px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:5px;padding-left:8px;border-left:1px solid var(--line2)}
+.qchips{display:flex;align-items:center;gap:5px}
+.qbar .fwrap{position:static}
+.qbar .fpanel{top:calc(100% + 14px);right:-5px}
+.qfun,.qreset{position:relative;display:inline-grid;place-items:center;width:32px;height:30px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--dim);cursor:pointer;font:inherit;font-weight:800;font-size:15px;padding:0;transition:background .15s,color .15s,border-color .15s}
+.qfun svg{width:15px;height:15px}
+.qfun:hover,.qfun.on,.qreset.dirty:hover{color:var(--text);background:var(--panel2);border-color:var(--line2)}
+.qfun.on{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+.qbar .qfun b{position:absolute;margin:0;top:-6px;right:-6px;display:grid;place-items:center;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--accent);color:#111;font-size:10px;line-height:1}.qbar .qfun b:empty{display:none}
+.qbar .qreset{opacity:.35;pointer-events:none;background:transparent;border-color:transparent;color:var(--dim)}.qbar .qreset.dirty{opacity:1;pointer-events:auto;color:var(--accent)}.qbar .qreset.dirty:hover{background:var(--accent);color:#111}
+.qchip{--qc:#5aa0ff;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px 0 9px;border-radius:9px;border:1px solid transparent;background:color-mix(in srgb,var(--qc) 10%,transparent);color:color-mix(in srgb,var(--qc) 75%,#fff);font:inherit;font-weight:700;font-size:12.5px;cursor:pointer;white-space:nowrap;transition:border-color .15s,background .15s,color .15s,box-shadow .15s}
+.qchip i{width:7px;height:7px;border-radius:50%;background:var(--qc);flex:none;box-shadow:0 0 6px color-mix(in srgb,var(--qc) 70%,transparent)}
+.qchip:hover{border-color:color-mix(in srgb,var(--qc) 60%,transparent);background:color-mix(in srgb,var(--qc) 18%,transparent)}
+.qchip.on{background:var(--qc);border-color:var(--qc);color:#10131a;box-shadow:0 2px 12px color-mix(in srgb,var(--qc) 40%,transparent)}
+.qchip.on i{background:#10131a;box-shadow:none}
+.qchip.on::after{content:"✕";font-size:10px;font-weight:900;opacity:.65;margin-left:1px}
+.qchip[data-qf=status]{--qc:#34d399}.qchip[data-qf=region]{--qc:#c084fc}
+.qchip[data-el=fire]{--qc:#fb923c}.qchip[data-el=ice]{--qc:#60c8ff}.qchip[data-el=holy]{--qc:#fde047}.qchip[data-el=lightning]{--qc:#facc15}.qchip[data-el=poison]{--qc:#a3e635}
+@media (max-width:760px){.toolbar.mtool{flex-wrap:nowrap;align-items:flex-start}.mtool .msearch{flex:1 1 0}.toolbar.mtool .msearch::before,.toolbar.mtool .msearch .sclear{top:21px}.mtool .msearch #inSearch{padding-right:46px}.mtool .msearch .sclear{right:7px}.qbar{position:static;transform:none;border:0;padding:0;margin-top:8px;flex-wrap:wrap}.qchip{font-size:12px}}
 .mtool .msearch::before{content:"🔍";position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.7;pointer-events:none}
 .mtool #inSearch{width:100%;height:42px;padding-left:40px;border-radius:12px;font-size:14px;max-width:none}
 .mtool .btn{height:42px;border-radius:12px;padding:0 16px;font-weight:700;white-space:nowrap}
@@ -1145,7 +1170,7 @@ body.st2 .st2cloud{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;poi
 body.st2 main,body.st2 header,body.st2 footer{position:relative;z-index:1}
 body.st2 header{background:rgba(11,11,18,.9);border-bottom:2px solid var(--line2);gap:8px;flex-wrap:wrap}
 body.st2 h1,body.st2 h2,body.st2 h3,body.st2 h4,body.st2 .sechead b,body.st2 .title b,body.st2 .tile .v,body.st2 .kst b,body.st2 .upct,body.st2 .lbl{font-family:"VT323",var(--mono)!important;letter-spacing:.03em}
-body.st2 .sechead b{font-size:22px;text-transform:uppercase}
+body.st2 .sechead b{font-size:28px;text-transform:uppercase}
 body.st2 .tile .v{font-size:30px}body.st2 .kst b{font-size:21px}body.st2 .upct{font-size:20px}
 body.st2 .title b{font-size:20px;white-space:nowrap;line-height:1;text-shadow:0 0 8px rgba(255,224,74,.45)}
 body.st2 header .btn,body.st2 header .nav a,body.st2 .worldsel button{font-size:11.5px;letter-spacing:-.02em;padding-left:9px;padding-right:9px}
@@ -1171,7 +1196,7 @@ body.st2 ::selection{background:var(--accent);color:#000}
 .seg button{border-radius:calc(var(--rb) - 3px)}
 .pchip,.gchip,.hchip,.tag,.ugoal,.pzchip,.hbuild,.hloaded,.hslot,.wkchip,.elchip{border-radius:var(--rc)}
 .panel,.tile,.gcard,.hrow{border-width:1px}
-.sechead b{font-weight:800}.sechead .sh-sub{font-size:12px}
+.sechead b{font-weight:800;font-size:22px;line-height:1.15}.sechead .sh-sub{font-size:13px}
 #summary .tile .v,.tvname{font-family:inherit;font-weight:800;letter-spacing:-.01em}
 .tile .lbl,.hpanel h5,.ulbl,.kst span{letter-spacing:.06em}
 .btn{font-weight:700}.btn.small{padding:6px 11px;font-size:12.5px}
@@ -1183,7 +1208,7 @@ body.st3 header{background:#100d27;border-bottom:1px solid #1d1940}
 body.st3 main{background:radial-gradient(900px 420px at 50% -120px,rgba(245,185,66,.08),transparent 70%)}
 body.st3 .panel,body.st3 .tile,body.st3 .hrow,body.st3 .gcard,body.st3 .tablewrap{background:#1a1836;border-color:#2a2652;box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px rgba(5,4,20,.35)}
 body.st3 .sechead{background:none!important;padding-left:2px}
-body.st3 .sechead b{font-size:20px;letter-spacing:0;text-transform:none;color:var(--sc,var(--accent))}
+body.st3 .sechead b{font-size:25px;letter-spacing:0;text-transform:none;color:var(--sc,var(--accent))}
 body.st3 .sechead b::before{display:none}
 body.st3 .sechead[data-c="char"]{--sc:#a78bfa}body.st3 .sechead[data-c="glance"]{--sc:#f5b942}body.st3 .sechead[data-c="mobs"]{--sc:#fb7185}
 body.st3 .btn.primary,body.st3 .seg button.on{background:#f5b942!important;color:#2a1e00!important;border-color:#f5b942!important}
@@ -1209,7 +1234,7 @@ body.st4 header{background:#161d26;border-bottom:1px solid #26313f}
 body.st4 main{background:#161d26}
 body.st4 .panel,body.st4 .tile,body.st4 .hrow,body.st4 .gcard,body.st4 .tablewrap{background:#1a222d;border:1px solid #26313f;box-shadow:none}
 body.st4 .sechead{background:none!important;border-bottom:1px solid #26313f;border-radius:0!important;padding:4px 2px 8px 14px}
-body.st4 .sechead b{font-size:19px;text-transform:none;letter-spacing:0;color:#ff9900}
+body.st4 .sechead b{font-size:24px;text-transform:none;letter-spacing:0;color:#ff9900}
 body.st4 .sechead b::before{display:none}
 body.st4 .title b{color:#ff9900;font-size:17px}
 body.st4 .btn{background:#161d26;border:2px solid #42b4ff;color:#42b4ff;font-weight:700}
@@ -1237,7 +1262,7 @@ body.st5 h1,body.st5 h2,body.st5 h3,body.st5 h4,body.st5 .sechead b,body.st5 .ti
 body.st5 header{background:linear-gradient(180deg,#2c1f15,#20160f);border-bottom:2px solid #6b4e2f;box-shadow:0 2px 0 rgba(217,164,65,.25)}
 body.st5 .panel,body.st5 .tile,body.st5 .hrow,body.st5 .gcard,body.st5 .tablewrap,body.st5 .fpanel,body.st5 .modal .panel{background:linear-gradient(180deg,rgba(255,240,200,.04),transparent 40%),#2a1d14;border:1px solid #6b4e2f!important;box-shadow:inset 0 0 0 3px #2a1d14,inset 0 0 0 4px rgba(217,164,65,.35),0 6px 18px rgba(0,0,0,.45)!important}
 body.st5 .sechead{background:none!important;justify-content:center;text-align:center;padding:6px 0}
-body.st5 .sechead b{font-size:20px;color:#f0c869;text-transform:uppercase;flex-direction:column}
+body.st5 .sechead b{font-size:25px;color:#f0c869;text-transform:uppercase;flex-direction:column}
 body.st5 .sechead b::before{display:none}
 body.st5 .sechead b::after{content:"";display:block;height:8px;margin:4px auto 0;width:180px;background:radial-gradient(circle,#d9a441 2px,transparent 3px) center/12px 8px repeat-x}
 body.st5 .sechead .sh-sub{display:block;width:100%;font-style:italic}
@@ -1303,7 +1328,7 @@ body.st8 h1,body.st8 h2,body.st8 h3,body.st8 .sechead b,body.st8 .title b,body.s
 body.st8 header{background:linear-gradient(180deg,rgba(26,14,30,.96),rgba(36,18,40,.94));border-bottom:2px solid #ff8a4a;box-shadow:0 2px 14px rgba(255,120,80,.25)}
 body.st8 .sechead{background:none!important}
 body.st8 .sechead,body.st8 .sechead *{text-shadow:0 1px 2px #1a0a1e,0 0 8px rgba(26,10,30,.9)}
-body.st8 .sechead b{color:#ffd9a8;text-shadow:0 2px 0 #3a1430,0 0 14px rgba(255,140,90,.45)}
+body.st8 .sechead b{font-size:20px;color:#ffd9a8;text-shadow:0 2px 0 #3a1430,0 0 14px rgba(255,140,90,.45)}
 body.st8 .panel,body.st8 .tile,body.st8 .hrow,body.st8 .gcard,body.st8 .tablewrap,body.st8 .fpanel,body.st8 .modal .panel{background:linear-gradient(180deg,rgba(255,150,100,.08),transparent 20px),rgba(28,16,32,.88);border:1px solid #6e3d5e!important;border-top:3px solid #ff8a4a!important;box-shadow:0 8px 22px rgba(10,0,15,.5)!important}
 body.st8 .btn{background:linear-gradient(180deg,#4a2a4c,#33193a);border:1px solid #7a4670;color:#fbeee6;font-weight:700}
 body.st8 .btn:hover{border-color:#ffb35a;box-shadow:0 0 10px rgba(255,160,90,.4)}
@@ -1397,6 +1422,11 @@ html.modalopen,html.modalopen body{overflow:hidden!important}
 /* monster pictures in the list at (about) their own size again */
 #tbody .mobpic{width:64px!important;height:52px!important}#tbody .mobpic img{max-height:52px!important;max-width:64px!important}
 @media (max-width:900px){#tbody .mobpic{width:44px!important;height:40px!important}#tbody .mobpic img{max-height:40px!important;max-width:44px!important}}
+/* the top 5 lists: same framed picture as the monster list, a bit larger because the rows are taller */
+.ttrow .ttpic .mobpic{width:76px;height:64px;min-height:0;border-radius:10px;background:color-mix(in srgb,var(--ec,var(--line2)) 10%,transparent)}
+.ttrow .ttpic .mobpic img{height:auto;width:auto;max-height:64px;max-width:76px}
+@media (min-width:701px){.ttrow{grid-template-columns:26px 76px 1fr 84px 76px 76px 84px 92px auto}}
+@media (max-width:700px){.ttrow .ttpic .mobpic{width:44px;height:42px}.ttrow .ttpic .mobpic img{max-height:42px;max-width:44px}}
 #impLive.gearopts .gearpaste{min-height:170px;transition:background .3s,border-color .3s}
 .gearpaste .gpcount{margin-top:6px;padding:2px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line2);font-size:11.5px;color:var(--text)}
 .otheropts{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line2);border-radius:12px;background:var(--panel)}
@@ -1532,7 +1562,7 @@ body.st6 header{background:rgba(13,4,32,.94);border-bottom:1px solid #ff2fb3;box
 body.st6 h1,body.st6 h2,body.st6 h3,body.st6 .sechead b,body.st6 .title b,body.st6 .tile .v,body.st6 .kst b,body.st6 .upct{font-family:Orbitron,Rajdhani,sans-serif!important;letter-spacing:.04em}
 body.st6 .title b{background:linear-gradient(180deg,#fff 0%,#ffc2ec 45%,#ff2fb3 55%,#7a1fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:16px}
 body.st6 .sechead{background:none!important}
-body.st6 .sechead b{font-size:19px;text-transform:uppercase;color:#fff;text-shadow:0 0 6px var(--sc,#ff2fb3),0 0 18px var(--sc,#ff2fb3)}
+body.st6 .sechead b{font-size:22px;text-transform:uppercase;color:#fff;text-shadow:0 0 6px var(--sc,#ff2fb3),0 0 18px var(--sc,#ff2fb3)}
 body.st6 .sechead b::before{display:none}
 body.st6 .panel,body.st6 .tile,body.st6 .hrow,body.st6 .gcard,body.st6 .tablewrap,body.st6 .fpanel,body.st6 .modal .panel{background:rgba(24,8,46,.92);border:1px solid rgba(255,47,179,.55)!important;box-shadow:0 0 0 1px rgba(46,245,200,.12) inset!important}
 body.st6 .btn{background:rgba(40,14,72,.9);border:1px solid #7a3fc0;color:#fbeaff;font-family:Rajdhani,sans-serif;font-weight:700;letter-spacing:.03em}
@@ -1601,7 +1631,7 @@ body.st6 .ftip,body.st6 #toast,body.st6 .savetoast,body.st6 .updtoast{background
 <main class="page" id="pageCalc">
   <div id="previewBar" class="previewbar" style="display:none"></div>
   <!-- 1. CHARACTER -->
-  <div class="sechead" data-c="char"><b>Your character</b><span class="sh-sub">level, accuracy, job &amp; skill — everything below is calculated from this</span></div>
+  <div class="sechead" data-c="char"><b>Character</b><span class="sh-sub">level, accuracy, job &amp; skill — everything below is calculated from this</span></div>
   <section class="panel charbar" id="charbar">
     <div class="cempty">
       <div class="ce-txt"><b>No character yet</b><span class="note">Press Get started! at the top right, or try the site with a random example character.</span></div>
@@ -1675,8 +1705,8 @@ body.st6 .ftip,body.st6 #toast,body.st6 .savetoast,body.st6 .updtoast{background
   <section class="layout" id="layoutMain">
     <div class="panel list">
       <div class="toolbar mtool">
-        <div class="msearch"><input class="txt" id="inSearch" placeholder="Search monster…" autocomplete="off"><button type="button" class="sclear" id="btnSearchClear" title="Clear search (Esc)" aria-label="Clear search">✕</button></div>
-        <div class="fwrap"><button class="btn fbtn" id="btnFilters" type="button" title="Filters and columns">⚙ <span>Filters</span><b id="fCount"></b></button>
+        <div class="msearch"><input class="txt" id="inSearch" placeholder="Search monster…" autocomplete="off"><button type="button" class="sclear" id="btnSearchClear" title="Clear search (Esc)" aria-label="Clear search">✕</button><div class="qbar">
+<div class="fwrap"><button class="fbtn qfun" id="btnFilters" type="button" title="All filters and columns" aria-label="All filters"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M1.5 2h13l-5 6.2V13l-3 1.5V8.2z"/></svg><b id="fCount"></b></button>
           <div class="fpanel" id="fPanel">
             <div class="fsec"><h4>Filter</h4>
               <label class="ftoggle"><input type="checkbox" id="fSpecial"> Show job test &amp; (alt) monsters</label>
@@ -1694,7 +1724,9 @@ body.st6 .ftip,body.st6 #toast,body.st6 .savetoast,body.st6 .updtoast{background
             <div class="fsec fcols"><h4>Columns in the list</h4><div class="colchips" id="colChips"></div></div>
           </div>
         </div>
-        <button class="btn resetf" id="btnResetFilters" type="button" title="Clear search and filters">↺ Reset</button>
+        <div class="qchips" id="qChips"></div><button class="qreset resetf" id="btnResetFilters" type="button" title="Clear search and filters" aria-label="Reset filters">↺</button></div></div>
+        
+
       </div>
       <div class="listfoot"><span class="note" id="countNote"></span></div>
       <div class="tablewrap">
@@ -9482,10 +9514,10 @@ function renderSummary(){
   const train = pool[0];
   const weakPool = all.filter(e => e.myWeak && !e.isBoss && !e.isPQ && (e.raw >= 1 || RR.type === "magic")).sort((a,b) => b.level - a.level);   // no bosses or PQ / job-test monsters
   const weakBest = weakPool[0];
-  const weakLbl = sk.el ? `${{fire:"🔥",ice:"❄",lightning:"⚡",holy:"✨",poison:"☠"}[sk.el]} Weak to ${sk.el} · highest you hit` : "🔥/❄ weak monsters";
+  const weakLbl = sk.el ? `${{fire:"🔥",ice:"❄",lightning:"⚡",holy:"✨",poison:"☠"}[sk.el]} Weak to ${sk.el}` : "🔥/❄ weak monsters";
   const fwN = all.filter(e => e.fire === 1).length, iwN = all.filter(e => e.ice === 1).length;
   const moreBtn = (k, n) => `<button class="tmore" data-ttfold="${k}">${S.topList === k ? 'Hide list ▴' : n > 1 ? `See top ${n} ▾` : 'See details ▾'}</button>`;
-  const tile = (cls, attrs, ico, lbl, val, sub, foot, extra, pic) => `<div class="panel tile ${cls}" ${attrs}><div class="th"><span class="ti">${ico}</span><span class="lbl">${lbl}</span></div>${pic ? `<div class="tbody"><span class="tbpic">${mobPic(pic)}</span><div class="tbtxt"><div class="v">${val}</div><div class="s">${sub}</div></div></div>` : `<div class="v">${val}</div><div class="s">${sub}</div>`}${extra || ''}<div class="tf">${foot || ''}</div></div>`;
+  const tile = (cls, attrs, ico, lbl, val, sub, foot, extra, pic) => `<div class="panel tile ${cls}" ${attrs}><div class="th"><span class="ti">${ico}</span><span class="lbl">${lbl}</span>${foot ? `<div class="tf">${foot}</div>` : ''}</div>${pic ? `<div class="tbody"><span class="tbpic">${mobPic(pic)}</span><div class="tbtxt"><div class="v">${val}</div><div class="s">${sub}</div></div></div>` : `<div class="v">${val}</div><div class="s">${sub}</div>`}${extra || ''}</div>`;
   const vpic = m => m ? `<span class="tvpic">${mobPic(m)}</span>` : '';
   const vname = (m, cls) => `<span class="tvname ${cls || ''}">${m ? esc(m.name) : '—'}</span>`;
   // tile 1: one bar per monster (sorted by level): how sure you are to hit each one
@@ -9593,7 +9625,27 @@ function renderList(){
   { const dup = {fire:"fw", ice:"iw", holy:"hw"}[sk.el];   // "weak to my skill" and "weak to fire" are the same list for a fire skill: show it once
     if (dup && S.elFilter === dup) S.elFilter = "mine";
     const icon = {fire:"🔥", ice:"❄", holy:"✨", lightning:"⚡", poison:"☠"}[sk.el] || "✔";
-    $("fElement").innerHTML = ELEMENT_FILTERS.filter(([k]) => (k !== "mine" || sk.el) && k !== dup).map(([k,l]) => `<option value="${k}" ${S.elFilter===k?'selected':''}>${k==="mine"?`${icon} Weak to ${sk.el}`:l}</option>`).join(""); }
+    $("fElement").innerHTML = ELEMENT_FILTERS.filter(([k]) => (k !== "mine" || sk.el) && k !== dup).map(([k,l]) => `<option value="${k}" ${S.elFilter===k?'selected':''}>${k==="mine"?`${icon} Weak to ${sk.el}`:l}</option>`).join("");
+    // quick filters: 3 one-click toggles. First the ones that fit your job/skill, then the ones you use most, then sensible defaults
+    { const QF = {
+        "status:100": ["100% hit", "#34d399"], "status:near": ["Near my level", "#60a5fa"], "status:almost": ["Almost 100%", "#fbbf24"],
+        "elFilter:mine": [`Weak to ${sk.el}`, null], "region:boss": ["Bosses", "#c084fc"], "region:undead": ["Undead", "#94a3b8"],
+        "region:fh": ["Forgotten Hollow", "#4ade80"], "region:pq": ["PQ", "#f472b6"], "region:pinned": ["★ Pinned", "#facc15"] };
+      const job = [];
+      if (sk.el) job.push("elFilter:mine");
+      if (sk.el === "holy") job.push("region:undead");   // holy skills hit undead extra hard
+      if (!sk.el) job.push("status:100");                // physical attacks: accuracy decides everything
+      if (S.level < 30) job.push("status:near");
+      let use = {}; try { use = JSON.parse(localStorage.getItem("msacc-fuse") || "{}"); } catch(e){}
+      const ok = k => QF[k] && (k !== "elFilter:mine" || sk.el) && (k !== "region:pinned" || Object.keys(S.pinned || {}).length);
+      const active = Object.keys(QF).filter(k => { const [f, v] = k.split(":"); return S[f] === v; });
+      const used = Object.keys(use).filter(k => use[k] > 0).sort((a, b) => use[b] - use[a]);
+      const fall = ["status:100", "region:boss", "status:near", "region:fh", "region:pinned", "region:pq"];
+      const pick = [...new Set([...active, ...job, ...used, ...fall])].filter(ok).slice(0, Math.max(3, active.length));
+      $("qChips").innerHTML = pick.map(key => { const [k, v] = key.split(":"), [l, c] = QF[key];
+        return `<button type="button" class="qchip ${S[k] === v ? "on" : ""}" data-qf="${k}" data-qv="${v}" ${k === "elFilter" ? `data-el="${sk.el}"` : `style="--qc:${c}"`} aria-pressed="${S[k] === v}" title="Filter: ${l}${job.includes(key) ? " (fits your job)" : ""}"><i></i>${l}</button>`; }).join(""); }
+    
+    { const q = document.querySelector(".qbar"); q.parentElement.style.setProperty("--qw", (innerWidth > 760 ? q.offsetWidth : 0) + "px"); } }
   const [sKey, sDir] = S.sort.split(":");
   const cols = mobCols();
   $("mobTable").style.setProperty("--mcols", [window.innerWidth < 760 ? "minmax(110px,1fr)" : "minmax(200px,1fr)", ...cols.map(c => window.innerWidth < 760 ? "auto" : c[2])].join(" "));
@@ -9911,7 +9963,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796911126";
+const BUILD_VER = "1796916340";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
@@ -10047,13 +10099,18 @@ document.addEventListener("click", ev => { const a = ev.target.closest("[data-po
 document.addEventListener("click", ev => { const n = ev.target.closest("#moreBuild .buildcard .note"); if (n && !ev.target.closest("a,button")) n.classList.toggle("nfull"); });
 document.addEventListener("click", ev => { const d = ev.target.closest("[data-potdel]"); if (d){ S.pots = (S.pots || []).filter(x => x !== d.dataset.potdel); renderAll(); } });
 $("inMode").onchange = e => { S.mode = e.target.value; renderAll(); };
-$("fRegion").onchange = e => { S.region = e.target.value;
+$("fRegion").onchange = e => { S.region = e.target.value; fUse("region", S.region);
   // picking a group you had turned off: turn it back on so those monsters show
   const clash = {pq:["pq"], boss:["boss"], undead:["undead"], fh:["fh"], mv:[], pinned:["hidden"]}[S.region] || [];
   if (clash.length && (S.exclude || []).some(k => clash.includes(k))){ S.exclude = S.exclude.filter(k => !clash.includes(k)); toast(`Turned "${clash.map(k => (EXCLUDES.find(x => x[0] === k) || [k, k])[1]).join(", ")}" back on so these monsters show.`); }
   renderAll(); };
-$("fStatus").onchange = e => { S.status = e.target.value; renderAll(); };
-$("fElement").onchange = e => { S.elFilter = e.target.value; renderAll(); };
+// remember which filters this visitor uses, so the quick filter buttons can show their favourites
+const fUse = (f, v) => { if (!v || v === "all") return; try { const u = JSON.parse(localStorage.getItem("msacc-fuse") || "{}"); u[f + ":" + v] = (u[f + ":" + v] || 0) + 1; localStorage.setItem("msacc-fuse", JSON.stringify(u)); } catch(e){} };
+$("fStatus").onchange = e => { S.status = e.target.value; fUse("status", S.status); renderAll(); };
+$("qChips").onclick = e => { const b = e.target.closest("[data-qf]"); if (!b) return; const k = b.dataset.qf, v = b.dataset.qv;
+  if (k === "region"){ $("fRegion").value = S.region === v ? "all" : v; $("fRegion").onchange({target: $("fRegion")}); return; }
+  S[k] = S[k] === v ? "all" : v; fUse(k, S[k]); renderAll(); };
+$("fElement").onchange = e => { S.elFilter = e.target.value; fUse("elFilter", S.elFilter); renderAll(); };
 $("inSearch").addEventListener("input", e => { S.search = e.target.value; renderAll(); });
 const clearSearch = () => { S.search = ""; $("inSearch").value = ""; renderAll(); $("inSearch").focus(); };
 $("btnSearchClear").onclick = clearSearch;
@@ -10077,7 +10134,7 @@ $("btnResetAll").onclick = () => { $("btnResetAll").classList.remove("sure"); $(
 
 /* ---------- site tour: 6 steps on the dimmed page; first visit only (or switched on again in Settings) ---------- */
 const TOUR = [
-  {page:"calc", sel:"#charbar", t:"Your character", x:"Everything on the site is calculated from this character.<ul><li>Level, job, accuracy and skill — pick another skill to compare</li><li><b>More stats &amp; buffs</b> (on a phone: <b>Edit character &amp; buffs</b>): potions, buffs and <b>Update stat window</b></li><li><b>💾 Save</b> appears when something changed, so it lands in your history</li></ul>"},
+  {page:"calc", sel:"#charbar", t:"Character", x:"Everything on the site is calculated from this character.<ul><li>Level, job, accuracy and skill — pick another skill to compare</li><li><b>More stats &amp; buffs</b> (on a phone: <b>Edit character &amp; buffs</b>): potions, buffs and <b>Update stat window</b></li><li><b>💾 Save</b> appears when something changed, so it lands in your history</li></ul>"},
   {page:"calc", sel:"#summary", t:"At a glance", x:"Quick answers for your character:<ul><li>How many monsters you hit 100%</li><li>Your next accuracy goal</li><li>The best EXP — <b>See top 5</b> for the list</li><li>The best monster weak to your element, or without an element: the highest one you can still hit</li></ul>"},
   {page:"calc", sel:"#layoutMain", t:"Monsters", x:"Every MSCW monster with your hit rate and hits to kill.<ul><li>Search, or <b>⚙ Filters</b> for region, element and columns</li><li>★ pins a monster to the top</li><li>Click one for details, weaknesses and where it spawns</li></ul>"},
   {page:"calc", sel:".hbtns", t:"Scan, reset & world", x:"<ul><li><b>📷 Make a new scan</b>: scan again or another character — the current one is saved first</li><li><b>↺ Reset data</b>: clear this character or everything. Your history stays unless you clear all</li><li><b>Windia / Zenith</b>: the world you play on. It sets the item and scroll prices on the <b>Gear &amp; Upgrades</b> page</li></ul>"},
@@ -11121,6 +11178,8 @@ main.page{min-height:calc(100vh - 230px);align-content:start}
 .gearpick h3{margin:0 0 12px}.gpbig{display:block;width:100%;text-align:left;margin:0 0 12px;padding:18px 20px;border-radius:16px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);cursor:pointer;transition:border-color .15s,transform .15s}
 .gpbig:hover{border-color:var(--accent);transform:translateY(-1px)}.gpbig b{display:block;font-size:18px;margin-bottom:4px}.gpbig small{display:block;color:var(--muted);font-size:13px;line-height:1.4}.gpswap{margin-left:auto;white-space:nowrap}
 .blreset{display:inline-flex;align-items:center;gap:3px;margin-left:8px;min-height:34px;padding:0 10px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font:800 15px system-ui;cursor:pointer}.blreset small{font-size:11px;color:var(--muted)}.blreset:hover{border-color:var(--accent)}
+/* the "show hidden again" button sits right above the ✕ buttons of the rows */
+#topTrain .tthead .blreset{margin-left:auto;margin-right:9px;width:40px;min-height:30px;height:30px;padding:0;justify-content:center;gap:1px}
 .uhead .utool{display:flex;flex-direction:column;gap:8px;align-items:stretch}.uhead .utool .uopt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}.uhead .utool .seg{flex-wrap:wrap;max-width:100%}.uhead .utool .seg button{white-space:nowrap}
 .uhead .ufoot{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between}.uhead{min-width:0;overflow:hidden}#colScrHead,#scrollList{min-width:0}
 .urgrade{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:4px 0 2px}.urgrade .note{margin-right:2px}.urgrade .rg{padding:2px 8px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--muted);font:700 11px system-ui;cursor:pointer}
@@ -11152,6 +11211,29 @@ main.page{min-height:calc(100vh - 230px);align-content:start}
 .uhead .utool{flex-direction:row!important;flex-wrap:wrap;align-items:center!important;gap:10px 22px!important;margin-top:14px}
 .uhead .utool .uopt{flex:0 0 auto}
 @media (max-width:900px){.colhead.uhead:has(.gpswap) > div:first-child > h3,.colhead.uhead:has(.gpswap) > div:first-child > .note{padding-right:0}}
+/* at a glance: the "See top 5" / "Show them" button sits top right in the tile header; picture, text and chart fill the rest */
+html body #summary .tile.tile .th{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+html body #summary .tile.tile .th .lbl{flex:1;min-width:0}
+html body #summary .tile.tile .th .tf{position:static!important;margin:0 0 0 auto!important;padding:0!important;display:flex;flex:none}
+html body #summary .tile.tile .tmore.tmore{position:static!important;font-size:11.5px!important;padding:6px 10px!important;min-height:0;min-width:0;white-space:nowrap}
+html body #summary .tile.tile .tbody{flex:1;padding:4px 0 2px!important;min-height:0;gap:12px!important;align-items:stretch}
+html body #summary .tile.tile .tbpic{width:auto!important;height:auto!important;flex:0 0 42%;display:flex;align-items:center;justify-content:center}
+html body #summary .tile.tile .tbpic .mobpic{width:100%!important;height:100%!important;max-height:128px;display:flex;align-items:center;justify-content:center}
+html body #summary .tile.tile .tbpic img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain;image-rendering:pixelated}
+html body #summary .tile.tile .tbtxt{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;align-self:center!important;padding:0!important;margin:0!important}
+html body #summary .tile.tile .tbtxt .v{font-size:28px!important;line-height:1.1}
+html body #summary .tile.tile .tbtxt .s{font-size:14.5px!important;margin-top:6px;line-height:1.35}
+html body #summary .tile.t-hit .thchart{margin-right:0!important;margin-top:10px;flex:1 1 auto;min-height:44px}
+html body #summary .tile.t-hit .thsvg{min-height:44px}
+@media (max-width:900px){html body #summary .tile.tile .tbpic{flex-basis:36%}html body #summary .tile.tile .tbpic .mobpic{max-height:110px}html body #summary .tile.tile .tbtxt .v{font-size:24px!important}}
+/* at a glance buttons: never clipped on hover, and a colour that stands out from its own tile while staying in the theme */
+html body #summary .tile.tile .th{overflow:visible}
+html body #summary .tile.tile .th .lbl{overflow:hidden;text-overflow:ellipsis}
+html body #summary .tile.tile .tmore.tmore{background:color-mix(in srgb,var(--tc) 30%,#fff)!important;color:color-mix(in srgb,var(--tc) 55%,#000)!important}
+html body #summary .tile.tile .tmore.tmore:hover,html body #summary .tile.tile.open .tmore.tmore{transform:none;filter:none;background:#fff!important}
+/* Christmas: snow-white buttons with cranberry text and a thin gold edge */
+html body.st9 #summary .tile.tile .tmore.tmore{background:linear-gradient(180deg,#ffffff,#e4ecfb)!important;color:#b3121b!important;box-shadow:0 0 0 1px rgba(245,197,66,.75),0 3px 10px rgba(0,0,20,.35)!important}
+html body.st9 #summary .tile.tile .tmore.tmore:hover,html body.st9 #summary .tile.tile.open .tmore.tmore{background:#fff!important;box-shadow:0 0 0 2px #f5c542,0 3px 12px rgba(245,197,66,.4)!important}
 </style>
 </body>
 </html>
