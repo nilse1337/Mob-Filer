@@ -1441,10 +1441,29 @@ html.modalopen,html.modalopen body{overflow:hidden!important}
 .gearbox.split.gpage .gpcheck{width:42px;height:42px;font-size:22px}
 /* the switch to the other upgrade list: a tab cut out of the panel's top-right corner */
 #scrColP,#setCol{position:relative}
-.colhead:has(.gpswap){padding-right:250px}
-.gpswap.gpswap{position:absolute;top:0;right:0;margin:0!important;padding:11px 18px 11px 30px;border:0!important;border-radius:0 var(--r,14px) 0 0;background:var(--accent)!important;color:#141006!important;font-weight:800;font-size:13.5px;letter-spacing:.01em;clip-path:polygon(18px 0,100% 0,100% 100%,0 100%);box-shadow:none;transition:filter .15s,padding .15s}
-.gpswap.gpswap:hover{filter:brightness(1.1);padding-left:34px}
-@media (max-width:900px){.colhead:has(.gpswap){padding-right:0;padding-top:44px}}
+.gpswap.gpswap{position:absolute;top:-1px;right:-1px;height:46px;margin:0!important;padding:0 18px 0 14px!important;border:1px solid var(--line)!important;border-left:0!important;border-bottom:0!important;border-radius:0 var(--r,14px) 0 16px!important;background:var(--panel)!important;color:var(--text)!important;font-weight:800;font-size:13.5px;z-index:2;display:flex;align-items:center;gap:6px;transition:color .15s;
+  box-shadow:-7px 0 0 0 var(--bg),0 7px 0 0 var(--bg),-7px 7px 0 0 var(--bg)!important}
+/* a gap of page background around the tab, joined to the panel's edges with smooth inside curves */
+.gpswap.gpswap::before,.gpswap.gpswap::after{content:"";position:absolute;width:16px;height:16px;pointer-events:none;background:radial-gradient(circle at 0 100%,transparent 15.5px,var(--bg) 16px)}
+.gpswap.gpswap::before{left:-23px;top:0}
+.gpswap.gpswap::after{right:0;top:calc(100% + 7px)}
+.gpswap.gpswap:hover{color:var(--accent)!important}
+/* the title on the left, the total improvement as its own row under it: label left, % right */
+.colhead:has(.gpswap){flex-wrap:wrap;row-gap:12px}
+.colhead:has(.gpswap) > div:first-child{flex:1 1 auto;padding-right:300px;min-height:44px}
+.colhead:has(.gpswap) .colstat{position:static!important;flex:1 1 100%;display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:8px 2px 0;border-top:1px dashed var(--line)}
+.colhead:has(.gpswap) .colstat::before{content:"Total improvement";font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.colhead:has(.gpswap) .colstat b{display:inline;font-size:20px}
+@media (max-width:900px){.colhead:has(.gpswap) > div:first-child{padding-right:0;padding-top:50px}}
+.foldtitle{cursor:pointer}.foldtitle::after{content:" ▴";font-size:.75em;color:var(--dim)}.foldtitle:hover{color:var(--accent)}
+body.nodata #btnImport{display:none!important}
+body.nodata #btnNewScan{background:linear-gradient(180deg,#ffd84a,#f5a623)!important;color:#2a1a00!important;border-color:#ffe58a!important;font-weight:800;animation:gsglow 1.8s ease-in-out infinite}
+@keyframes gsglow{0%,100%{box-shadow:0 0 0 0 rgba(255,200,60,.55),0 0 10px rgba(255,200,60,.35)}50%{box-shadow:0 0 0 6px rgba(255,200,60,0),0 0 22px rgba(255,200,60,.75)}}
+@media (prefers-reduced-motion:reduce){body.nodata #btnNewScan{animation:none}}
+/* windows are as wide as what's in them (here: the start of a new scan) */
+#impModal:has(#impLive.scopts) .panel.wide{width:fit-content!important;max-width:min(1120px,100%)}
+#impLive.scopts{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(260px,330px)}
+@media (max-width:1000px){#impLive.scopts{grid-auto-flow:row}}
 body.st6{--bg:#120626;--panel:rgba(28,10,52,.82);--panel2:rgba(40,14,72,.88);--line:#3d1a6b;--line2:#5b2a96;--text:#fbeaff;--muted:#c49be0;--dim:#7d5aa3;
   --accent:#ff2fb3;--accent2:#ff7ad1;--good:#2ef5c8;--warn:#ffb13b;--bad:#ff4f6d;--c-char:#2ef5c8;--c-glance:#ff2fb3;--c-mobs:#ffb13b;
   --r:12px;--rb:10px;--rc:7px;font-family:Rajdhani,ui-sans-serif,system-ui,sans-serif;font-size:15px;font-weight:500;background:#120626}
@@ -1533,7 +1552,7 @@ body.st6 .ftip,body.st6 #toast,body.st6 .savetoast,body.st6 .updtoast{background
   <div class="sechead" data-c="char"><b>Your character</b><span class="sh-sub">level, accuracy, job &amp; skill — everything below is calculated from this</span></div>
   <section class="panel charbar" id="charbar">
     <div class="cempty">
-      <div class="ce-txt"><b>No character yet</b><span class="note">Make a new scan at the top right, or try the site with a random example character.</span></div>
+      <div class="ce-txt"><b>No character yet</b><span class="note">Press Get started! at the top right, or try the site with a random example character.</span></div>
       <button class="btn" data-randomchar="1">🎲 Use random template</button>
     </div>
     <div class="cb-top">
@@ -7079,7 +7098,6 @@ function renderHeaderGear(){
 function setFoldUi(){
   const open = !!S.setOpen; $("sets3").classList.toggle("setclosed", !open);
   $("setFold").innerHTML = `<div class="setfold"><h3>✨ Best possible upgrades</h3><div class="note">Curious what your best possible item set looks like for your level and build?</div><button class="btn primary small" data-setfold="1">▾ Show my best set</button></div>`;
-  const h = $("colSetHead").querySelector(".colhead"); if (open && h && !h.querySelector("[data-setfold]")) h.insertAdjacentHTML("beforeend", `<button class="btn ghost small setfoldbtn" data-setfold="0" title="Fold the best set away">▴ Hide</button>`);
 }
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-setfold]"); if (!b) return; S.setOpen = b.dataset.setfold === "1"; save(); renderAll(); });
 /* what to show next to your gear: you pick one of the two, only that one is worked out */
@@ -7094,8 +7112,10 @@ function gearPickUi(){
   const sw = (other, lbl) => `<button type="button" class="btn ghost small gpswap" data-gearshow="${other}" title="Show the other one">⇄ ${lbl}</button>`;
   const h1 = $("colScrHead").querySelector(".colhead"); if (m === "useful" && h1 && !h1.querySelector(".gpswap")) h1.insertAdjacentHTML("beforeend", sw("set", "Switch to Best possible upgrades"));
   const h2 = $("colSetHead").querySelector(".colhead"); if (m === "set" && h2 && !h2.querySelector(".gpswap")) h2.insertAdjacentHTML("beforeend", sw("useful", "Switch to Most useful upgrades"));
+  // the title folds the list back to the two choices
+  [[h1, m === "useful"], [h2, m === "set"]].forEach(([h, on]) => { const t = h && on && h.querySelector("h3"); if (t && !t.dataset.gearshow){ t.dataset.gearshow = ""; t.classList.add("foldtitle"); t.title = "Back to the two choices"; } });
 }
-document.addEventListener("click", ev => { const b = ev.target.closest("[data-gearshow]"); if (!b) return; S.gearShow = b.dataset.gearshow; if (S.gearShow === "set") S.setOpen = true; save(); renderAll();
+document.addEventListener("click", ev => { const b = ev.target.closest("[data-gearshow]"); if (!b) return; S.gearShow = b.dataset.gearshow || null; if (S.gearShow === "set") S.setOpen = true; save(); renderAll();
   requestAnimationFrame(() => { const c = S.gearShow === "set" ? $("setCol") : $("scrollList"); if (c && c.getBoundingClientRect().top > innerHeight * 0.7) c.scrollIntoView({behavior:"smooth", block:"start"}); }); });
 function renderSets(){ const r = renderSets0(); setFoldUi(); gearPickUi(); return r; }
 function renderSets0(){
@@ -9710,7 +9730,7 @@ function renderSettings(){
 
 
 /* ---------- a new version of the site is online: tell the player (top right) with a refresh button ---------- */
-const BUILD_VER = "1796866234";
+const BUILD_VER = "1796869126";
 let updShown = false;
 async function checkUpdate(){
   if (updShown || !/^https?:$/.test(location.protocol)) return;
@@ -9750,6 +9770,8 @@ function renderAll(){
   renderHeaderGear();
   $("btnImport").dataset.tip = '<b style="color:#ff6b6b">Reset data</b><br>Clears your character, gear and choices so you can start over. Your saved character history stays.';   // the two header buttons always stay the same
   $("welcome").classList.toggle("on", !S.charImported && !S.charTemplate && !WELCOME_PEEK && !(typeof tourAt !== "undefined" && tourAt >= 0));
+  { const nod = !S.charImported && !S.charTemplate; document.body.classList.toggle("nodata", nod);   // nothing scanned yet: one glowing "Get started!" instead of scan + reset
+    const l = document.querySelector("#btnNewScan .lbltxt"); if (l){ const t = nod ? "Get started!" : "Make a new scan"; if (l.textContent !== t) l.textContent = t; } }
   if ($("tourOn")) $("tourOn").checked = S.tour === "on";
   RR = rawRange();
   EVAL = monsters().map(m => evaluate(m, RR));
@@ -9802,7 +9824,7 @@ document.addEventListener("click", ev => {
   if (!t) return;
   if (t.dataset.close){ $(t.dataset.close).classList.remove("open"); return; }
   if (t.dataset.step){ const [k, d] = t.dataset.step.split(":"); const [lo, hi] = LIMITS[k]; S[k] = Math.max(lo, Math.min(k === "skillLv" ? skillByKey(S.skill).max : hi, S[k] + (+d))); }
-  else if (t.dataset.class){ S.bClass = t.dataset.class; if (S.char.cls !== S.bClass && S.bClass !== "beginner") setJob(defaultJobFor(S.bClass)); }   // same job everywhere
+  else if (t.dataset.class){ S.bClass = t.dataset.class; }   // only for the estimate in this window: your character's job stays as it is
   else if (t.dataset.buff) S.buffs[t.dataset.buff] = !S.buffs[t.dataset.buff];
   else if (t.dataset.dbuff) S.dmgBuffs[t.dataset.dbuff] = !S.dmgBuffs[t.dataset.dbuff];
   else if (t.dataset.tab){ const box = t.closest(".tabs"), to = S.tab === t.dataset.tab && box && box.classList.contains("sw") ? (S.tab === "acc" ? "dmg" : "acc") : t.dataset.tab;
@@ -10936,9 +10958,11 @@ main.page{min-height:calc(100vh - 230px);align-content:start}
 .remwait{display:flex;align-items:center;gap:8px;margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line2);font-weight:700}
 .rembanner{position:fixed;left:10px;right:10px;top:10px;z-index:2147482000;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#0b3b2a;color:#d1fae5;border:1px solid #10b981;box-shadow:0 8px 24px rgba(0,0,0,.4);font-size:13px}.rembanner span{flex:1}.rembanner button{background:transparent;border:0;color:#fff;font-size:16px;cursor:pointer}
 .gcam ~ .rembanner,body:has(.gcam) .rembanner{display:none}.mpcam small{white-space:normal;display:block;line-height:1.3}.mpcam .beta{font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.22);vertical-align:2px;margin-left:4px;letter-spacing:.04em}.eqcell.flyhide>*{opacity:0}.eqcell.land{animation:eqland .5s ease-out}@keyframes eqland{0%{box-shadow:0 0 0 0 rgba(34,197,94,.9);transform:scale(1.18)}100%{box-shadow:0 0 0 14px rgba(34,197,94,0);transform:scale(1)}}.gcth .gcwarn{display:block;font-style:normal;color:#fcd34d;font-size:10px;margin-top:2px}.impunsure{margin:6px 0 2px;padding:7px 10px;border-radius:9px;background:rgba(250,204,21,.1);border:1px solid rgba(250,204,21,.45);font-size:12.5px;line-height:1.4}.gctop .gcstate{flex:1}.gcshut:active{background:#fff}
-/* footer: soft fade at both ends instead of hard edges */
-@media (min-width:901px){body > .sitefoot{-webkit-mask:linear-gradient(90deg,transparent 0,#000 56px,#000 calc(100% - 56px),transparent 100%);mask:linear-gradient(90deg,transparent 0,#000 56px,#000 calc(100% - 56px),transparent 100%);padding-left:max(64px,var(--fpl,0px))!important;padding-right:64px!important}}
-@media (min-width:901px) and (max-width:1500px){body > .sitefoot{--fpl:135px}}
+/* footer: wider than the page, so the list's edges vanish behind it, with a soft fade outside them */
+@media (min-width:901px){body > .sitefoot{max-width:calc(1400px + 220px)!important;margin-left:auto;margin-right:auto;
+  -webkit-mask:linear-gradient(90deg,transparent 0,#000 110px,#000 calc(100% - 110px),transparent 100%);mask:linear-gradient(90deg,transparent 0,#000 110px,#000 calc(100% - 110px),transparent 100%);
+  padding-left:calc(134px + var(--fpl,0px))!important;padding-right:134px!important;background:color-mix(in srgb,var(--bg) 98%,transparent)!important}}
+@media (min-width:901px) and (max-width:1500px){body > .sitefoot{--fpl:111px}}
 </style>
 </body>
 </html>
