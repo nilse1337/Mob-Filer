@@ -50,7 +50,7 @@ All text reading happens **on your own device**. No screenshots are uploaded.
 
 - Plain **HTML, CSS and JavaScript**: no framework, one fast page (`index.html`)
 - **WebAssembly** for text recognition (Tesseract, ONNX Runtime Web)
-- **GitHub Pages** for hosting, **GitHub Actions** for the hourly market prices and visitor stats
+- **GitHub Pages** for hosting, **GitHub Actions** for the market prices (every 6 hours) and visitor stats (hourly)
 - Game data from **[MeowDB](https://meowdb.com/msclassic)**, prices from **[Cozy Markets](https://cozy.markets)**, character pictures from **ClassicRank**
 
 ## 📁 What's in this repo
