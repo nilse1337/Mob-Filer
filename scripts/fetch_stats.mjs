@@ -45,3 +45,15 @@ const b64 = a => Buffer.from(a).toString("base64");
 mkdirSync("stats", {recursive:true});
 writeFileSync("stats/data.json", JSON.stringify({v:1, t:out.t, salt:b64(salt), iv:b64(iv), data:b64(data)}));
 console.log("Saved stats/data.json");
+
+// a summary for the home page of the admin (only admins can read it there). GitHub's own signed token says who we are, so no secret is needed. When this fails the stats page still has its numbers
+try {
+  const cnt = x => x.count ?? x.count_unique ?? x.total ?? 0, top = (o, k, name) => ((o || {})[k] || []).map(x => [String(name(x) || "Unknown").slice(0, 60), cnt(x)]).filter(x => x[1] > 0).slice(0, 8), nm = x => x.name || x.id;
+  const perDay = R => { const D = {}, add = s => { D[s.day] = (D[s.day] || 0) + (s.daily ?? (s.hourly || []).reduce((a, b) => a + b, 0)); }, T = R.tot.stats || []; if (T.length) T.forEach(add); else (R.hits.hits || []).forEach(h => (h.stats || []).forEach(add)); return D; };
+  const sum = R => typeof R.tot.total === "number" ? R.tot.total : Object.values(perDay(R)).reduce((a, b) => a + b, 0), M = out.ranges[30];
+  const body = {days: perDay(M), tot: Object.fromEntries(Object.entries(out.ranges).map(([k, R]) => [k, sum(R)])), lists: {"Countries": top(M.locations, "stats", nm), "Where they come from": top(M.toprefs, "stats", x => nm(x) || "Direct or unknown"), "Pages": top(M.hits, "hits", x => x.path),
+    "Browsers": top(M.browsers, "stats", nm), "Systems": top(M.systems, "stats", nm), "Screen sizes": top(M.sizes, "stats", nm)}};
+  const id = await (await fetch(process.env.ACTIONS_ID_TOKEN_REQUEST_URL + "&audience=damagecheck-auth", {headers:{Authorization:"Bearer " + process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}})).json();
+  const r = await fetch("https://damagecheck-auth.damagecheck.workers.dev/visitors", {method:"POST", headers:{Authorization:"Bearer " + id.value, "Content-Type":"application/json"}, body:JSON.stringify(body)});
+  if (!r.ok) throw new Error("HTTP " + r.status); console.log("Sent to the admin page");
+} catch (e){ console.log("::warning::Visitor numbers not sent to the admin page: " + e.message); }
