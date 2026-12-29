@@ -1,0 +1,48 @@
+name: Copy Quester
+
+# damagecheck.it/quester is a copy of the site in nilse1337/Quester (main). Change Quester there, never in quester/ here.
+
+on:
+  schedule:
+    - cron: "4,19,34,49 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: quester
+  cancel-in-progress: false
+
+jobs:
+  switch:   # on/off on the admin page (Actions tab); on when the login Worker can't be reached
+    runs-on: ubuntu-latest
+    outputs:
+      off: ${{ steps.s.outputs.off }}
+    steps:
+      - id: s
+        run: |
+          if curl -fsS -m 20 --retry 2 -H "Origin: https://damagecheck.it" https://damagecheck-auth.damagecheck.workers.dev/online | grep -q '"live-quester"'; then
+            echo "off=1" >> "$GITHUB_OUTPUT"; echo "::notice::Switched off on the admin page"
+          fi
+  copy:
+    needs: switch
+    if: needs.switch.outputs.off != '1'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: nilse1337/Quester
+          path: .quester
+      - name: Copy and commit if changed
+        run: |
+          rm -rf quester && mkdir quester
+          cp -r .quester/index.html .quester/assets .quester/data quester/
+          git add -A quester
+          if git diff --cached --quiet; then echo "No changes."; exit; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update Quester"
+          git pull --rebase -q
+          git push
