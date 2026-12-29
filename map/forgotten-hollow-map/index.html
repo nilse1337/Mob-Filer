@@ -103,6 +103,10 @@ header .nav{overflow-x:auto;scrollbar-width:none}
 .btn.savechar:hover{background:rgba(16,185,129,.22)}
 .logo img{display:block;image-rendering:pixelated;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
 .sitefoot{max-width:var(--pageW,1357px);margin:10px auto 0;padding:22px 24px 30px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+.sf-links .sfadv{align-self:center;color:var(--muted);text-decoration:none}
+.sf-links .sfadv:hover{color:var(--accent)}
+@media (max-width:900px){.sf-links .sfadv{display:none}
+}
 .sf-links .sfapi{display:flex;align-items:center}
 .sf-links .sfapi{align-self:center;color:var(--muted);text-decoration:none}
 .sf-links .sfapi:hover{color:var(--accent)}
@@ -114,7 +118,8 @@ header .nav{overflow-x:auto;scrollbar-width:none}
 .sf-legal{margin-top:10px;font-size:11.5px;line-height:1.5;opacity:.8}
 :is(body.day,body.st10.light,body.light:not([class*="st"])) .heqc .gchip.mn{color:var(--text)}
 .sf-kofi{color:var(--accent);font-weight:700;text-decoration:none}
-.sf-kofi:hover{text-decoration:underline}
+.sf-kofi:hover > span{text-decoration:underline}
+.sitefoot .sf-kofi{display:grid;gap:3px;align-content:center;align-self:center}
 body.st2{--bg:#0b0b12;--panel:rgba(14,16,28,.86);--panel2:rgba(20,23,40,.92);--line:#262a44;--line2:#363c62;--text:#eef1ff;--muted:#8c93b8;--dim:#5a6088;
   --accent:#ffe04a;--accent2:#fff27a;--good:#3dff8b;--warn:#ffe04a;--bad:#ff4f6d;--c-char:#3ef2ff;--c-glance:#ff4fd8;--c-mobs:#ffe04a;
   --mono:"Space Mono",ui-monospace,monospace;--sh:#2b2f6b;
@@ -332,8 +337,6 @@ body > .sitefoot .sf-row{margin:0}
 body > .sitefoot .sf-legal{margin-top:2px}
 body.mdrawer > .sitefoot{z-index:0!important}
 }
-@media (min-width:901px) and (max-width:1500px){body > .sitefoot{padding-left:135px!important}
-}
 .lbl-s,.mfoldbtn,.sfs{display:none}
 @media (max-width:900px){body > .sitefoot{position:sticky!important;bottom:0;z-index:40!important;margin-top:16px;padding:6px 10px calc(4px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
 .sitefoot .sf-row{display:block;margin:0}
@@ -370,11 +373,9 @@ html:not(.lite) .sfgap{background:linear-gradient(90deg,transparent,var(--bg) 42
 @media (min-width:901px){body > .sitefoot{max-width:calc(var(--pageW,1357px) + 84px)!important;margin-left:auto;margin-right:auto;
   -webkit-mask:linear-gradient(90deg,transparent 0,rgba(0,0,0,.35) 14px,rgba(0,0,0,.8) 28px,#000 42px,#000 calc(100% - 42px),rgba(0,0,0,.8) calc(100% - 28px),rgba(0,0,0,.35) calc(100% - 14px),transparent 100%);
   mask:linear-gradient(90deg,transparent 0,rgba(0,0,0,.35) 14px,rgba(0,0,0,.8) 28px,#000 42px,#000 calc(100% - 42px),rgba(0,0,0,.8) calc(100% - 28px),rgba(0,0,0,.35) calc(100% - 14px),transparent 100%);
-  padding-left:calc(66px + var(--fpl,0px))!important;padding-right:66px!important;background:color-mix(in srgb,var(--bg) 98%,transparent)!important}
+  padding-left:66px!important;padding-right:66px!important;background:color-mix(in srgb,var(--bg) 98%,transparent)!important}
 }
-@media (min-width:901px) and (max-width:1500px){body > .sitefoot{--fpl:111px}
-}
-@media (min-width:901px) and (max-width:1199px){.sitefoot .sf-brand,.sitefoot .sf-kofi{display:none}
+@media (min-width:901px) and (max-width:1199px){.sitefoot .sf-brand,.sf-kofi .sfl{display:none}
 }
 @media (max-width:560px){html body header .hbtns{gap:5px!important}
 html body header .btn.resetbtn .lbltxt{display:none!important}
@@ -1251,7 +1252,7 @@ const nyOn = (d = new Date()) => (d.getMonth() === 11 && d.getDate() + d.getHour
   const back = () => { if (open) location.replace("#" + location.hash.slice(1).replace(/\/mob-\d+$/, "").replace(/^mob-/, "find-")); };   // the window closed: what was under it
   const inside = () => {   // hide the rest of the site in the frame; what lies on top of it (the window, its pop-ups) stays
     const d = fr.contentDocument, st = d.createElement("style"), bg = e => { e.style.setProperty("background", "transparent", "important"); e.style.setProperty("color-scheme", "light", "important"); };
-    st.textContent = `body>:is(header,footer,#liteBar,.sfgap,.dbgstyle,#testBar,#testBar+a,#kofiTab,#toTop,.skiplink,#st6bg,#st7bg,#st8bg,#st9bg,#st9snow,#st9aurora,.st2cloud){display:none!important}body>main,body>main :not(#mobWins,#mobWins *,#mobShade,.mdclose,.mdclose *){visibility:hidden!important}#mobShade,.mdclose,#mobWins{visibility:visible}html{overflow:hidden!important;scrollbar-gutter:auto!important}`;
+    st.textContent = `body>:is(header,footer,#liteBar,.sfgap,.dbgstyle,#testBar,#testBar+a,#toTop,.skiplink,#st6bg,#st7bg,#st8bg,#st9bg,#st9snow,#st9aurora,.st2cloud){display:none!important}body>main,body>main :not(#mobWins,#mobWins *,#mobShade,.mdclose,.mdclose *){visibility:hidden!important}#mobShade,.mdclose,#mobWins{visibility:visible}html{overflow:hidden!important;scrollbar-gutter:auto!important}`;
     d.head.appendChild(st); bg(d.body); bg(d.documentElement); new fr.contentWindow.MutationObserver(() => bg(d.documentElement)).observe(d.documentElement, {attributes:true, attributeFilter:["style"]});
     let was = false; const see = () => { const on = d.body.classList.contains("mdrawer"); if (on === was) return; was = on; box.classList.toggle("ready", on); if (on) fr.focus(); else back(); };
     new fr.contentWindow.MutationObserver(see).observe(d.body, {attributes:true, attributeFilter:["class"]}); see();
@@ -1295,8 +1296,9 @@ const nyOn = (d = new Date()) => (d.getMonth() === 11 && d.getDate() + d.getHour
       <button type="button" data-sfpop="sfContact" data-cfopen="idea"><span class="sfe">💡 </span><span class="sfl">Give a s</span><span class="sfs">S</span>uggestion</button>
       <button type="button" data-sfpop="sfAbout">About<span class="sfl"> &amp; credits</span></button>
       <button type="button" data-sfpop="sfLegal">Disclaimer</button>
+      <a class="sfadv" href="../../#advertise">Advertise</a>
       <a class="sfapi" href="api/">API</a>
-      <a class="sf-kofi" href="https://ko-fi.com/damagecheck" target="_blank" rel="noopener">☕ <span class="sfl">Support me on </span>Ko-fi</a>
+      <a class="sf-kofi" href="https://ko-fi.com/damagecheck" target="_blank" rel="noopener"><span>☕ <span class="sfl">Support me on </span>Ko-fi</span><i class="costbar" hidden><i></i></i></a>
     </nav>
   </div>
   <div class="sf-legal">© <span id="sfYear">2026</span> MS Classic Damage Check · damagecheck.it · Fan-made tool, not affiliated with Nexon. MapleStory is a trademark of Nexon. All <a href="../../monster/" style="color:inherit">monsters</a>, <a href="../../item/" style="color:inherit">items</a> and <a href="../../map/" style="color:inherit">maps</a></div>
